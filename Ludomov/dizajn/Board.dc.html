@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>3D hracia doska Ludomov</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="img" aria-label="3D tlačená hracia doska Človeče, nehnevaj sa s výrezmi máp a figúrkami hráčov" style="position: relative; width: 720px; height: 560px; zoom: {{scale}}; perspective: 1700px; perspective-origin: 50% 25%; font-family: 'Manrope', system-ui, sans-serif; color: #F2F3F8;">
+<div style="position: absolute; left: 130px; top: 60px; width: 460px; height: 460px; transform-style: preserve-3d; transform: rotateX(55deg) rotateZ(-35deg);">
+
+<sc-for list="{{slabs}}" as="sl" hint-placeholder-count="12">
+<div style="position: absolute; left: 0; top: 0; width: 460px; height: 460px; border-radius: 26px; background: {{sl.bg}}; transform: translateZ({{sl.z}}px); box-shadow: {{sl.sh}};"></div>
+</sc-for>
+
+<div style="position: absolute; left: 0; top: 0; width: 460px; height: 460px; box-sizing: border-box; border-radius: 26px; background-color: #11121C; background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1.2px); background-size: 14px 14px; border: 1px solid rgba(255,255,255,0.16);"></div>
+
+<sc-for list="{{maps}}" as="m" hint-placeholder-count="4">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.s}}px; height: {{m.s}}px; transform: translateZ(0.5px); -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%); mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);" fill="none" stroke="{{m.c}}">
+<path d="M0 64 L100 46" stroke-width="1.4" stroke-opacity="0.55"></path>
+<path d="M36 0 L54 100" stroke-width="1.4" stroke-opacity="0.55"></path>
+<path d="M0 24 Q42 36 100 14" stroke-width="0.8" stroke-opacity="0.45"></path>
+<path d="M78 0 Q70 50 88 100" stroke-width="0.8" stroke-opacity="0.45"></path>
+<path d="M12 100 Q20 70 0 52" stroke-width="0.8" stroke-opacity="0.45"></path>
+<ellipse cx="50" cy="50" rx="44" ry="36" transform="rotate(18 50 50)" stroke-width="0.5" stroke-opacity="0.5"></ellipse>
+<ellipse cx="50" cy="50" rx="36" ry="28" transform="rotate(32 50 50)" stroke-width="0.5" stroke-opacity="0.5"></ellipse>
+<ellipse cx="50" cy="50" rx="28" ry="21" transform="rotate(8 50 50)" stroke-width="0.5" stroke-opacity="0.5"></ellipse>
+</svg>
+</sc-for>
+
+<sc-for list="{{terraces}}" as="t" hint-placeholder-count="20">
+<div style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: {{t.d}}px; height: {{t.d}}px; box-sizing: border-box; border-radius: {{t.br}}; background: {{t.bg}}; border: {{t.bd}}; transform: translateZ({{t.z}}px) rotate({{t.rot}}deg); box-shadow: {{t.sh}};"></div>
+</sc-for>
+
+<sc-for list="{{cells}}" as="cell" hint-placeholder-count="57">
+<div style="position: absolute; left: {{cell.x}}px; top: {{cell.y}}px; width: {{cell.s}}px; height: {{cell.s}}px; box-sizing: border-box; border-radius: 50%; background: {{cell.bg}}; border: 1.5px solid {{cell.bd}}; box-shadow: 0 0 14px {{cell.glow}}; transform: translateZ(3px);"></div>
+</sc-for>
+
+<sc-for list="{{rings}}" as="rg" hint-placeholder-count="4">
+<div style="position: absolute; left: {{rg.x}}px; top: {{rg.y}}px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px dashed {{rg.c}}; transform: translateZ({{rg.z}}px);"></div>
+</sc-for>
+
+<sc-for list="{{pawns}}" as="pw" hint-placeholder-count="16">
+<div style="position: absolute; left: {{pw.sx}}px; top: {{pw.sy}}px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.65), rgba(0,0,0,0)); transform: translateZ({{pw.zs}}px);"></div>
+<div style="position: absolute; left: {{pw.x}}px; top: {{pw.y}}px; width: 30px; height: 54px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; transform: translateZ({{pw.z}}px) rotateZ(35deg) rotateX(-55deg); filter: drop-shadow(0 0 6px {{pw.glow}});">
+<div style="position: relative; z-index: 1; box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; border: 2px solid {{pw.c}}; background: #11121C; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px; color: {{pw.l}};">
+<sc-if value="{{pw.hasPhoto}}" hint-placeholder-val="{{ false }}">
+<img src="{{pw.photo}}" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+</sc-if>
+<sc-if value="{{pw.noPhoto}}" hint-placeholder-val="{{ true }}">
+<span>{{pw.initial}}</span>
+</sc-if>
+</div>
+<div style="width: 9px; height: 5px; margin-top: -2px; background: {{pw.c}};"></div>
+<div style="width: 20px; height: 15px; margin-top: -1px; border-radius: 10px 10px 3px 3px; background: linear-gradient(120deg, {{pw.l}}, {{pw.c}} 45%, {{pw.d}});"></div>
+<div style="width: 28px; height: 7px; margin-top: -1px; border-radius: 50%; background: {{pw.d}};"></div>
+</div>
+</sc-for>
+
+<sc-for list="{{labels}}" as="lb" hint-placeholder-count="4">
+<div style="position: absolute; left: {{lb.x}}px; top: {{lb.y}}px; width: 132px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transform-origin: 50% 100%; transform: translateZ({{lb.z}}px) rotateZ(35deg) rotateX(-55deg);">
+<div style="box-sizing: border-box; width: 132px; padding: 7px 9px; border-radius: 10px; background: rgba(12,13,22,0.88); border: 1px solid {{lb.c}}; box-shadow: 0 0 18px {{lb.glow}}; display: flex; flex-direction: column; gap: 2px;">
+<span style="display: flex; align-items: center; gap: 5px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 12px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="{{lb.c}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9"></path></svg>{{lb.name}}</span>
+<span style="font-size: 9.5px; line-height: 1.25; color: {{lb.addrColor}}; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{lb.address}}</span>
+</div>
+<div style="width: 2px; height: 16px; background: {{lb.c}};"></div>
+</div>
+</sc-for>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"players":{"editor":null,"tsType":"{name:string,address:string,photo?:string}[]"},"onTrack":{"editor":"boolean","default":true},"scale":{"editor":"range","default":1,"min":0.4,"max":1.4,"step":0.05},"$preview":{"width":720,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const COLORS = [
+      { c: '#FF4D6D', rgb: '255,77,109', d: '#B3133A', l: '#FFA3B4' },
+      { c: '#4D8BFF', rgb: '77,139,255', d: '#1F4FC2', l: '#A8C6FF' },
+      { c: '#2EE6A6', rgb: '46,230,166', d: '#0E8F63', l: '#9AF6D4' },
+      { c: '#FFD23F', rgb: '255,210,63', d: '#B58A00', l: '#FFE89A' }
+    ];
+    const SAMPLE = [
+      { name: 'Mama', address: 'Slnečná 8, Žilina' },
+      { name: 'Tomáš', address: 'Hlavná 21, Košice' },
+      { name: 'Babka', address: 'Záhradná 3, Prešov' },
+      { name: 'Lucka', address: 'Dunajská 15, Bratislava' }
+    ];
+    const given = Array.isArray(this.props.players) ? this.props.players : SAMPLE;
+    const onTrack = this.props.onTrack ?? true;
+    const scale = this.props.scale ?? 1;
+
+    const players = COLORS.map((col, i) => {
+      const p = given[i] || {};
+      const name = String(p.name || '').trim() || ('Hráč ' + (i + 1));
+      const address = String(p.address || '').trim();
+      const photo = p.photo || '';
+      return {
+        ...col,
+        glow: 'rgba(' + col.rgb + ',0.55)',
+        name,
+        address: address || 'Adresa domčeka',
+        addrColor: address ? '#C9CCDA' : '#8A8FA3',
+        photo,
+        hasPhoto: !!photo,
+        noPhoto: !photo,
+        initial: name.charAt(0).toUpperCase()
+      };
+    });
+
+    const B = 460, P = 16, G = 3;
+    const pitch = (B - 2 * P + G) / 11;
+    const cs = pitch - G;
+    const at = (i) => P + i * pitch;
+    const mid = (i) => P + i * pitch + cs / 2;
+    const r1 = (n) => Math.round(n * 10) / 10;
+
+    // board slab (printed thickness)
+    const slabs = [];
+    for (let i = 11; i >= 0; i--) {
+      const v = Math.round(42 - i * 2.6);
+      slabs.push({
+        z: -(i + 1) * 2,
+        bg: 'rgb(' + v + ',' + v + ',' + (v + 16) + ')',
+        sh: i === 11 ? '0 0 90px rgba(139,92,246,0.45), 0 0 40px rgba(34,211,238,0.25)' : 'none'
+      });
+    }
+
+    // track
+    const starts = { '4-0': 0, '0-6': 1, '6-10': 2, '10-4': 3 };
+    const cells = [];
+    for (let r = 0; r < 11; r++) {
+      for (let c = 0; c < 11; c++) {
+        if (!((r >= 4 && r <= 6) || (c >= 4 && c <= 6))) continue;
+        let bg = 'rgba(255,255,255,0.07)', bd = 'rgba(255,255,255,0.32)', glow = 'transparent';
+        if (r === 5 && c === 5) {
+          bg = 'conic-gradient(from -45deg, #4D8BFF 0 25%, #2EE6A6 0 50%, #FFD23F 0 75%, #FF4D6D 0)';
+          bd = 'rgba(255,255,255,0.6)';
+          glow = 'rgba(139,92,246,0.6)';
+        } else {
+          let lane = -1;
+          if (c === 5 && r >= 1 && r <= 4) lane = 1;
+          else if (r === 5 && c >= 1 && c <= 4) lane = 0;
+          else if (c === 5 && r >= 6 && r <= 9) lane = 3;
+          else if (r === 5 && c >= 6 && c <= 9) lane = 2;
+          const key = r + '-' + c;
+          if (lane >= 0) { const k = COLORS[lane]; bg = 'rgba(' + k.rgb + ',0.22)'; bd = k.c; glow = 'rgba(' + k.rgb + ',0.3)'; }
+          else if (key in starts) { const k = COLORS[starts[key]]; bg = k.c; bd = k.l; glow = 'rgba(' + k.rgb + ',0.8)'; }
+        }
+        cells.push({ x: r1(at(c)), y: r1(at(r)), s: r1(cs), bg, bd, glow });
+      }
+    }
+
+    // corners: red TL, blue TR, green BR, yellow BL
+    const outer = [[0, 0], [0, 10], [10, 10], [10, 0]];
+    const mapRC = (i, lr, lc) => [outer[i][0] === 0 ? lr : 10 - lr, outer[i][1] === 0 ? lc : 10 - lc];
+    const yard = 4 * pitch - G;
+    const shapes = ['42% 58% 63% 37% / 41% 44% 56% 59%', '55% 45% 38% 62% / 52% 61% 39% 48%', '61% 39% 52% 48% / 44% 58% 42% 56%', '47% 53% 45% 55% / 60% 40% 60% 40%', '50%'];
+    const sizes = [1.6, 1.08, 0.82, 0.58, 0.34];
+    const zs = [1, 4, 7, 10, 13];
+
+    const maps = [], terraces = [], labels = [], pawns = [], rings = [];
+    players.forEach((p, i) => {
+      const [cr, ccol] = mapRC(i, 1.15, 1.15);
+      const cx = mid(ccol), cy = mid(cr);
+      const ms = yard * 1.9;
+      maps.push({ x: r1(cx - ms / 2), y: r1(cy - ms / 2), s: r1(ms), c: p.c });
+      sizes.forEach((f, k) => {
+        const d = yard * f;
+        terraces.push({
+          x: r1(cx - d / 2), y: r1(cy - d / 2), d: r1(d), z: zs[k],
+          br: shapes[(k + i) % shapes.length],
+          rot: k * 23 + i * 40,
+          bg: k === 0
+            ? 'radial-gradient(closest-side, rgba(' + p.rgb + ',0.32), rgba(' + p.rgb + ',0.1) 65%, rgba(' + p.rgb + ',0))'
+            : 'rgba(' + p.rgb + ',' + (0.08 + k * 0.07).toFixed(2) + ')',
+          bd: k === 0 ? '0px solid transparent' : '1.5px solid rgba(' + p.rgb + ',' + (0.45 + k * 0.12).toFixed(2) + ')',
+          sh: k === 0 ? 'none' : '0 0 10px rgba(' + p.rgb + ',0.25)'
+        });
+      });
+      labels.push({ x: r1(cx - 66), y: r1(cy - 92), z: 14, c: p.c, glow: p.glow, name: p.name, address: p.address, addrColor: p.addrColor });
+
+      [[2.2, 2.2], [2.2, 3.2], [3.2, 2.2], [3.2, 3.2]].forEach(([lr, lc], n) => {
+        const [rr, rc] = mapRC(i, lr, lc);
+        const x = mid(rc), y = mid(rr);
+        if (onTrack && n === 0) { rings.push({ x: r1(x - 13), y: r1(y - 13), z: 5, c: p.c }); return; }
+        pawns.push(Object.assign({}, p, { x: r1(x - 15), y: r1(y - 54), z: 5, sx: r1(x - 12), sy: r1(y - 12), zs: 4.5 }));
+      });
+    });
+    if (onTrack) {
+      [[4, 2, 0], [2, 6, 1], [6, 8, 2], [8, 4, 3]].forEach(([r, c, i]) => {
+        const x = mid(c), y = mid(r);
+        pawns.push(Object.assign({}, players[i], { x: r1(x - 15), y: r1(y - 54), z: 4, sx: r1(x - 12), sy: r1(y - 12), zs: 3.5 }));
+      });
+    }
+
+    return { scale, slabs, cells, maps, terraces, labels, pawns, rings };
+  }
+}
+</script>
+</body>
+</html>

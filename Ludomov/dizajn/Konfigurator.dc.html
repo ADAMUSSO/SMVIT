@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Ludomov – navrhnite svoju dosku</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0;background:#07070D}
+a{color:#F2F3F8}a:hover{color:#22D3EE}
+input::placeholder{color:#7D8296}
+input:focus-visible,button:focus-visible,label:focus-within{outline:2px solid #22D3EE;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; min-height: 100vh; overflow-x: clip; background: #07070D; color: #F2F3F8; font-family: 'Manrope', system-ui, sans-serif; font-size: 16px; line-height: 1.5;">
+<div aria-hidden="true" style="position: absolute; right: -8%; top: -200px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, rgba(139,92,246,0.32), rgba(139,92,246,0)); pointer-events: none;"></div>
+
+<header style="position: relative; z-index: 1; border-bottom: 1px solid rgba(255,255,255,0.08);">
+<div style="max-width: 1320px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 40px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px;">
+<span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: conic-gradient(from -45deg, #4D8BFF 0 25%, #2EE6A6 0 50%, #FFD23F 0 75%, #FF4D6D 0); box-shadow: 0 0 18px rgba(139,92,246,0.6);"></span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em;">Ludomov</span>
+</a>
+<ol aria-label="Kroky objednávky" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+<li aria-current="step" style="padding: 8px 14px; border-radius: 999px; background: linear-gradient(90deg, #8B5CF6, #22D3EE); color: #07070D; font-weight: 500;">01 HRÁČI A MAPY</li>
+<li style="padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); color: #B8BCCB;">02 KONTROLA 3D</li>
+<li style="padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); color: #B8BCCB;">03 OBJEDNÁVKA</li>
+</ol>
+</div>
+</header>
+
+<main style="position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 40px) 72px; display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start;">
+
+<section aria-labelledby="hraci-nadpis" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.1em; color: #22D3EE;">// KROK 1 Z 3</span>
+<h1 id="hraci-nadpis" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(34px, 4vw, 50px); line-height: 1.02; letter-spacing: -0.035em;">Kto bude hrať?</h1>
+<p style="margin: 0; font-size: 18px; color: #B8BCCB; max-width: 620px;">Ku každej farbe pridajte fotku hráča – vytlačíme z nej figúrky. Adresa určí výrez mapy v jeho rohu dosky.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px;">
+<sc-for list="{{players}}" as="p" hint-placeholder-count="4">
+<fieldset style="position: relative; margin: 0; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: 22px; background: rgba(255,255,255,0.04); border: 1px solid {{p.border}}; box-shadow: 0 0 28px {{p.shadow}};">
+<legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">{{p.label}}</legend>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 10px;">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: {{p.c}}; box-shadow: 0 0 12px {{p.c}};"></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.06em; color: {{p.c}};">{{p.label}}</span>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-start;">
+<label for="{{p.idPhoto}}" style="position: relative; flex-shrink: 0; width: 100px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; border-radius: 16px;">
+<input id="{{p.idPhoto}}" type="file" accept="image/*" onChange="{{p.onPhoto}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;">
+<span style="box-sizing: border-box; width: 92px; height: 92px; border-radius: 50%; border: 2px {{p.ring}} {{p.c}}; background: #11121C; overflow: hidden; display: flex; align-items: center; justify-content: center; color: {{p.c}};">
+<sc-if value="{{p.hasPhoto}}" hint-placeholder-val="{{ false }}">
+<img src="{{p.photo}}" alt="Fotka hráča" style="width: 100%; height: 100%; object-fit: cover;">
+</sc-if>
+<sc-if value="{{p.noPhoto}}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg>
+</sc-if>
+</span>
+<span style="font-weight: 700; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;">{{p.photoAction}}</span>
+</label>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<label for="{{p.idName}}" style="font-weight: 600; font-size: 14px; color: #C9CCDA;">Meno na doske</label>
+<input id="{{p.idName}}" type="text" value="{{p.name}}" onChange="{{p.onName}}" placeholder="napr. Babka" autocomplete="off" style="box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; font: inherit; font-size: 16px; color: #F2F3F8; background: rgba(0,0,0,0.35);">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<label for="{{p.idAddr}}" style="font-weight: 600; font-size: 14px; color: #C9CCDA;">Adresa pre výrez mapy</label>
+<input id="{{p.idAddr}}" type="text" value="{{p.address}}" onChange="{{p.onAddr}}" placeholder="Ulica a číslo, mesto" autocomplete="street-address" style="box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; font: inherit; font-size: 16px; color: #F2F3F8; background: rgba(0,0,0,0.35);">
+</div>
+</div>
+</div>
+</fieldset>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; color: #8A8FA3;">Fotky a adresy použijeme len na výrobu vašej hry. [DOPLNIŤ odkaz na zásady ochrany osobných údajov]</p>
+</section>
+
+<aside aria-labelledby="nahlad-nadpis" style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 28px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+<h2 id="nahlad-nadpis" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px;">Náhľad 3D dosky</h2>
+<span style="display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #2EE6A6;"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #2EE6A6; box-shadow: 0 0 8px #2EE6A6;"></span>LIVE</span>
+</div>
+<div style="display: flex; justify-content: center; overflow: hidden;">
+<dc-import name="Board" players="{{boardPlayers}}" scale="{{previewScale}}" hint-size="461px,358px"></dc-import>
+</div>
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: {{statusBg}}; border: 1px solid {{statusBorder}}; font-weight: 600;">
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2EE6A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</sc-if>
+<span>{{statusText}}</span>
+</div>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 14px 16px; border-radius: 14px; border: 1px dashed rgba(255,255,255,0.3); font-size: 15px; color: #C9CCDA;">Ďalší krok – kontrola 3D modelu a objednávka: [DOPLNIŤ]</p>
+</sc-if>
+<button type="button" onClick="{{next}}" disabled="{{notReady}}" style="min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; background: {{ctaBg}}; color: {{ctaFg}}; font: inherit; font-weight: 700; font-size: 18px; cursor: pointer; box-shadow: {{ctaShadow}};">Pokračovať ku kontrole 3D</button>
+<span style="text-align: center; font-size: 15px; color: #B8BCCB;">Cena: <strong style="color: #F2F3F8;">[CENA] €</strong> · 3D doska + 16 figúrok</span>
+</aside>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  getPlayers() {
+    if (this.state && this.state.players) return this.state.players;
+    return [
+      { name: 'Mama', address: 'Slnečná 8, Žilina', photo: '' },
+      { name: 'Tomáš', address: 'Hlavná 21, Košice', photo: '' },
+      { name: 'Babka', address: '', photo: '' },
+      { name: '', address: '', photo: '' }
+    ];
+  }
+  setP(i, patch) {
+    const players = this.getPlayers().slice();
+    players[i] = Object.assign({}, players[i], patch);
+    this.setState({ players: players, sent: false });
+  }
+  count(n, one, few) {
+    return n + ' ' + (n === 1 ? one : few);
+  }
+  renderVals() {
+    const COLORS = [
+      { c: '#FF4D6D', rgb: '255,77,109', color: 'ČERVENÁ' },
+      { c: '#4D8BFF', rgb: '77,139,255', color: 'MODRÁ' },
+      { c: '#2EE6A6', rgb: '46,230,166', color: 'ZELENÁ' },
+      { c: '#FFD23F', rgb: '255,210,63', color: 'ŽLTÁ' }
+    ];
+    const raw = this.getPlayers();
+    const players = raw.map((p, i) => {
+      const col = COLORS[i];
+      return {
+        c: col.c,
+        border: 'rgba(' + col.rgb + ',0.45)',
+        shadow: 'rgba(' + col.rgb + ',0.12)',
+        label: 'HRÁČ 0' + (i + 1) + ' · ' + col.color,
+        name: p.name,
+        address: p.address,
+        photo: p.photo,
+        hasPhoto: !!p.photo,
+        noPhoto: !p.photo,
+        ring: p.photo ? 'solid' : 'dashed',
+        photoAction: p.photo ? 'Zmeniť fotku' : 'Nahrať fotku',
+        idPhoto: 'foto-' + i,
+        idName: 'meno-' + i,
+        idAddr: 'adresa-' + i,
+        onName: (e) => this.setP(i, { name: e.target.value }),
+        onAddr: (e) => this.setP(i, { address: e.target.value }),
+        onPhoto: (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          this.setP(i, { photo: URL.createObjectURL(f) });
+        }
+      };
+    });
+
+    const noPhoto = raw.filter((p) => !p.photo).length;
+    const noAddr = raw.filter((p) => !String(p.address || '').trim()).length;
+    const noName = raw.filter((p) => !String(p.name || '').trim()).length;
+    const missing = [];
+    if (noPhoto) missing.push(this.count(noPhoto, 'fotka', 'fotky'));
+    if (noAddr) missing.push(this.count(noAddr, 'adresa', 'adresy'));
+    if (noName) missing.push(this.count(noName, 'meno', 'mená'));
+    const ready = missing.length === 0;
+
+    return {
+      players,
+      boardPlayers: raw.map((p) => ({ name: p.name, address: p.address, photo: p.photo })),
+      previewScale: 0.64,
+      ready,
+      notReady: !ready,
+      sent: !!(this.state && this.state.sent),
+      statusText: ready ? 'Všetko je pripravené. Takto bude vyzerať vaša 3D doska.' : 'Ešte chýba: ' + missing.join(', ') + '.',
+      statusBg: ready ? 'rgba(46,230,166,0.1)' : 'rgba(255,210,63,0.08)',
+      statusBorder: ready ? 'rgba(46,230,166,0.45)' : 'rgba(255,210,63,0.4)',
+      ctaBg: ready ? 'linear-gradient(90deg, #8B5CF6, #22D3EE)' : 'rgba(255,255,255,0.08)',
+      ctaFg: ready ? '#07070D' : '#8A8FA3',
+      ctaShadow: ready ? '0 0 32px rgba(139,92,246,0.5)' : 'none',
+      next: () => this.setState({ sent: true })
+    };
+  }
+}
+</script>
+</body>
+</html>
