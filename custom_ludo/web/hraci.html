@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hráči – konfigurátor | Hlavičky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <!-- Skutočný QR kód (bez neho sa zobrazí zástupný vzor) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script type="module" src="js/pages/hraci.js"></script>
+</head>
+<body class="app">
+
+<header class="app-header">
+  <div class="container container--app app-header__inner">
+    <a class="logo" href="index.html" aria-label="Hlavičky – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">hlavičky</span>
+    </a>
+    <nav aria-label="Kroky konfigurátora">
+      <ol class="stepper">
+        <li><a href="hraci.html" aria-current="step"><span class="stepper__num">1</span>Hráči</a></li>
+        <li><a href="doska.html"><span class="stepper__num">2</span>Doska</a></li>
+        <li><a href="nahlad.html"><span class="stepper__num">3</span>Náhľad</a></li>
+        <li><a href="objednavka.html"><span class="stepper__num">4</span>Objednávka</a></li>
+      </ol>
+    </nav>
+    <span class="saved"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Návrh sa ukladá automaticky</span>
+  </div>
+</header>
+
+<main class="container container--app app-main">
+  <div class="app-main__content">
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1 class="display-m">Kto bude hrať?</h1>
+        <p>Každý hráč má jednu farbu a vlastnú 3D figúrku. Pridaj aspoň štyroch a každého naskenuj mobilom.</p>
+      </div>
+      <div class="overall">
+        <strong id="overall-text">0 z 4 figúrok hotových</strong>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="players" id="players" aria-live="polite"></div>
+  </div>
+
+  <aside class="app-main__aside">
+    <section class="scan-panel" id="scan-panel" aria-label="Sken vybraného hráča">
+      <div class="scan-panel__head">
+        <div class="eyebrow">Sken pre hráča <span id="panel-num">1</span></div>
+        <div class="scan-panel__name" id="panel-name">Hráč 1</div>
+      </div>
+      <div class="scan-panel__body" id="panel-body"></div>
+    </section>
+
+    <section class="card summary" aria-label="Súhrn sady">
+      <h2 class="card__title">Tvoja sada</h2>
+      <ul class="summary__list" id="summary-list"></ul>
+      <div class="summary__total">
+        <strong id="summary-count">4 hráči</strong>
+        <strong>[CENA] €</strong>
+      </div>
+      <a class="btn btn--primary btn--lg" href="doska.html">Pokračovať: doska
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+      </a>
+      <span class="small muted">Kým sa figúrky generujú, môžeš pokojne pokračovať na dosku.</span>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>

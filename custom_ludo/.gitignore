@@ -1,0 +1,7 @@
+# dáta (fotky, modely, SQLite, certifikát) – mimo gitu
+data/
+backend/.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

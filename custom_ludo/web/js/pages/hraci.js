@@ -1,0 +1,355 @@
+// Krok 1 – hráči: mená, farby, sken cez QR, stav generovania 3D hlavy.
+
+import { pawnHTML, silhouetteSVG } from '../components/pawn.js';
+import { renderQR } from '../components/qr.js';
+import {
+  getState, subscribe, updateDesign, displayName, doneCount, playersWord
+} from '../store.js';
+import * as api from '../api.js';
+import {
+  $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, tint, textOn, escapeHtml, icon
+} from '../utils.js';
+
+const grid = $('#players');
+const panel = $('#scan-panel');
+const summaryList = $('#summary-list');
+const summaryCount = $('#summary-count');
+const overallText = $('#overall-text');
+const segments = $('#segments');
+
+let selectedId = null;
+const tokens = new Map();     // playerId → { token, url, expiresAt }
+const progress = new Map();   // playerId → 0–100
+let countdownTimer = null;
+
+/* --- Počet hráčov z úvodnej stránky (?players=6) --------------------- */
+const wanted = Number(new URLSearchParams(location.search).get('players'));
+if (wanted > getState().players.length && wanted <= MAX_PLAYERS) {
+  updateDesign((s) => {
+    while (s.players.length < wanted) s.players.push(newPlayer(s));
+  });
+}
+
+function newPlayer(s) {
+  const free = PALETTE.find((c) => !s.players.some((p) => p.color === c.hex));
+  return {
+    id: Math.max(0, ...s.players.map((p) => p.id)) + 1,
+    name: '',
+    color: free ? free.hex : '#75757F',
+    variant: s.players.length % 4,
+    status: 'waiting',
+    genStartedAt: null
+  };
+}
+
+/* --- Šablóny ---------------------------------------------------------- */
+
+function stateHTML(p, name) {
+  switch (p.status) {
+    case 'generating': {
+      const v = Math.round(progress.get(p.id) ?? 0);
+      return `
+        <span class="status status--generating">Generuje sa 3D hlava</span>
+        <div class="progress" role="progressbar" aria-label="Priebeh generovania – ${escapeHtml(name)}"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--value:${v}%;--bar:${p.color}">
+          <div class="progress__bar"></div>
+        </div>
+        <span class="small">Zvyčajne to trvá asi minútu. Medzitým môžeš skenovať ďalších.</span>`;
+    }
+    case 'error':
+      return `
+        <span class="status status--error">Generovanie zlyhalo</span>
+        <span class="small">Služba je práve preťažená. Sken máme uložený, netreba ho opakovať.</span>
+        <button type="button" class="btn" data-action="retry">Skúsiť znova</button>`;
+    case 'done':
+      return `
+        <span class="status status--done">3D figúrka je hotová</span>
+        <div class="btn-pair">
+          <a class="btn btn--sm btn--flat" href="nahlad.html">3D náhľad</a>
+          <button type="button" class="btn btn--sm btn--flat" data-action="rescan">Nový sken</button>
+        </div>`;
+    default:
+      return `
+        <span class="status status--waiting">Čaká na sken</span>
+        <button type="button" class="btn btn--primary btn--flat" data-action="scan">${icon('i-qr')} Naskenovať mobilom</button>`;
+  }
+}
+
+function cardHTML(p, i, s) {
+  const name = displayName(p, i);
+  const canRemove = s.players.length > MIN_PLAYERS;
+  const swatches = PALETTE.map((c) => {
+    const mine = c.hex === p.color;
+    const taken = !mine && s.players.some((o) => o.color === c.hex);
+    return `<button type="button" class="swatch" style="--swatch:${c.hex}" aria-label="${c.label}"
+      aria-pressed="${mine}" ${taken ? 'disabled' : ''} data-action="color" data-color="${c.hex}"></button>`;
+  }).join('');
+
+  return `
+  <article class="player-card${p.id === selectedId ? ' is-selected' : ''}" data-id="${p.id}"
+           style="--c:${p.color};--tint:${tint(p.color, 0.72)}">
+    <div class="player-card__top">
+      <span class="player-card__badge">Hráč ${i + 1}</span>
+      ${canRemove ? `<button type="button" class="icon-btn player-card__remove" data-action="remove" aria-label="Odstrániť hráča ${escapeHtml(name)}">${icon('i-x', 'icon--sm')}</button>` : ''}
+      ${p.status === 'done' ? pawnHTML({ color: p.color, variant: p.variant, label: `3D figúrka – ${name}` }) : silhouetteSVG(p.color)}
+    </div>
+    <div class="player-card__body">
+      <label class="field">Meno hráča
+        <input class="input" type="text" data-action="name" value="${escapeHtml(p.name)}"
+               placeholder="napr. Babka" maxlength="18" autocomplete="off">
+      </label>
+      <div class="field">
+        <span>Farba</span>
+        <div class="swatches" role="group" aria-label="Farba hráča ${escapeHtml(name)}">${swatches}</div>
+      </div>
+      <div class="player-card__state">${stateHTML(p, name)}</div>
+    </div>
+  </article>`;
+}
+
+/* --- Vykreslenie ------------------------------------------------------ */
+
+function renderCards() {
+  const s = getState();
+  // zachovať focus pri prekreslení (napr. počas písania mena)
+  const active = document.activeElement;
+  const focusCard = active?.closest?.('.player-card')?.dataset.id;
+  const focusAction = active?.dataset?.action;
+  const focusColor = active?.dataset?.color;
+  const caret = active?.selectionStart;
+
+  grid.innerHTML = s.players.map((p, i) => cardHTML(p, i, s)).join('') +
+    (s.players.length < MAX_PLAYERS ? `
+    <button type="button" class="add-card" data-action="add">
+      <span class="add-card__plus">${icon('i-plus', 'icon--lg')}</span>
+      <strong>Pridať hráča</strong>
+      <span class="small">ďalšia figúrka · +[CENA] €</span>
+    </button>` : '');
+
+  if (focusCard && focusAction) {
+    const sel = `.player-card[data-id="${focusCard}"] [data-action="${focusAction}"]${focusColor ? `[data-color="${focusColor}"]` : ''}`;
+    const el = grid.querySelector(sel);
+    if (el) {
+      el.focus();
+      if (caret !== undefined && caret !== null && 'setSelectionRange' in el) el.setSelectionRange(caret, caret);
+    }
+  }
+}
+
+function renderOverall() {
+  const s = getState();
+  overallText.textContent = `${doneCount(s)} z ${s.players.length} figúrok hotových`;
+  segments.innerHTML = s.players
+    .map((p) => `<span style="--seg:${p.status === 'done' ? p.color : 'var(--paper)'}"></span>`)
+    .join('');
+}
+
+function renderSummary() {
+  const s = getState();
+  const short = { waiting: 'čaká na sken', generating: 'generuje sa', error: 'chyba', done: 'hotová' };
+  summaryList.innerHTML = s.players.map((p, i) => `
+    <li>
+      <span class="summary__who"><span class="dot" style="--c:${p.color}"></span><span>${escapeHtml(displayName(p, i))}</span></span>
+      <span class="small muted">${short[p.status]}</span>
+    </li>`).join('');
+  summaryCount.textContent = `${s.players.length} ${playersWord(s.players.length)}`;
+}
+
+async function renderPanel() {
+  const s = getState();
+  if (!s.players.some((p) => p.id === selectedId)) {
+    selectedId = (s.players.find((p) => p.status === 'waiting') || s.players[0]).id;
+  }
+  const i = s.players.findIndex((p) => p.id === selectedId);
+  const p = s.players[i];
+  const name = displayName(p, i);
+  panel.style.setProperty('--c', p.color);
+  panel.style.setProperty('--fg', textOn(p.color));
+  $('#panel-num', panel).textContent = i + 1;
+  $('#panel-name', panel).textContent = name;
+
+  const body = $('#panel-body', panel);
+  clearInterval(countdownTimer);
+
+  if (p.status !== 'waiting') {
+    const messages = {
+      generating: `Sken máme. 3D hlava pre ${escapeHtml(name)} sa práve generuje – o chvíľu ju uvidíš na karte.`,
+      error: 'Generovanie zlyhalo, sken je však uložený. Na karte stlač „Skúsiť znova“.',
+      done: 'Figúrka je hotová. Ak sa ti nepáči, stlač na karte „Nový sken“ a naskenuj sa znova.'
+    };
+    body.innerHTML = `<p>${messages[p.status]}</p>`;
+    return;
+  }
+
+  let t = tokens.get(p.id);
+  if (!t || t.expiresAt < Date.now()) {
+    try {
+      t = await api.createScanToken(p.id);
+    } catch (err) {
+      body.innerHTML = `<p class="note note--warn">QR kód sa nepodarilo vytvoriť: ${escapeHtml(err.message)}</p>
+        <button type="button" class="btn btn--sm" data-action="new-code">Skúsiť znova</button>`;
+      return;
+    }
+    tokens.set(p.id, t);
+  }
+
+  const qrInner = '<span class="qr" id="qr"></span>';
+  body.innerHTML = `
+    ${api.USE_MOCK
+      ? `<button type="button" class="qr-box" data-action="simulate" aria-label="QR kód – v ukážke klik nasimuluje sken">${qrInner}</button>`
+      : `<div class="qr-box">${qrInner}</div>`}
+    ${api.USE_MOCK ? '<p class="mock-hint">Ukážka bez servera: klik na QR kód nasimuluje dokončený sken.</p>' : ''}
+    <ol class="num-list">
+      <li><span class="num-list__n">1</span>Otvor fotoaparát v mobile</li>
+      <li><span class="num-list__n">2</span>Namier na QR kód a otvor odkaz</li>
+      <li><span class="num-list__n">3</span>Otoč hlavu spredu, doľava a doprava</li>
+    </ol>
+    <div class="qr-meta">
+      <span id="qr-timer">Kód platí ešte <strong>30:00</strong></span>
+      <button type="button" class="btn btn--sm btn--flat" data-action="new-code">Nový kód</button>
+    </div>
+    <p class="note">Mobil a tento počítač musia byť v rovnakej Wi-Fi sieti.
+      <a href="${t.url}" target="_blank" rel="noopener">Otvoriť sken tu</a></p>`;
+
+  renderQR($('#qr', body), t.url);
+
+  const tick = () => {
+    const left = Math.max(0, t.expiresAt - Date.now());
+    const mm = String(Math.floor(left / 60000)).padStart(2, '0');
+    const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+    const timer = $('#qr-timer', body);
+    if (!timer) return;
+    timer.innerHTML = left > 0 ? `Kód platí ešte <strong>${mm}:${ss}</strong>` : '<strong>Kód vypršal</strong> – vygeneruj nový.';
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+function renderAll() {
+  renderCards();
+  renderOverall();
+  renderSummary();
+  renderPanel();
+}
+
+/* --- Udalosti --------------------------------------------------------- */
+
+function alertLine(card, message) {
+  const box = card.querySelector('.player-card__state');
+  if (!box) return;
+  box.querySelector('.note')?.remove();
+  box.insertAdjacentHTML('beforeend', `<p class="note note--warn small">${escapeHtml(message)}</p>`);
+}
+
+function select(id) {
+  if (selectedId === id) return;
+  selectedId = id;
+  grid.querySelectorAll('.player-card').forEach((c) => c.classList.toggle('is-selected', Number(c.dataset.id) === id));
+  renderPanel();
+}
+
+grid.addEventListener('click', async (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.dataset.action;
+
+  if (action === 'add') {
+    let newId;
+    updateDesign((s) => { const np = newPlayer(s); newId = np.id; s.players.push(np); });
+    selectedId = newId;
+    renderAll();
+    grid.querySelector(`.player-card[data-id="${newId}"] [data-action="name"]`)?.focus();
+    return;
+  }
+
+  const card = target.closest('.player-card');
+  if (!card) return;
+  const id = Number(card.dataset.id);
+
+  switch (action) {
+    case 'scan':
+      select(id);
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      break;
+    case 'color':
+      updateDesign((s) => { s.players.find((p) => p.id === id).color = target.dataset.color; });
+      api.updatePlayer(id);
+      break;
+    case 'retry':
+      try { await api.retryGeneration(id); } catch (err) { alertLine(card, err.message); }
+      break;
+    case 'rescan':
+      tokens.delete(id);
+      updateDesign((s) => {
+        const p = s.players.find((x) => x.id === id);
+        p.status = 'waiting';
+        p.genStartedAt = null;
+        p.rescanFrom = p.scanVersion ?? 0;   // starý výsledok zo servera ignorovať, kým nepríde nový sken
+      });
+      selectedId = id;
+      renderPanel();
+      break;
+    case 'remove':
+      updateDesign((s) => { s.players = s.players.filter((p) => p.id !== id); });
+      break;
+    default:
+      break;
+  }
+});
+
+grid.addEventListener('input', (e) => {
+  if (e.target.dataset.action !== 'name') return;
+  const id = Number(e.target.closest('.player-card').dataset.id);
+  updateDesign((s) => { s.players.find((p) => p.id === id).name = e.target.value; });
+  api.updatePlayer(id);
+});
+
+grid.addEventListener('focusin', (e) => {
+  const card = e.target.closest('.player-card');
+  if (card) select(Number(card.dataset.id));
+});
+
+panel.addEventListener('click', async (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  if (target.dataset.action === 'new-code') {
+    tokens.delete(selectedId);
+    renderPanel();
+  }
+  if (target.dataset.action === 'simulate') {
+    const t = tokens.get(selectedId);
+    if (t) await api.finishScan(t.token);
+  }
+});
+
+/* --- Pravidelné zisťovanie stavu (každé 2 s) -------------------------- */
+async function poll() {
+  // S backendom sa pýtame aj na hráčov, ktorí čakajú na sken – sken príde z mobilu.
+  const watched = getState().players.filter((p) => (api.USE_MOCK ? p.status === 'generating' : p.status !== 'done'));
+  for (const p of watched) {
+    const res = await api.getPlayerStatus(p);
+    progress.set(p.id, res.progress ?? 0);
+    const bar = grid.querySelector(`.player-card[data-id="${p.id}"] .progress`);
+    if (bar && res.status === 'generating') {
+      bar.style.setProperty('--value', `${Math.round(res.progress)}%`);
+      bar.setAttribute('aria-valuenow', Math.round(res.progress));
+    }
+  }
+}
+setInterval(poll, 2000);
+poll();
+
+/* --- Štart ------------------------------------------------------------ */
+let lastSignature = '';
+subscribe((s) => {
+  // prekresliť karty len pri zmene, ktorá nie je písanie mena (to rieši 'input')
+  const sig = JSON.stringify(s.players.map((p) => [p.id, p.color, p.status]));
+  if (sig !== lastSignature) { lastSignature = sig; renderCards(); renderPanel(); }
+  renderOverall();
+  renderSummary();
+  const sel = s.players.findIndex((p) => p.id === selectedId);
+  if (sel >= 0) $('#panel-name', panel).textContent = displayName(s.players[sel], sel);
+});
+
+lastSignature = JSON.stringify(getState().players.map((p) => [p.id, p.color, p.status]));
+renderAll();

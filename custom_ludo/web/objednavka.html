@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Objednávka – konfigurátor | Hlavičky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <script type="module" src="js/pages/objednavka.js"></script>
+</head>
+<body class="app">
+
+<header class="app-header">
+  <div class="container container--app app-header__inner">
+    <a class="logo" href="index.html" aria-label="Hlavičky – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">hlavičky</span>
+    </a>
+    <nav aria-label="Kroky konfigurátora">
+      <ol class="stepper">
+        <li class="is-done"><a href="hraci.html"><span class="stepper__num">✓</span>Hráči</a></li>
+        <li class="is-done"><a href="doska.html"><span class="stepper__num">✓</span>Doska</a></li>
+        <li class="is-done"><a href="nahlad.html"><span class="stepper__num">✓</span>Náhľad</a></li>
+        <li><a href="objednavka.html" aria-current="step"><span class="stepper__num">4</span>Objednávka</a></li>
+      </ol>
+    </nav>
+    <span class="saved"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Návrh sa ukladá automaticky</span>
+  </div>
+</header>
+
+<!-- Návrh ešte nie je schválený -->
+<main class="container container--app" id="gate" hidden>
+  <div class="gate">
+    <h1 class="display-m">Najprv schváľ návrh</h1>
+    <p class="lead">Objednať môžeš až schválenú verziu sady, aby sme vytlačili presne to, čo si videl v 3D náhľade.</p>
+    <a class="btn btn--primary btn--lg" href="nahlad.html">Prejsť na 3D náhľad
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+    </a>
+  </div>
+</main>
+
+<!-- Formulár -->
+<main class="container container--app app-main" id="checkout">
+  <form class="app-main__content" id="order-form" novalidate>
+    <h1 class="display-m">Kam to pošleme?</h1>
+    <p class="note note--yellow" role="note"><svg class="icon icon--lg" aria-hidden="true"><use href="assets/icons.svg#i-info"></use></svg>
+      <span><strong>Testovacia objednávka.</strong> Nič neplatíš – dostaneš iba potvrdenie na e-mail s číslom objednávky.</span></p>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:18px">
+      <h2 class="card__title">Kontakt</h2>
+      <div class="form-grid">
+        <label class="field">E-mail
+          <input class="input" type="email" name="email" autocomplete="email" placeholder="jana@example.sk" required>
+        </label>
+        <label class="field"><span>Telefón <span class="field__hint">nepovinné</span></span>
+          <input class="input" type="tel" name="phone" autocomplete="tel" placeholder="+421 9xx xxx xxx">
+        </label>
+      </div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:18px">
+      <h2 class="card__title">Doručenie</h2>
+      <div class="form-grid">
+        <label class="field">Meno a priezvisko
+          <input class="input" type="text" name="name" autocomplete="name" placeholder="Jana Nováková" required>
+        </label>
+        <label class="field">Ulica a číslo
+          <input class="input" type="text" name="street" autocomplete="street-address" placeholder="Hlavná 12" required>
+        </label>
+        <label class="field">Mesto
+          <input class="input" type="text" name="city" autocomplete="address-level2" placeholder="Bratislava" required>
+        </label>
+        <div class="form-grid form-grid--2">
+          <label class="field">PSČ
+            <input class="input" type="text" name="zip" autocomplete="postal-code" placeholder="811 01" inputmode="numeric" pattern="[0-9 ]{5,6}" required>
+          </label>
+          <label class="field">Krajina
+            <select class="select" name="country" autocomplete="country">
+              <option value="SK">Slovensko</option>
+              <option value="CZ">Česko</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <fieldset class="ship-options">
+        <legend>Spôsob doručenia</legend>
+        <label class="ship-option">
+          <input type="radio" name="shipping" value="courier" data-label="kuriér" checked>
+          <span class="ship-option__text"><strong>Kuriér na adresu</strong><span class="small muted">[DOPLNIŤ: doba doručenia]</span></span>
+          <strong>[CENA] €</strong>
+        </label>
+        <label class="ship-option">
+          <input type="radio" name="shipping" value="pickup" data-label="výdajné miesto">
+          <span class="ship-option__text"><strong>Výdajné miesto / box</strong><span class="small muted">[DOPLNIŤ: doba doručenia]</span></span>
+          <strong>[CENA] €</strong>
+        </label>
+      </fieldset>
+    </section>
+    <p class="note note--warn" id="form-error" role="alert" hidden></p>
+  </form>
+
+  <aside class="app-main__aside">
+    <section class="order-card" aria-label="Súhrn objednávky">
+      <div class="order-card__art" id="order-art"></div>
+      <div class="order-card__body">
+        <div class="field__row" style="align-items:baseline">
+          <h2 class="card__title">Sada Hlavičky</h2>
+          <a class="small" href="nahlad.html" style="font-weight:700">Upraviť</a>
+        </div>
+        <dl class="facts">
+          <dt>Hráči</dt><dd id="sum-players">–</dd>
+          <dt>Doska</dt><dd id="sum-board">–</dd>
+          <dt>Návrh</dt><dd id="sum-version">–</dd>
+        </dl>
+        <div class="lines">
+          <div><span id="sum-set">Sada (4 hráči)</span><span>[CENA] €</span></div>
+          <div><span>Doprava · <span id="ship-label">kuriér</span></span><span>[CENA] €</span></div>
+        </div>
+        <div class="summary__total">
+          <strong>Spolu</strong>
+          <strong style="font-size:32px">[CENA] €</strong>
+        </div>
+        <span class="small muted">Testovacia objednávka – žiadna platba sa nevyberá.</span>
+        <button type="submit" form="order-form" class="btn btn--primary btn--lg btn--shadow-red" id="submit">Odoslať testovaciu objednávku</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<!-- Potvrdenie -->
+<main class="container container--app" id="confirm" hidden>
+  <div class="confirm">
+    <div class="confirm__pawns" id="confirm-pawns"></div>
+    <h1 class="display-l">Hotovo, ide sa tlačiť!</h1>
+    <div class="order-id">
+      <span class="eyebrow">Číslo objednávky</span>
+      <strong id="order-id">HL-2026-0000</strong>
+    </div>
+    <p class="lead">Potvrdenie so súhrnom sme poslali na <strong id="confirm-email"></strong>. Ide o testovaciu objednávku, takže sa nič neplatilo. O každej zmene stavu ti napíšeme.</p>
+    <a class="btn btn--lg" href="index.html">Späť na úvod</a>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D náhľad – konfigurátor | Hlavičky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <script type="module" src="js/pages/nahlad.js"></script>
+</head>
+<body class="app">
+
+<header class="app-header">
+  <div class="container container--app app-header__inner">
+    <a class="logo" href="index.html" aria-label="Hlavičky – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">hlavičky</span>
+    </a>
+    <nav aria-label="Kroky konfigurátora">
+      <ol class="stepper">
+        <li class="is-done"><a href="hraci.html"><span class="stepper__num">✓</span>Hráči</a></li>
+        <li class="is-done"><a href="doska.html"><span class="stepper__num">✓</span>Doska</a></li>
+        <li><a href="nahlad.html" aria-current="step"><span class="stepper__num">3</span>Náhľad</a></li>
+        <li><a href="objednavka.html"><span class="stepper__num">4</span>Objednávka</a></li>
+      </ol>
+    </nav>
+    <span class="saved"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Návrh sa ukladá automaticky</span>
+  </div>
+</header>
+
+<main class="container container--app app-main">
+  <div class="app-main__content">
+    <h1 class="display-m">Takto to vytlačíme</h1>
+
+    <section class="stage" id="stage" aria-label="3D náhľad sady">
+      <div class="segmented stage__mode" id="mode" role="group" aria-label="Režim náhľadu">
+        <button type="button" data-mode="set" aria-pressed="true">Celá sada</button>
+        <button type="button" data-mode="pawns" aria-pressed="false">Figúrky zblízka</button>
+      </div>
+      <span class="stage__label">Model na tlač · verzia <span id="version-label">1</span></span>
+
+      <div class="stage__scene" id="scene">
+        <div class="stage__tilt" id="tilt"><div id="preview-board"></div></div>
+      </div>
+      <div id="standing"></div>
+
+      <div class="stage__turntable" id="turntable" hidden></div>
+      <div class="stage__lineup" id="lineup" hidden></div>
+
+      <div class="stage__toolbar" id="toolbar" role="toolbar" aria-label="Ovládanie náhľadu">
+        <button type="button" class="icon-btn" data-tool="rot-l" aria-label="Otočiť doľava"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-rot-l"></use></svg></button>
+        <button type="button" class="icon-btn" data-tool="rot-r" aria-label="Otočiť doprava"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-rot-r"></use></svg></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" data-tool="zoom-out" aria-label="Oddialiť"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-zoom-out"></use></svg></button>
+        <button type="button" class="icon-btn" data-tool="zoom-in" aria-label="Priblížiť"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-zoom-in"></use></svg></button>
+        <button type="button" class="btn btn--primary btn--sm btn--flat" data-tool="reset">Pôvodný pohľad</button>
+      </div>
+    </section>
+
+    <div class="mini-players" id="mini-players"></div>
+  </div>
+
+  <aside class="app-main__aside">
+    <section class="card card--shadow" id="approval" aria-label="Schválenie návrhu" style="display:flex;flex-direction:column;gap:18px"></section>
+  </aside>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+// Mobilný sken hlavy: súhlas → spredu → vľavo → vpravo → kontrola → odoslanie.
+// Otvára sa z QR kódu: sken.html?token=… (alebo /scan/<token> cez Caddy).
+// Kamera funguje iba cez HTTPS (alebo na localhoste).
+
+import * as api from '../api.js';
+import { $, textOn, sleep } from '../utils.js';
+
+const POSES = [
+  { id: 'front', label: 'Spredu', instruction: 'Pozri sa priamo do kamery' },
+  { id: 'left', label: 'Vľavo', instruction: 'Otoč hlavu doľava, bokom ku kamere' },
+  { id: 'right', label: 'Vpravo', instruction: 'Otoč hlavu doprava, bokom ku kamere' }
+];
+const MAX_SIDE = 1280;
+
+const app = $('#app');
+const screens = {
+  consent: $('#screen-consent'),
+  camera: $('#screen-camera'),
+  review: $('#screen-review'),
+  sent: $('#screen-sent'),
+  error: $('#screen-error')
+};
+const video = $('#video');
+const shutter = $('#shutter');
+const instruction = $('#instruction');
+const countdownEl = $('#countdown');
+const checking = $('#checking');
+const alertCard = $('#alert');
+
+let token = new URLSearchParams(location.search).get('token') || location.pathname.split('/scan/')[1] || '';
+let stream = null;
+let audio = null;
+let poseIndex = 0;
+const shots = {}; // pose → { blob, url }
+
+function show(name) {
+  Object.entries(screens).forEach(([key, el]) => { el.hidden = key !== name; });
+}
+
+function setPlayer(name, color) {
+  app.style.setProperty('--c', color);
+  app.style.setProperty('--fg', textOn(color));
+  $('#player-name').textContent = name;
+}
+
+/* --- Zvuk: pri bočnom zábere hráč nevidí obrazovku ------------------- */
+function beep(freq = 880, ms = 120) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.value = 0.15;
+    osc.connect(gain).connect(audio.destination);
+    osc.start();
+    osc.stop(audio.currentTime + ms / 1000);
+  } catch { /* bez zvuku */ }
+}
+
+/* --- Kamera ----------------------------------------------------------- */
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    $('#fallback').hidden = true;
+    return true;
+  } catch {
+    $('#fallback').hidden = false;
+    $('#camera-note').hidden = false;
+    return false;
+  }
+}
+
+function stopCamera() {
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+}
+
+/** Záber zmenšený na max. 1280 px, JPEG. Neprevracia sa – zrkadlenie rieši server. */
+function capture() {
+  return new Promise((resolve) => {
+    const canvas = document.createElement('canvas');
+    if (stream && video.videoWidth) {
+      const scale = Math.min(1, MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    } else {
+      // bez kamery (ukážka): sivý zástupný záber
+      canvas.width = 720;
+      canvas.height = 960;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#8A8A94';
+      ctx.fillRect(0, 0, 720, 960);
+      ctx.fillStyle = '#5A5A66';
+      ctx.beginPath();
+      ctx.ellipse(360, 380, 150, 190, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.9);
+  });
+}
+
+/* --- Priebeh skenu ---------------------------------------------------- */
+function renderProgress() {
+  $('#shot-progress').innerHTML = POSES.map((p, i) => {
+    const cls = i < poseIndex ? 'is-done' : i === poseIndex ? 'is-active' : '';
+    return `<div class="${cls}"><span class="bar"></span><span>${p.label}${i < poseIndex ? ' ✓' : ''}</span></div>`;
+  }).join('');
+  instruction.textContent = POSES[poseIndex].instruction;
+}
+
+async function takeShot() {
+  shutter.disabled = true;
+  alertCard.hidden = true;
+  for (const n of [3, 2, 1]) {
+    countdownEl.hidden = false;
+    countdownEl.textContent = n;
+    beep(660, 90);
+    await sleep(800);
+  }
+  countdownEl.hidden = true;
+  beep(1320, 220);
+  const flash = $('#flash');
+  flash.classList.add('is-on');
+  setTimeout(() => flash.classList.remove('is-on'), 60);
+
+  const blob = await capture();
+  const pose = POSES[poseIndex].id;
+  checking.hidden = false;
+  shutter.hidden = true;
+
+  let res;
+  try { res = await api.uploadShot(token, pose, blob); }
+  catch (err) { res = { ok: false, reason: err.status ? err.message : 'Záber sa nepodarilo odoslať. Skontroluj pripojenie.' }; }
+
+  checking.hidden = true;
+  shutter.hidden = false;
+  shutter.disabled = false;
+
+  if (!res.ok) {
+    $('#alert-reason').textContent = res.reason || 'Záber nie je v poriadku.';
+    alertCard.hidden = false;
+    $('#oval').style.setProperty('--oval', 'var(--red)');
+    beep(220, 300);
+    return;
+  }
+
+  $('#oval').style.removeProperty('--oval');
+  if (shots[pose]) URL.revokeObjectURL(shots[pose].url);
+  shots[pose] = { blob, url: URL.createObjectURL(blob) };
+  poseIndex += 1;
+  if (poseIndex < POSES.length) {
+    renderProgress();
+  } else {
+    stopCamera();
+    showReview();
+  }
+}
+
+function showReview() {
+  $('#review-grid').innerHTML = POSES.map((p) => `
+    <figure>
+      <div class="thumb"><img src="${shots[p.id].url}" alt="Záber ${p.label.toLowerCase()}"></div>
+      <figcaption>${p.label}</figcaption>
+    </figure>`).join('');
+  show('review');
+}
+
+async function restart() {
+  poseIndex = 0;
+  alertCard.hidden = true;
+  renderProgress();
+  show('camera');
+  await startCamera();
+}
+
+/* --- Udalosti --------------------------------------------------------- */
+const consent = $('#consent');
+const startBtn = $('#start');
+consent.addEventListener('change', () => { startBtn.disabled = !consent.checked; });
+startBtn.addEventListener('click', async () => {
+  beep(0, 1); // odomknúť zvuk na iOS po dotyku
+  await restart();
+});
+shutter.addEventListener('click', takeShot);
+$('#retake').addEventListener('click', () => { alertCard.hidden = true; takeShot(); });
+$('#rescan').addEventListener('click', restart);
+$('#send').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  btn.textContent = 'Odosielam…';
+  try {
+    await api.finishScan(token);
+    show('sent');
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Odoslať';
+    $('#review-error').hidden = false;
+    $('#review-error').textContent = err.message || 'Odoslanie zlyhalo. Skús to znova.';
+  }
+});
+
+/* --- Štart ------------------------------------------------------------ */
+(async function init() {
+  if (!token) {
+    // otvorené priamo bez QR – ukážkový režim
+    if (api.USE_MOCK) {
+      const t = await api.createScanToken(4);
+      token = t.token;
+    } else {
+      show('error');
+      return;
+    }
+  }
+  try {
+    const info = await api.getScanInfo(token);
+    setPlayer(info.name, info.color);
+    show('consent');
+  } catch {
+    show('error');
+  }
+})();
+
+window.addEventListener('pagehide', stopCamera);

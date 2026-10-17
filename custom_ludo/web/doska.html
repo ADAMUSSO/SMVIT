@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doska – konfigurátor | Hlavičky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <script type="module" src="js/pages/doska.js"></script>
+</head>
+<body class="app">
+
+<header class="app-header">
+  <div class="container container--app app-header__inner">
+    <a class="logo" href="index.html" aria-label="Hlavičky – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">hlavičky</span>
+    </a>
+    <nav aria-label="Kroky konfigurátora">
+      <ol class="stepper">
+        <li class="is-done"><a href="hraci.html"><span class="stepper__num">✓</span>Hráči</a></li>
+        <li><a href="doska.html" aria-current="step"><span class="stepper__num">2</span>Doska</a></li>
+        <li><a href="nahlad.html"><span class="stepper__num">3</span>Náhľad</a></li>
+        <li><a href="objednavka.html"><span class="stepper__num">4</span>Objednávka</a></li>
+      </ol>
+    </nav>
+    <span class="saved"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Návrh sa ukladá automaticky</span>
+  </div>
+</header>
+
+<main class="container container--app app-main">
+  <section class="app-main__content" aria-label="Náhľad dosky">
+    <div class="page-head__text">
+      <h1 class="display-m">Vaša doska, vaše pravidlá</h1>
+      <p>Vyber farbu dosky, tvar polí a pomenuj štartovacie domčeky. Farby domčekov sú farby hráčov.</p>
+    </div>
+    <div class="board-stage">
+      <div class="board-stage__board" id="board"></div>
+    </div>
+  </section>
+
+  <aside class="app-main__aside">
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <h2 class="card__title">Farba dosky</h2>
+      <div class="base-options" id="base-options"></div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <h2 class="card__title">Tvar polí</h2>
+      <div class="segmented" id="shape" role="group" aria-label="Tvar polí">
+        <button type="button" data-round="false" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-square"></use></svg>Štvorce</button>
+        <button type="button" data-round="true" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-circle"></use></svg>Kruhy</button>
+      </div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:16px">
+      <div class="field__row" style="align-items:baseline">
+        <h2 class="card__title">Mená štartovacích polí</h2>
+        <button type="button" class="link-btn" id="from-players">Podľa hráčov</button>
+      </div>
+      <div id="names" style="display:flex;flex-direction:column;gap:16px"></div>
+    </section>
+
+    <div class="actions-row">
+      <a class="btn" href="hraci.html">Späť</a>
+      <a class="btn btn--primary btn--lg" href="nahlad.html">Pokračovať: 3D náhľad
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+      </a>
+    </div>
+  </aside>
+</main>
+
+</body>
+</html>

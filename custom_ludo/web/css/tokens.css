@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Hlavičky – dizajnové tokeny
+   Všetky farby, písma, rádiusy a tiene na jednom mieste.
+   ========================================================================== */
+
+:root {
+  /* Neutrálne */
+  --ink: #16161D;
+  --paper: #FFFFFF;
+  --sand: #F3F2EE;
+  --sand-2: #ECEBE6;
+  --sand-3: #E4E2DA;
+  --line-soft: #D6D5CF;
+  --muted: #55555F;
+  --muted-2: #75757F;
+
+  /* Farby hráčov (Ludo) */
+  --red: #CF3420;
+  --blue: #2B56E0;
+  --yellow: #F5B700;
+  --green: #117F48;
+  /* Extra hráči 5–8 */
+  --purple: #7B3FD0;
+  --orange: #EE7A14;
+  --teal: #0E8F9C;
+  --pink: #D2367F;
+
+  /* Stavové farby (pozadie / text) */
+  --ok-bg: #DDF1E5;     --ok-fg: #0B5E35;
+  --info-bg: #E3E9FC;   --info-fg: #1C3DA8;
+  --err-bg: #FBE3DF;    --err-fg: #9E2414;
+  --warn-bg: #FDF1CC;
+
+  /* Typografia */
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Familjen Grotesk", system-ui, sans-serif;
+
+  /* Rádiusy */
+  --r-sm: 10px;
+  --r: 14px;
+  --r-md: 18px;
+  --r-lg: 22px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* Obrysy a tvrdé tiene (štýl krabice spoločenskej hry) */
+  --border: 2px solid var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+  --shadow-xl: 10px 10px 0 var(--ink);
+
+  /* Rozloženie */
+  --container: 1280px;
+  --container-app: 1360px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --section-y: clamp(64px, 8vw, 96px);
+}

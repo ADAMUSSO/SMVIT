@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hlavičky – Ludo s 3D figúrkami tvojej rodiny</title>
+  <meta name="description" content="Naskenuj hráčov mobilom, my z toho vymodelujeme 3D hlavy a vytlačíme celé Ludo – dosku aj figúrky. Hráš sám za seba. Doslova.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <script type="module" src="js/pages/landing.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="index.html" aria-label="Hlavičky – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">hlavičky</span>
+      <span class="logo__tag">3D LUDO</span>
+    </a>
+    <nav class="site-nav" aria-label="Hlavná navigácia">
+      <a href="#3d">Prečo 3D</a>
+      <a href="#ako">Ako to funguje</a>
+      <a href="#sada">Sada</a>
+      <a href="#otazky">Otázky</a>
+    </nav>
+    <a class="btn btn--primary btn--sm" href="hraci.html">Vytvoriť sadu
+      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <span class="chip"><span class="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></span>3D tlačené hlavy · nie fotky</span>
+        <h1 class="display-xl">Hráš sám za seba. <span class="hl">Doslova.</span></h1>
+        <p class="lead hero__lead">Mobilom ti naskenujeme hlavu spredu aj z bokov, vymodelujeme ju v 3D a vytlačíme ako skutočnú figúrku, ktorú chytíš do ruky. Žiadna nalepená fotka – celá rodina v 3D na jednej doske.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg btn--shadow-red" href="hraci.html">Vytvoriť vlastnú sadu
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+          </a>
+          <a class="btn btn--lg" href="#ako">Ako to funguje</a>
+        </div>
+        <ul class="ticks">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Bez registrácie</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>3D náhľad pred tlačou</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Od 4 hráčov</li>
+        </ul>
+      </div>
+
+      <div class="hero__art">
+        <div class="hero__board" id="hero-board"></div>
+        <div class="hero__pawn-a">
+          <span data-pawn data-color="#CF3420" data-variant="1" data-label="3D figúrka – Mama"></span>
+          <svg class="orbit" viewBox="0 0 230 80" aria-hidden="true">
+            <path d="M20 40 A95 24 0 1 0 115 16" fill="none" stroke="#16161D" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
+            <path d="M104 8 L117 16 L104 25" fill="none" stroke="#16161D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="badge-360">360°</span>
+        </div>
+        <div class="hero__pawn-b">
+          <span data-pawn data-color="#2B56E0" data-variant="0" data-label="3D figúrka – Ocko"></span>
+        </div>
+        <div class="sticker">Skutočná 3D hlava, nie fotka</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLOGAN -->
+  <p class="band">Vyhoď ocka z hry. <em>Aj s jeho hlavou.</em></p>
+
+  <!-- ŠTYRIA HRÁČI -->
+  <section class="strip" aria-label="Štyri farby, štyria hráči">
+    <div class="strip__item" style="--c: var(--red)">
+      <div class="strip__text"><div class="eyebrow strip__label">červená</div><div class="strip__name">Mama</div></div>
+      <span data-pawn data-color="#CF3420" data-variant="1" data-label="Mama"></span>
+    </div>
+    <div class="strip__item" style="--c: var(--blue)">
+      <div class="strip__text"><div class="eyebrow strip__label">modrá</div><div class="strip__name">Ocko</div></div>
+      <span data-pawn data-color="#2B56E0" data-variant="0" data-label="Ocko"></span>
+    </div>
+    <div class="strip__item" style="--c: var(--yellow); --fg: var(--ink)">
+      <div class="strip__text"><div class="eyebrow strip__label">žltá</div><div class="strip__name">Zuzka</div></div>
+      <span data-pawn data-color="#F5B700" data-variant="2" data-label="Zuzka"></span>
+    </div>
+    <div class="strip__item" style="--c: var(--green)">
+      <div class="strip__text"><div class="eyebrow strip__label">zelená</div><div class="strip__name">Dedo Jozef</div></div>
+      <span data-pawn data-color="#117F48" data-variant="3" data-label="Dedo Jozef"></span>
+    </div>
+  </section>
+
+  <!-- PREČO 3D -->
+  <section class="section" id="3d">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="display-l">Nie nálepka. Nie fotka. <span class="hl" style="--hl: var(--blue); --hl-fg: #fff">Hlava.</span></h2>
+        <p>Z troch záberov z mobilu vytvoríme 3D model celej hlavy a vytlačíme ho na 3D tlačiarni. Figúrku si otočíš v ruke ako malú sošku.</p>
+      </div>
+
+      <div class="pipeline">
+        <article class="pipe-card pipe-card--photo">
+          <span class="eyebrow">1 · Zábery z mobilu</span>
+          <div class="pipe-card__art">
+            <div class="shots" aria-hidden="true">
+              <span class="shot"><svg viewBox="0 0 390 560"><path d="M190 110 C246 108 270 160 268 214 C276 232 292 248 288 258 C282 266 274 268 274 276 C278 286 270 292 268 300 C268 330 248 346 222 344 L222 392 C276 410 314 450 320 560 L70 560 C76 456 122 410 160 396 L160 344 C130 322 112 280 112 228 C112 158 140 112 190 110 Z"/></svg></span>
+              <span class="shot"><svg viewBox="0 0 390 560"><path d="M195 108 C252 108 274 160 274 222 C274 292 240 352 195 352 C150 352 116 292 116 222 C116 160 138 108 195 108 Z M70 560 C76 448 128 404 170 392 L170 350 L220 350 L220 392 C262 404 314 448 320 560 Z"/></svg></span>
+              <span class="shot"><svg viewBox="0 0 390 560"><path d="M200 110 C144 108 120 160 122 214 C114 232 98 248 102 258 C108 266 116 268 116 276 C112 286 120 292 122 300 C122 330 142 346 168 344 L168 392 C114 410 76 450 70 560 L320 560 C314 456 268 410 230 396 L230 344 C260 322 278 280 278 228 C278 158 250 112 200 110 Z"/></svg></span>
+            </div>
+          </div>
+          <p>Spredu, zľava a sprava. Ploché fotky – zatiaľ.</p>
+        </article>
+
+        <div class="pipe-arrow" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-arrow"></use></svg></div>
+
+        <article class="pipe-card pipe-card--model">
+          <span class="eyebrow">2 · 3D model hlavy</span>
+          <div class="pipe-card__art">
+            <svg class="wire" viewBox="0 0 180 180" role="img" aria-label="Otáčajúci sa 3D model hlavy">
+              <ellipse cx="90" cy="92" rx="66" ry="76" stroke="#fff" stroke-width="3"/>
+              <ellipse cx="90" cy="92" rx="66" ry="14" stroke="#fff" stroke-width="1.5" opacity=".55"/>
+              <ellipse cx="90" cy="54" rx="52" ry="10" stroke="#fff" stroke-width="1.5" opacity=".45"/>
+              <ellipse cx="90" cy="130" rx="52" ry="10" stroke="#fff" stroke-width="1.5" opacity=".45"/>
+              <ellipse cx="90" cy="92" rx="66" ry="76" stroke="#F5B700" stroke-width="2"><animate attributeName="rx" values="66;0;66" dur="3s" repeatCount="indefinite"/></ellipse>
+              <ellipse cx="90" cy="92" rx="33" ry="76" stroke="#fff" stroke-width="1.5" opacity=".6"><animate attributeName="rx" values="66;0;66" dur="3s" begin="-1s" repeatCount="indefinite"/></ellipse>
+              <ellipse cx="90" cy="92" rx="33" ry="76" stroke="#fff" stroke-width="1.5" opacity=".6"><animate attributeName="rx" values="66;0;66" dur="3s" begin="-2s" repeatCount="indefinite"/></ellipse>
+            </svg>
+            <span class="badge-360">360°</span>
+          </div>
+          <p>Tvár, profil aj vlasy ako 3D model. Pred tlačou si ho pootáčaš v náhľade.</p>
+        </article>
+
+        <div class="pipe-arrow" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-arrow"></use></svg></div>
+
+        <article class="pipe-card pipe-card--print">
+          <span class="eyebrow">3 · Vytlačená figúrka</span>
+          <div class="pipe-card__art"><span data-pawn data-color="#2B56E0" data-variant="0" data-label="Vytlačená 3D figúrka"></span></div>
+          <p>Hlava v štýle bobblehead na podstavci v tvojej farbe. Výška [VÝŠKA] mm.</p>
+        </article>
+      </div>
+
+      <div class="compare">
+        <div class="compare__item compare__item--muted">
+          <div class="flat-photo" aria-hidden="true"><span><svg viewBox="0 0 390 560"><path d="M195 108 C252 108 274 160 274 222 C274 292 240 352 195 352 C150 352 116 292 116 222 C116 160 138 108 195 108 Z M70 560 C76 448 128 404 170 392 L170 350 L220 350 L220 392 C262 404 314 448 320 560 Z"/></svg></span></div>
+          <div><strong>Bežné foto-Ludo</strong>Fotka vytlačená na papierovej doske alebo nalepená na figúrke. Plochá, len spredu.</div>
+        </div>
+        <div class="compare__item compare__item--ours">
+          <div class="compare__media"><span data-pawn data-color="#CF3420" data-variant="1" data-label="3D figúrka"></span></div>
+          <div><strong>hlavičky</strong>Skutočná 3D hlava z tvojich záberov. Chytíš ju do ruky a spoznáš sa aj z profilu.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AKO TO FUNGUJE -->
+  <section class="section section--sand" id="ako">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="display-l">Od selfie po figúrku v štyroch ťahoch</h2>
+        <p>Sadu nastavuješ na počítači, tváre skenuješ mobilom. Nič neinštaluješ, nikde sa neregistruješ.</p>
+      </div>
+      <ol class="steps">
+        <li class="step-card" style="--accent: var(--red)">
+          <div class="die" role="img" aria-label="Krok 1"><span></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span><span></span></div>
+          <h3>Pridaj hráčov</h3>
+          <p>Zadaj meno a vyber farbu pre každého. Minimálne štyria, pokojne aj viac.</p>
+          <span class="eyebrow step-card__meta">Na počítači</span>
+        </li>
+        <li class="step-card" style="--accent: var(--blue)">
+          <div class="die" role="img" aria-label="Krok 2"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="on"></span></div>
+          <h3>Naskenuj tváre</h3>
+          <p>Hráč naskenuje QR kód mobilom a otočí hlavu spredu, doľava a doprava. Zlý záber spoznáme hneď.</p>
+          <span class="eyebrow step-card__meta">Na mobile · cca 1 min</span>
+        </li>
+        <li class="step-card" style="--accent: var(--yellow)">
+          <div class="die" role="img" aria-label="Krok 3"><span class="on"></span><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span><span class="on"></span></div>
+          <h3>Skontroluj 3D náhľad</h3>
+          <p>Figúrky aj dosku si pootáčaš zo všetkých strán. Niečo sa nepáči? Stačí nový sken.</p>
+          <span class="eyebrow step-card__meta">Pred schválením</span>
+        </li>
+        <li class="step-card" style="--accent: var(--green)">
+          <div class="die" role="img" aria-label="Krok 4"><span class="on"></span><span></span><span class="on"></span><span></span><span></span><span></span><span class="on"></span><span></span><span class="on"></span></div>
+          <h3>Vytlačíme a pošleme</h3>
+          <p>Dosku aj figúrky vytlačíme na 3D tlačiarni, skontrolujeme a zabalíme ako jednu sadu.</p>
+          <span class="eyebrow step-card__meta">Doprava SK a CZ</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- PRODUKT -->
+  <section class="section" id="sada">
+    <div class="container product">
+      <div class="product__media">
+        <div class="product__stage">
+          <div class="pawn-row" id="pawn-row" aria-live="polite"></div>
+          <span class="label" id="stage-label">4 figúrky · ilustrácia</span>
+        </div>
+        <div class="thumbs">
+          <div class="ph">[Foto: sada]</div>
+          <div class="ph">[Foto: hlava zblízka]</div>
+          <div class="ph">[Foto: doska]</div>
+          <div class="ph">[Foto: balenie]</div>
+        </div>
+      </div>
+
+      <div class="product__info">
+        <span class="small muted">Spoločenské hry / Na mieru</span>
+        <h2 class="display-m">Hlavičky – rodinná sada Ludo s 3D figúrkami</h2>
+        <div class="price"><span class="price__value">[CENA] €</span><span>vrátane personalizácie · doprava zvlášť</span></div>
+
+        <div class="qty">
+          <div>
+            <strong>Počet hráčov</strong>
+            <div class="small muted">min. 4 · každá ďalšia figúrka [CENA] €</div>
+          </div>
+          <div class="qty__ctrl">
+            <button type="button" class="qty__btn" id="qty-dec" aria-label="Menej hráčov"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-minus"></use></svg></button>
+            <output class="qty__value" id="qty-value" aria-live="polite">4</output>
+            <button type="button" class="qty__btn qty__btn--plus" id="qty-inc" aria-label="Viac hráčov"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></button>
+          </div>
+        </div>
+
+        <ul class="features">
+          <li><span class="features__check" style="--c: var(--red)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Figúrky s 3D hlavami hráčov v štýle bobblehead</li>
+          <li><span class="features__check" style="--c: var(--blue)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>3D-tlačená hracia doska v zvolenej farbe</li>
+          <li><span class="features__check" style="--c: var(--yellow); --fg: var(--ink)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Vlastné mená na štartovacích poliach</li>
+          <li><span class="features__check" style="--c: var(--green)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Interaktívny 3D náhľad, ktorý pred tlačou schváliš</li>
+        </ul>
+
+        <div class="product__actions">
+          <a class="btn btn--primary btn--lg" id="cta-configure" href="hraci.html">Navrhnúť moju sadu
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-arrow"></use></svg>
+          </a>
+          <a class="btn btn--lg btn--flat" href="#ako">Ako prebieha sken</a>
+        </div>
+
+        <p class="note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-info"></use></svg>
+          <span><strong>Testovacia prevádzka.</strong> Objednávky zatiaľ prebiehajú bez platby – dostaneš iba potvrdenie e-mailom.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALÉRIA -->
+  <section class="section" id="galeria">
+    <div class="container">
+      <div class="section-head"><h2 class="display-m">Priamo z našej tlačiarne</h2></div>
+      <div class="gallery">
+        <figure><div class="ph">[Foto: rozohratá partia]</div><figcaption>Prvá vytlačená sada počas testovacej hry</figcaption></figure>
+        <figure><div class="ph">[Foto: hlava figúrky, [VÝŠKA] mm]</div><figcaption>Detail hlavy po tlači</figcaption></figure>
+        <figure><div class="ph">[Foto: z tlačiarne]</div><figcaption>Figúrky čerstvo z tlačovej podložky</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- SÚKROMIE -->
+  <section class="section section--ink">
+    <div class="container privacy">
+      <div><h2 class="display-m">Tvoje fotky.<br>Tvoja tvár.</h2></div>
+      <div>
+        <p>Pred skenom vždy potvrdíš súhlas. Pozadie zo záberov odstraňujeme ešte u nás, na vytvorenie 3D modelu ich potom posielame na spracovanie tretej strane (Hugging Face).</p>
+        <p class="todo">[DOPLNIŤ: ako dlho fotky a modely uchovávame a ako požiadať o ich zmazanie]</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--sand" id="otazky">
+    <div class="container faq">
+      <h2 class="display-m">Časté otázky</h2>
+      <div class="faq__list">
+        <details class="faq__item" open style="--accent: var(--red); --accent-fg: #fff">
+          <summary>Je to len fotka na figúrke? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>Nie. Z troch záberov z mobilu vytvoríme 3D model celej hlavy a vytlačíme ho na 3D tlačiarni. Figúrku chytíš do ruky a otočíš zo všetkých strán.</p>
+        </details>
+        <details class="faq__item" style="--accent: var(--blue); --accent-fg: #fff">
+          <summary>Ako presne bude figúrka vyzerať? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>Pred objednaním uvidíš 3D náhľad presne toho modelu, ktorý pôjde do tlače. Farba a povrch vytlačenej figúrky sa môžu od náhľadu mierne líšiť.</p>
+        </details>
+        <details class="faq__item" style="--accent: var(--yellow)">
+          <summary>Čo ak sa mi vygenerovaná hlava nepáči? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>Naskenuj sa znova – nový sken vytvorí novú hlavu. Ak generovanie zlyhá z technických príčin, stačí kliknúť na „Skúsiť znova“ bez nového skenu.</p>
+        </details>
+        <details class="faq__item" style="--accent: var(--green); --accent-fg: #fff">
+          <summary>Potrebujem si zakladať účet? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>Nie. Na objednávku stačí e-mail a adresa doručenia.</p>
+        </details>
+        <details class="faq__item" style="--accent: var(--red); --accent-fg: #fff">
+          <summary>Môže hrať aj viac ako štyria? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>Sada je minimálne pre 4 hráčov a ďalšie figúrky si môžeš pridať v konfigurátore.</p>
+        </details>
+        <details class="faq__item" style="--accent: var(--blue); --accent-fg: #fff">
+          <summary>Ako dlho trvá výroba a doprava? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
+          <p>[DOPLNIŤ: čas tlače jednej sady a spôsoby doručenia]</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <span class="logo__word">hlavičky</span>
+      <span>Ludo s 3D hlavami skutočných hráčov. Hráš sám za seba. Doslova.</span>
+    </div>
+    <nav class="site-footer__col" aria-label="Odkazy v pätičke">
+      <strong class="eyebrow">Obchod</strong>
+      <a href="hraci.html">Vytvoriť sadu</a>
+      <a href="#ako">Ako to funguje</a>
+      <a href="#otazky">Otázky</a>
+    </nav>
+    <div class="site-footer__col">
+      <strong class="eyebrow">Kontakt</strong>
+      <span>[podpora@e-mail]</span>
+      <span>Školský projekt · STU Bratislava · <span id="year">2026</span></span>
+    </div>
+  </div>
+  <div class="color-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+</footer>
+
+</body>
+</html>

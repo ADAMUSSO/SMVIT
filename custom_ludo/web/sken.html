@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16161D">
+  <title>3D sken hlavy | Hlavičky</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/scan.css">
+  <script type="module" src="js/pages/sken.js"></script>
+</head>
+<body class="scan">
+<div class="scan__app" id="app">
+
+  <!-- 0 · Úvod a súhlas -->
+  <section class="screen" id="screen-consent" hidden>
+    <div class="scan-hero">
+      <div class="scan-hero__text">
+        <span class="eyebrow">hlavičky · 3D sken</span>
+        <span class="scan-hero__title">Ahoj,<br><span id="player-name">hráč</span>!</span>
+      </div>
+      <svg class="silhouette" viewBox="0 0 120 160" aria-hidden="true">
+        <path d="M20 148 Q20 131 37 127 L45 104 Q60 97 75 104 L83 127 Q100 131 100 148 Z" fill="#fff" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="60" cy="60" r="40" fill="#fff" stroke="#16161D" stroke-width="3" stroke-dasharray="7 6"/>
+        <path d="M44 52h7l4-6h10l4 6h7v22H44z" fill="none" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="60" cy="63" r="6" fill="none" stroke="#16161D" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="scan-body">
+      <p class="lead">Odfotíme ti hlavu spredu a z oboch bokov a z toho vymodelujeme tvoju 3D figúrku. Trvá to asi minútu.</p>
+      <ul class="tips">
+        <li><span class="tips__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-sun"></use></svg></span>Svetlo spredu, nie za chrbtom</li>
+        <li><span class="tips__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-square"></use></svg></span>Čo najjednoduchšie pozadie</li>
+        <li><span class="tips__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-sound"></use></svg></span>Zapni zvuk – pri zábere pípne</li>
+      </ul>
+      <label class="check consent">
+        <input type="checkbox" id="consent">
+        <span>Súhlasím so spracovaním fotiek na vytvorenie 3D figúrky. Fotky sa posielajú na spracovanie tretej strane (Hugging Face).</span>
+      </label>
+      <button type="button" class="btn btn--primary btn--lg" id="start" disabled>Začať sken</button>
+    </div>
+  </section>
+
+  <!-- 1 · Kamera -->
+  <section class="screen camera" id="screen-camera" hidden>
+    <div class="shot-progress" id="shot-progress"></div>
+    <div class="viewfinder">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="viewfinder__fallback" id="fallback" hidden>
+        <svg viewBox="0 0 390 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M195 108 C252 108 274 160 274 222 C274 292 240 352 195 352 C150 352 116 292 116 222 C116 160 138 108 195 108 Z M70 560 C76 448 128 404 170 392 L170 350 L220 350 L220 392 C262 404 314 448 320 560 Z"/></svg>
+      </div>
+      <div class="oval" id="oval"></div>
+      <div class="countdown" id="countdown" hidden aria-live="assertive">3</div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <p class="note" id="camera-note" hidden style="position:absolute;left:12px;right:12px;top:80px;z-index:3;color:var(--ink)">
+      Kameru sa nepodarilo spustiť. Povoľ prístup ku kamere – funguje iba cez HTTPS.
+    </p>
+    <div class="instruction" aria-live="polite"><span id="instruction">Pozri sa priamo do kamery</span></div>
+    <button type="button" class="shutter" id="shutter" aria-label="Odfotiť"></button>
+    <span class="checking" id="checking" hidden aria-live="polite">Kontrolujem záber…</span>
+
+    <div class="alert-card" id="alert" role="alert" hidden>
+      <div class="alert-card__row">
+        <span class="alert-card__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-x"></use></svg></span>
+        <span><strong>Záber nie je v poriadku</strong><br><span class="small muted" id="alert-reason">Drž mobil pevne a skús to znova.</span></span>
+      </div>
+      <button type="button" class="btn btn--primary btn--flat" id="retake">Odfotiť znova</button>
+    </div>
+  </section>
+
+  <!-- 2 · Kontrola záberov -->
+  <section class="screen review" id="screen-review" hidden>
+    <span class="status status--done">3 z 3 záberov v poriadku</span>
+    <h1>Super, máme ťa zo všetkých strán.</h1>
+    <p>Skontroluj, či je na záberoch celá hlava. Pozadie odstránime na serveri.</p>
+    <div class="review-grid" id="review-grid"></div>
+    <p class="note note--warn" id="review-error" role="alert" hidden></p>
+    <div class="review__actions">
+      <button type="button" class="btn btn--primary btn--lg" id="send">Odoslať</button>
+      <button type="button" class="btn btn--flat" id="rescan">Skenovať znova</button>
+    </div>
+  </section>
+
+  <!-- 3 · Odoslané -->
+  <section class="screen sent" id="screen-sent" hidden>
+    <span class="sent__check"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>
+    <h1>Odoslané!</h1>
+    <p class="lead">Vráť sa k počítaču. Tvoja 3D hlava sa práve generuje – zvyčajne to trvá asi minútu.</p>
+    <span class="small">Túto stránku môžeš zavrieť.</span>
+  </section>
+
+  <!-- Chyba odkazu -->
+  <section class="screen scan-error" id="screen-error" hidden>
+    <h1 class="display-s">Odkaz nefunguje</h1>
+    <p>Odkaz je neplatný alebo už vypršal. Na počítači klikni na „Nový kód“ a naskenuj nový QR kód.</p>
+  </section>
+
+</div>
+</body>
+</html>

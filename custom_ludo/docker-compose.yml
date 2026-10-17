@@ -1,0 +1,18 @@
+# Spustenie:  docker compose up --build
+# V kontajneri sa IP notebooku nedá zistiť automaticky → nastav PUBLIC_BASE_URL v backend/.env
+# (napr. PUBLIC_BASE_URL=https://192.168.1.23:8443).
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        WITH_AI: "false"     # "true" = nainštaluje gradio_client, rembg, trimesh
+    ports:
+      - "8443:8443"
+    env_file:
+      - path: backend/.env
+        required: false
+    volumes:
+      - ./data:/app/data     # fotky, modely, SQLite, certifikát (mimo gitu)
+      - ./web:/app/web       # úpravy frontendu bez nového buildu
