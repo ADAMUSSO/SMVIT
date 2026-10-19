@@ -1,0 +1,63 @@
+{
+  "players": [
+    {
+      "player": 1,
+      "quantity": 4,
+      "height_mm": 36.13,
+      "base_diameter_mm": 16.0,
+      "non_manifold_edges": 0,
+      "components": 1,
+      "removed_loose_parts": 0,
+      "volume_mm3": 2588.01
+    },
+    {
+      "player": 2,
+      "quantity": 4,
+      "height_mm": 35.9,
+      "base_diameter_mm": 16.0,
+      "non_manifold_edges": 0,
+      "components": 1,
+      "removed_loose_parts": 0,
+      "volume_mm3": 2505.91
+    },
+    {
+      "player": 3,
+      "quantity": 4,
+      "height_mm": 35.31,
+      "base_diameter_mm": 16.0,
+      "non_manifold_edges": 0,
+      "components": 1,
+      "removed_loose_parts": 0,
+      "volume_mm3": 2660.13
+    },
+    {
+      "player": 4,
+      "quantity": 4,
+      "height_mm": 34.35,
+      "base_diameter_mm": 16.0,
+      "non_manifold_edges": 0,
+      "components": 1,
+      "removed_loose_parts": 0,
+      "volume_mm3": 2506.48
+    }
+  ],
+  "total_pawns": 16,
+  "track_spaces": 52,
+  "home_lane_spaces_per_player": 5,
+  "board_mm": [
+    324,
+    324
+  ],
+  "board_geometry": {
+    "non_manifold_edges": 0,
+    "components": 1,
+    "volume_mm3": 649850.76,
+    "triangles": 589680,
+    "method": "continuous relief heightfield, 0.6 mm XY sampling",
+    "dimensions_mm": [
+      324,
+      324,
+      6.6
+    ]
+  }
+}

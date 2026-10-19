@@ -1,0 +1,27 @@
+ČLOVEČE – PERSONALIZOVANÁ SADA
+
+Obsah: 4 štylizované podobizne, každá 4-krát = 16 figúrok, a hracia doska.
+
+clovece_komplet.blend:
+• HRA – doska a 16 figúrok: kompletná farebná hra.
+• POROVNANIE – štyri podobizne: detail štyroch rôznych modelov.
+• TLAC – štyri sady po 4 kusoch: zjednotené geometrie figúrok.
+
+Tímy:
+1. Červený – pôvodný portrét s vycerenými zubami.
+2. Modrý – okrúhle okuliare, krátke vlasy a fúzy.
+3. Žltý – dlhé vlasy, okuliare na hlave.
+4. Zelený – plešina a sivá brada.
+
+STL_komplet:
+Každý hráč má súbor 1ks aj 4ks. Pre kompletnú sadu vytlač každý zo štyroch súborov 4ks raz. Súbory 1ks slúžia ako samostatné predlohy alebo náhradné kusy.
+Doska: hracia_doska_324mm.stl, rozmery 324 × 324 × 6,6 mm.
+STL súradnice sú v milimetroch. Podstavce majú priemer 16 mm, figúrky výšku približne 34–36 mm. Políčka sú v rastri 20 mm.
+
+Doska používa rozloženie Ludo podľa obrazovej predlohy: 52 spoločných políčok a 5 cieľových políčok pre hráča plus stred. Zodpovedá predlohe s dlhšími ramenami; pravidlá možno prispôsobiť variantu Človeče.
+
+STL nezachováva farby. Farebné materiály zostávajú v Blender projekte. Doska STL je uzavretý reliéf s rastrom 0,6 mm; drobné zaoblenia sa preto od farebného Blender modelu mierne líšia.
+
+Podobizne sú štylizované interpretácie čelných fotografií. Profil a zátylok sú odhadnuté.
+Kontrola modelov: uzavreté hrany, jeden spojený celok pre jednu figúrku aj dosku, kladný objem. V súbore 4ks sú zámerne štyri oddelené figúrky.
+Pred tlačou over mierku, vrstvy a podpory v sliceri. Fyzická tlač zatiaľ nebola skúšaná. Doska vyžaduje tlačový priestor aspoň 324 × 324 mm alebo dodatočné rozdelenie na diely.
