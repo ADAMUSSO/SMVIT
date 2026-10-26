@@ -2,7 +2,7 @@
 
 Čisté HTML + CSS + JavaScript (ES moduly), bez build kroku.
 
-Fotografický prototyp teraz používa lokálne uložené MediaPipe Tasks Vision 1.1.1 na body tváre a model-viewer 4.4.0 na skutočné GLB modely. Závislosti a model sú vo `vendor/` s verziami, kontrolnými súčtami a licenciami. Fotky sa v režime `landmark` neposielajú externej AI službe. Podrobný postup: `../docs/fotograficky-prototyp.md`.
+Fotografický prototyp používa lokálne uložené MediaPipe Tasks Vision 1.1.1 na body tváre a model-viewer 4.4.0 na GLB náhľad. Závislosti a model sú vo `vendor/` s verziami, kontrolnými súčtami a licenciami. Fotografická cesta funguje bez natívnej iOS aplikácie a bez StandardCyborg SDK; v režime `landmark` sa fotky neposielajú externej AI službe. Podrobný postup: `../docs/fotograficky-prototyp.md`.
 
 ## Spustenie
 
@@ -21,9 +21,9 @@ Neskôr to môže servovať Caddy v Dockeri (statický frontend, `/api` → back
 - `?demo` – naplní ukážkové dáta (Mama hotová, Ocko sa generuje, Zuzka chyba, Dedo čaká)
 - `?reset` – vymaže uložený návrh
 
-Po otvorení QR na `sken.html` sa vyberá App Clip alebo tri fotografie. App Clip je predvolene nedostupný; zapína sa serverovou konfiguráciou `APP_CLIP_INVOCATION_URL` až po napojení natívnej aplikácie (podrobnosti v `backend/README.md`). Fotografická cesta umožňuje kameru aj nahratie pripravených súborov. Mock režim nesimuluje úspešný App Clip.
+QR otvorí mobilnú stránku, kde možno použiť kameru alebo nahrať tri fotografie. App Clip je nepovinný experiment a predvolene je vypnutý; nevyžaduje sa na spustenie webovej fotografickej cesty.
 
-Rodičovská iOS aplikácia a vložený App Clip sú v `../ios`. Backend pripravuje aj doménové prepojenie a Safari aktivačnú stránku `/app-clip` s tokenom hráča. Aktivácia vyžaduje skutočné Apple identifikátory, podpisovanie, verejnú HTTPS doménu a konfiguráciu v App Store Connect; na localhoste sa nezobrazuje funkčný verejný App Clip.
+V `../ios` zostal zdrojový experiment s iOS aplikáciou a App Clipom. Jeho integrácia so StandardCyborg SDK sa nám nepodarila a projekt sa nepoužíva ani nie je potrebný pre webový prototyp. Poznámka a odkaz na SDK sú v `../ios/README.md`. Verejný App Clip by navyše vyžadoval Apple identifikátory, podpisovanie, HTTPS doménu a konfiguráciu v App Store Connect.
 
 Kamera na `sken.html` funguje iba cez **HTTPS** alebo na `localhost`.
 

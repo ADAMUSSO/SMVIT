@@ -1,8 +1,10 @@
 # Overenie App Clipu pre Custom Ludo
 
+Historický experiment. Používal lokálny checkout [StandardCyborgCocoa](https://github.com/StandardCyborg/StandardCyborgCocoa) a nie je samostatne zostaviteľný po čistom pullnutí. SDK integrácia sa pre tento projekt nepodarila; funkčný fotografický prototyp ho nepotrebuje. Pozri [`../../ios/README.md`](../../ios/README.md).
+
 Stav: overená kompilácia a lokálna veľkosť; skenovanie v skutočnom App Clipe ešte nie je overené.
 
-**Aktuálny projekt pre ďalší vývoj je `../../ios/HlavickyScanner.xcodeproj`.** Obsahuje rodiča aj vložený Clip, zdieľané zdroje a relatívne SDK cesty; postup je v `../../ios/README.md`. Tento priečinok zostáva historickým experimentom veľkosti a kompilácie.
+Zdrojový iOS projekt je zachovaný v `../../ios/HlavickyScanner.xcodeproj`, ale ani on nie je podporený ani zostaviteľný z čistého checkoutu. Webová fotografická cesta ho nepotrebuje; aktuálny stav je v `../../ios/README.md`.
 
 ## Výsledok experimentu
 

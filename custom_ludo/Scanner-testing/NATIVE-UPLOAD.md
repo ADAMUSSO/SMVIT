@@ -1,6 +1,8 @@
-# Natívny skener → Hlavičky
+# Natívny skener → Hlavičky (experiment)
 
-Bežná testovacia iPhone aplikácia teraz vie odoslať uložené bodové mračno do backendu a priradiť ho hráčovi z QR odkazu. App Clip používa rovnaký kód, ale ešte nemá overený podpis/distribúciu a reálne spustenie na zariadení. Verejné spúšťanie bez inštalácie zatiaľ nefunguje.
+**Tento postup momentálne nie je podporovanou cestou.** Skenovací klient vychádzal zo [StandardCyborgCocoa](https://github.com/StandardCyborg/StandardCyborgCocoa), no integrácia nám nefungovala spoľahlivo a potrebný lokálny SDK checkout nie je súčasťou Gitu. Bežný používateľ môže spustiť webový fotografický tok bez tohto SDK; pozri [`../web/README.md`](../web/README.md).
+
+Nasledujúce poznámky sú zachované ako experimentálny záznam a nie sú návodom na reprodukovateľné zostavenie z čistého checkoutu.
 
 ## Vyskúšanie na iPhone
 

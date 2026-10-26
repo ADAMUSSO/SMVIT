@@ -56,11 +56,11 @@ Skopíruj `.env.example` → `.env`. Najdôležitejšie:
 
 ## QR a App Clip
 
-QR naďalej otvára `sken.html?token=…`. Mobilná stránka ponúkne 3D skener pre kompatibilný iPhone s TrueDepth alebo tri fotografie (kamera aj výber súborov). Označenie Pro nie je podmienkou. Dostupnosť senzora musí overiť natívny skener; web rozpoznáva iba platformu.
+QR otvára `sken.html?token=…`. Podporená cesta je fotografická: kamera alebo výber troch súborov. Funguje bez natívnej iOS aplikácie aj bez StandardCyborg SDK.
 
 Po sprístupnení a napojení App Clipu nastav `APP_CLIP_INVOCATION_URL` na jeho registrovaný invocation odkaz podporujúci parametre, napr. default App Clip link z App Store Connect. Demo link bez podpory parametrov nie je vhodný. Backend zachová existujúce parametre odkazu a pridá `token`, `apiBaseUrl` a `returnUrl`. App Clip musí prevziať token hráča a používať dôveryhodný backend; návrat na `returnUrl` sám osebe nepotvrdzuje úspešný sken.
 
-Webové odovzdanie, natívne spracovanie invocation URL a príjem PLY už majú implementáciu. Riadny projekt rodiča s vloženým App Clipom je v `../ios/HlavickyScanner.xcodeproj`; postup podpisovania, domény a distribúcie je v `../ios/README.md`. App Clip ešte nie je podpísaný ani publikovaný a jeho kamera/upload nie sú overené na zariadení. Preto nechaj `APP_CLIP_INVOCATION_URL` prázdne. Samotné nastavenie odkazu nenahrádza podmienky Apple. Bežné fotografie ostávajú použiteľné.
+Natívny iOS/App Clip kód je experimentálny a momentálne sa nepoužíva. Integrácia StandardCyborg SDK nefungovala spoľahlivo; SDK nie je súčasťou repozitára a iOS projekt preto nie je zostaviteľný z čistého checkoutu. App Clip nie je podpísaný, publikovaný ani overený na zariadení. Nechaj `APP_CLIP_INVOCATION_URL` prázdne. Informácie a odkaz na použitý SDK sú v `../ios/README.md`. Fotografický tok zostáva nezávislý a použiteľný.
 
 Pre vlastnú doménu nastav aj `APPLE_APP_ID_PREFIX`, `IOS_APP_BUNDLE_ID` a `IOS_APP_STORE_ID`. Prefix musí zodpovedať podpísanému App ID; nie je vždy rovnaký ako Team ID. Backend potom poskytuje AASA na `/.well-known/apple-app-site-association` aj `/apple-app-site-association` bez redirectu. Pri `APP_CLIP_INVOCATION_URL=https://TVOJ_HOST/app-clip` a zhodnom HTTPS `PUBLIC_BASE_URL` poskytuje `/app-clip?token=…` stránku so Smart App Banner meta tagom a systémovou kartou. Neplatný/vypršaný token je odmietnutý, odoslaný sken sa vracia na web. Kartu vykreslí až Safari pri splnení podmienok Apple; lokálne HTML jej aktiváciu nedokazuje. Bez konfigurácie oba mechanizmy vracajú 404.
 

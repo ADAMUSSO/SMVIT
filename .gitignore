@@ -1,1 +1,7 @@
 custom_ludo/3D-model-gpt/clovece_komplet_balicek.zip
+
+# Local OS metadata and research checkouts/data (not part of the app)
+.DS_Store
+custom_ludo/DECA-test/
+custom_ludo/Scanner-testing/StandardCyborgCocoa/
+custom_ludo/Scanner-testing/scan-01/
