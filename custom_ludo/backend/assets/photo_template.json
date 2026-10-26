@@ -1,0 +1,13 @@
+{
+  "source": "model/template_1.stl",
+  "sourceSha256": "b3d5ad882223bf259c8bd5dd4907bdf9b9889f4cf953211c8f885ca008028f8f",
+  "vertices": 60001,
+  "triangles": 119998,
+  "units": "metres",
+  "voxelSizeMetres": 0.00012,
+  "camera": {
+    "centerZ": 0.0365,
+    "orthoScale": 0.029,
+    "size": 768
+  }
+}

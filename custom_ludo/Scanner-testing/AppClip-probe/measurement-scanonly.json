@@ -1,0 +1,23 @@
+{
+  "total_bytes": 8936070,
+  "decimal_MB": 8.93607,
+  "parts": {
+    "Assets.car": 125288,
+    "LudoScannerClip": 126232,
+    "Info.plist": 1878,
+    "PkgInfo": 8,
+    "StandardCyborgUI_StandardCyborgUI.bundle": 157525,
+    "Base.lproj": 10402,
+    "ZipArchive_ZipArchive.bundle": 1292,
+    "StandardCyborg_StandardCyborgFusion.bundle": 75946,
+    "Frameworks": 8437499
+  },
+  "frameworks": [
+    "StandardCyborgFusion.framework",
+    "StandardCyborgUI.framework"
+  ],
+  "mlmodelc_files": 0,
+  "build": "Release, iphoneos arm64, App Clip product type, unsigned",
+  "assertions": "NSAppClip, UIScene, bundle identifier and framework dependencies checked",
+  "limitations": "No signing, App Store thinning report, App Clip launch or TrueDepth scan in App Clip has been verified."
+}

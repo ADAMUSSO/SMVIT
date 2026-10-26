@@ -1,9 +1,10 @@
-// Mobilný sken hlavy: súhlas → spredu → vľavo → vpravo → kontrola → odoslanie.
+// QR → výber App Clipu alebo troch fotografií → súhlas → zvolená metóda.
 // Otvára sa z QR kódu: sken.html?token=… (alebo /scan/<token> cez Caddy).
 // Kamera funguje iba cez HTTPS (alebo na localhoste).
 
 import * as api from '../api.js';
 import { $, textOn, sleep } from '../utils.js';
+import { faceFromBlob, loadFaceDetector } from '../components/face-capture.js';
 
 const POSES = [
   { id: 'front', label: 'Spredu', instruction: 'Pozri sa priamo do kamery' },
@@ -14,6 +15,8 @@ const MAX_SIDE = 1280;
 
 const app = $('#app');
 const screens = {
+  method: $('#screen-method'),
+  scanner: $('#screen-scanner'),
   consent: $('#screen-consent'),
   camera: $('#screen-camera'),
   review: $('#screen-review'),
@@ -31,10 +34,47 @@ let token = new URLSearchParams(location.search).get('token') || location.pathna
 let stream = null;
 let audio = null;
 let poseIndex = 0;
+let expiresAt = Infinity;
+let scannerUrl = null;
+let reconstruction = 'mock';
 const shots = {}; // pose → { blob, url }
 
 function show(name) {
   Object.entries(screens).forEach(([key, el]) => { el.hidden = key !== name; });
+  window.scrollTo(0, 0);
+}
+
+function validToken() {
+  if (Date.now() < expiresAt) return true;
+  stopCamera();
+  show('error');
+  return false;
+}
+
+function configureScanner(scanner) {
+  try {
+    const url = new URL(scanner?.url);
+    if (scanner?.available && url.protocol === 'https:' && !url.username && !url.password) scannerUrl = url.href;
+  } catch { /* nenakonfigurovaný skener */ }
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const available = !!scannerUrl && appleMobile;
+  $('#choose-scanner').disabled = !available;
+  $('#appclip-card').classList.toggle('is-unavailable', !available);
+  $('#scanner-availability').textContent = !scannerUrl
+    ? '3D skener zatiaľ nie je dostupný. Pokračuj tromi fotografiami.'
+    : appleMobile
+      ? 'Bez inštalácie celej aplikácie. Podporu kamery overí skener po otvorení.'
+      : 'Na 3D sken otvor tento QR odkaz na kompatibilnom iPhone. Tu môžeš použiť fotografie.';
+}
+
+function updateScannerLink() {
+  const link = $('#launch-scanner');
+  const enabled = !!scannerUrl && $('#scanner-consent').checked && Date.now() < expiresAt;
+  link.setAttribute('aria-disabled', String(!enabled));
+  link.tabIndex = enabled ? 0 : -1;
+  if (enabled) link.href = scannerUrl;
+  else link.removeAttribute('href');
 }
 
 function setPlayer(name, color) {
@@ -59,6 +99,8 @@ function beep(freq = 880, ms = 120) {
 
 /* --- Kamera ----------------------------------------------------------- */
 async function startCamera() {
+  $('#camera-note').hidden = true;
+  shutter.disabled = true;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
@@ -67,10 +109,12 @@ async function startCamera() {
     video.srcObject = stream;
     await video.play();
     $('#fallback').hidden = true;
+    shutter.disabled = false;
     return true;
   } catch {
     $('#fallback').hidden = false;
     $('#camera-note').hidden = false;
+    shutter.disabled = !api.USE_MOCK;
     return false;
   }
 }
@@ -115,7 +159,9 @@ function renderProgress() {
 }
 
 async function takeShot() {
+  if (!validToken()) return;
   shutter.disabled = true;
+  $('#upload-shot').disabled = true;
   alertCard.hidden = true;
   for (const n of [3, 2, 1]) {
     countdownEl.hidden = false;
@@ -129,18 +175,31 @@ async function takeShot() {
   flash.classList.add('is-on');
   setTimeout(() => flash.classList.remove('is-on'), 60);
 
-  const blob = await capture();
+  if (!validToken()) return;
+  await submitShot(await capture());
+}
+
+async function submitShot(blob) {
   const pose = POSES[poseIndex].id;
   checking.hidden = false;
   shutter.hidden = true;
+  $('#upload-shot').disabled = true;
 
   let res;
-  try { res = await api.uploadShot(token, pose, blob); }
-  catch (err) { res = { ok: false, reason: err.status ? err.message : 'Záber sa nepodarilo odoslať. Skontroluj pripojenie.' }; }
+  let face = null;
+  if (reconstruction === 'landmark') {
+    try { face = await faceFromBlob(blob); }
+    catch (err) { res = { ok: false, reason: err.message || 'Tvár sa nepodarilo načítať. Skús to znova.' }; }
+  }
+  if (!res) {
+    try { res = await api.uploadShot(token, pose, blob, face); }
+    catch (err) { res = { ok: false, reason: err.status ? err.message : 'Záber sa nepodarilo odoslať. Skontroluj pripojenie.' }; }
+  }
 
   checking.hidden = true;
   shutter.hidden = false;
-  shutter.disabled = false;
+  shutter.disabled = !stream && !api.USE_MOCK;
+  $('#upload-shot').disabled = false;
 
   if (!res.ok) {
     $('#alert-reason').textContent = res.reason || 'Záber nie je v poriadku.';
@@ -172,6 +231,7 @@ function showReview() {
 }
 
 async function restart() {
+  if (!validToken()) return;
   poseIndex = 0;
   alertCard.hidden = true;
   renderProgress();
@@ -182,14 +242,65 @@ async function restart() {
 /* --- Udalosti --------------------------------------------------------- */
 const consent = $('#consent');
 const startBtn = $('#start');
+$('#choose-photos').addEventListener('click', () => { if (validToken()) show('consent'); });
+$('#photos-back').addEventListener('click', () => { if (validToken()) show('method'); });
+$('#scanner-back').addEventListener('click', () => { if (validToken()) show('method'); });
+$('#scanner-photos').addEventListener('click', () => { if (validToken()) show('consent'); });
+$('#choose-scanner').addEventListener('click', () => {
+  if (!scannerUrl || !validToken()) return;
+  updateScannerLink();
+  show('scanner');
+});
+$('#scanner-consent').addEventListener('change', updateScannerLink);
+$('#launch-scanner').addEventListener('click', (event) => {
+  if (!validToken() || !$('#scanner-consent').checked || !scannerUrl) {
+    event.preventDefault();
+    return;
+  }
+  // Otvorenie App Clipu samo osebe nepotvrdzuje odoslanie skenu.
+  $('#scanner-launch-note').hidden = false;
+});
 consent.addEventListener('change', () => { startBtn.disabled = !consent.checked; });
 startBtn.addEventListener('click', async () => {
   beep(0, 1); // odomknúť zvuk na iOS po dotyku
   await restart();
 });
 shutter.addEventListener('click', takeShot);
-$('#retake').addEventListener('click', () => { alertCard.hidden = true; takeShot(); });
+$('#retake').addEventListener('click', () => {
+  alertCard.hidden = true;
+  if (stream || api.USE_MOCK) takeShot();
+  else $('#photo-file').click();
+});
 $('#rescan').addEventListener('click', restart);
+$('#upload-shot').addEventListener('click', () => { if (validToken()) $('#photo-file').click(); });
+$('#photo-file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file || !validToken()) return;
+  const url = URL.createObjectURL(file);
+  shutter.disabled = true;
+  $('#upload-shot').disabled = true;
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .9));
+    if (!blob) throw new Error('Nepodarilo sa načítať fotografiu.');
+    if (validToken()) await submitShot(blob);
+  } catch {
+    $('#alert-reason').textContent = 'Fotografiu sa nepodarilo načítať. Vyber obrázok vo formáte JPEG alebo PNG.';
+    alertCard.hidden = false;
+  } finally {
+    URL.revokeObjectURL(url);
+    event.target.value = '';
+    shutter.disabled = !stream && !api.USE_MOCK;
+    $('#upload-shot').disabled = false;
+  }
+});
 $('#send').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
   btn.disabled = true;
@@ -219,11 +330,33 @@ $('#send').addEventListener('click', async (e) => {
   }
   try {
     const info = await api.getScanInfo(token);
+    expiresAt = info.expiresAt;
+    reconstruction = info.reconstruction || 'mock';
+    if (reconstruction === 'landmark') {
+      $('#screen-consent .lead').textContent = 'Z troch záberov odhadneme tvar tváre a upravíme predlohu hlavy. Odfotíš sa priamo vo webe alebo vyberieš pripravené zábery.';
+      POSES[1].instruction = 'Otoč hlavu na jednu stranu asi o 45–60°';
+      POSES[2].instruction = 'Otoč hlavu na opačnú stranu asi o 45–60°';
+      $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním fotiek a bodov tváre naším serverom na experimentálny 3D odhad hlavy. Fotky neposielame externej AI službe.';
+      $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru na počítači. Pripravujeme experimentálny 3D odhad tvojej hlavy.';
+      loadFaceDetector().catch(() => { /* Pri fotení zobrazíme chybu s možnosťou skúsiť znova. */ });
+    } else if (reconstruction === 'mock') {
+      $('#photo-consent-copy').textContent = 'Súhlasím s odoslaním fotografií do testovacieho backendu. Tento ukážkový režim nevytvára moju osobnú 3D podobu.';
+    }
     setPlayer(info.name, info.color);
-    show('consent');
+    if (info.submitted) {
+      $('#screen-sent h1').textContent = 'Sken už je odoslaný';
+      $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru na počítači a skontroluj stav hráča.';
+      show('sent');
+      return;
+    }
+    configureScanner(info.scanner);
+    if (validToken()) show('method');
   } catch {
     show('error');
   }
 })();
 
 window.addEventListener('pagehide', stopCamera);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { validToken(); updateScannerLink(); }
+});

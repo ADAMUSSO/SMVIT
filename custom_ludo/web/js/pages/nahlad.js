@@ -9,6 +9,8 @@ import {
   getState, subscribe, updateMeta, boardColors, boardNames, displayName, allDone, doneCount
 } from '../store.js';
 import { $, tint, textOn, escapeHtml, icon, formatDate } from '../utils.js';
+import { modelPreview, wireModelErrors } from '../components/model-preview.js';
+import * as api from '../api.js';
 
 const stage = $('#stage');
 const scene = $('#scene');
@@ -32,6 +34,7 @@ const CORNERS = [
 ];
 
 function figure(p, label, size) {
+  if (p.status === 'done' && p.modelUrl) return modelPreview(p, label, size, rot * 90);
   if (p.status === 'done') return pawnHTML({ color: p.color, variant: p.variant, label, size });
   return `<span class="pawn" style="--pawn-size:${size}px">${silhouetteSVG(p.color)}</span>`;
 }
@@ -64,6 +67,8 @@ function renderScene() {
   // Všetky figúrky zblízka
   lineup.innerHTML = s.players.map((p, i) => `
     <figure>${figure(p, `3D figúrka – ${displayName(p, i)}`)}<figcaption>${escapeHtml(displayName(p, i))}</figcaption></figure>`).join('');
+  wireModelErrors(standing);
+  wireModelErrors(lineup);
 }
 
 function $$mode() {
@@ -77,10 +82,13 @@ function renderMinis() {
       <span class="mini-player__thumb" style="--tint:${tint(p.color, 0.72)}">${figure(p, '', 52)}</span>
       <span class="mini-player__text">
         <strong>${escapeHtml(displayName(p, i))}</strong>
-        <span class="small muted">${p.status === 'done' ? '3D hlava hotová' : 'ešte nie je hotová'}</span>
+        <span class="small muted">${p.status === 'done' ? p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : p.modelKind === 'mock' ? 'ukážkový model' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
+        ${p.stlUrl ? `<a class="small" href="${escapeHtml(p.stlUrl)}" download>Stiahnuť skúšobné STL</a>` : ''}
+        ${p.modelUrl ? `<button class="link-btn small" type="button" data-model="${p.id}">Zväčšiť 3D náhľad</button>` : ''}
       </span>
       <a class="small" href="hraci.html" style="font-weight:700;min-height:44px;display:flex;align-items:center">Nový sken</a>
     </div>`).join('');
+  wireModelErrors(minis);
 }
 
 function renderApproval() {
@@ -124,7 +132,11 @@ function renderApproval() {
   approval.innerHTML = `
     <h2 class="display-s">Schválenie návrhu</h2>
     <ul class="checklist">${list}</ul>
-    <p class="note">Náhľad ukazuje presný tvar modelov na tlač. Farba a povrch vytlačenej sady sa môžu mierne líšiť.</p>
+    <p class="note">${s.players.some((p) => p.modelKind === 'landmark')
+      ? 'Experimentálny odhad z fotografií. Tvár je upravená podľa odhadnutých bodov; zátylok, uši a telo sú z templatu. Podobnosť ani pripravenosť na tlač zatiaľ nie sú overené.'
+      : s.players.some((p) => !p.modelUrl || p.modelKind === 'mock')
+        ? 'Ukážkové figúrky slúžia na návrh rozloženia. Nepredstavujú overenú osobnú podobu na tlač.'
+        : 'Náhľad zobrazuje uložené 3D modely. Pred tlačou treba overiť geometriu a mierku.'}</p>
     ${action}`;
   $('#version-label').textContent = s.approval.version;
 }
@@ -171,3 +183,24 @@ subscribe(() => { renderScene(); renderMinis(); renderApproval(); });
 renderScene();
 renderMinis();
 renderApproval();
+
+if (!api.USE_MOCK) {
+  Promise.allSettled(getState().players.map((p) => api.getPlayerStatus(p)));
+}
+
+const detail = document.createElement('dialog');
+detail.className = 'model-detail';
+detail.innerHTML = '<form method="dialog"><button class="btn btn--flat" aria-label="Zavrieť 3D náhľad">Zavrieť</button></form><h2></h2><div class="model-detail__viewer"></div><p class="note">Ťahaním model otočíš, priblížením skontroluješ tvár. Ide o experimentálny odhad.</p>';
+document.body.append(detail);
+minis.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-model]');
+  if (!button) return;
+  const index = getState().players.findIndex((p) => p.id === Number(button.dataset.model));
+  const player = getState().players[index];
+  if (!player?.modelUrl) return;
+  detail.querySelector('h2').textContent = displayName(player, index);
+  detail.querySelector('.model-detail__viewer').innerHTML = modelPreview(player, `3D odhad – ${displayName(player, index)}`, 400);
+  wireModelErrors(detail);
+  detail.showModal();
+});
+detail.addEventListener('close', () => { detail.querySelector('.model-detail__viewer').replaceChildren(); });

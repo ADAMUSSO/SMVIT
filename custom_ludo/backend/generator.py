@@ -1,8 +1,9 @@
 """Generovanie 3D hlavy (fáza 4) – worker vo vlákne na pozadí, berie úlohy po jednej.
 
 Režimy:
+  landmark – lokálny experiment: body z troch pohľadov deformujú tvár existujúceho templatu,
   hunyuan – Hugging Face Space tencent/Hunyuan3D-2mv cez gradio_client (potrebuje HF_TOKEN),
-  mock    – bez internetu: chvíľu počká a (ak je trimesh) vyrobí jednoduchú zástupnú figúrku.
+  mock    – bez internetu: chvíľu počká a vráti označený ukážkový template.
   auto    – hunyuan, ak je HF_TOKEN a gradio_client, inak mock.
 """
 
@@ -21,7 +22,7 @@ log = logging.getLogger("generator")
 
 def generator_mode(cfg) -> str:
     mode = cfg["GENERATOR"]
-    if mode in ("hunyuan", "mock"):
+    if mode in ("landmark", "hunyuan", "mock"):
         return mode
     if cfg["HF_TOKEN"]:
         try:
@@ -91,18 +92,10 @@ def generate_mock(cfg, shots: dict[str, Path], out: Path) -> Path | None:
     end = time.time() + cfg["MOCK_SECONDS"]
     while time.time() < end:
         time.sleep(0.2)
-    try:
-        import trimesh
-    except ImportError:
-        return None
-    head = trimesh.creation.icosphere(subdivisions=3, radius=0.5)
-    head.apply_translation((0, 0, 1.1))
-    neck = trimesh.creation.cylinder(radius=0.18, height=0.3)
-    neck.apply_translation((0, 0, 0.55))
-    base = trimesh.creation.cone(radius=0.45, height=0.5)
-    mesh = trimesh.util.concatenate([head, neck, base])
-    out.parent.mkdir(parents=True, exist_ok=True)
-    mesh.export(out)
+    import numpy as np
+    from photo_head import ASSETS, write_glb
+    with np.load(ASSETS / "photo_template.npz", allow_pickle=False) as mesh:
+        write_glb(out, mesh["vertices"], mesh["faces"])
     return out
 
 
@@ -147,8 +140,8 @@ class Worker(threading.Thread):
             shots = {}
             for pose in ("front", "left", "right"):
                 s = conn.execute(
-                    "SELECT prepared_path FROM shots WHERE player_id = ? AND pose = ? AND ok = 1 "
-                    "ORDER BY id DESC LIMIT 1", (row["id"], pose)).fetchone()
+                    "SELECT prepared_path FROM shots WHERE player_id = ? AND token = ? AND pose = ? AND ok = 1 "
+                    "ORDER BY id DESC LIMIT 1", (row["id"], row["input_token"], pose)).fetchone()
                 if not s or not s["prepared_path"]:
                     self._fail(conn, row["id"], "Chýbajú pripravené zábery – treba nový sken.")
                     return True
@@ -156,19 +149,27 @@ class Worker(threading.Thread):
 
             out = Path(cfg["DATA_DIR"]) / "models" / f"player_{row['id']}_v{row['scan_version']}.glb"
             try:
-                if generator_mode(cfg) == "hunyuan":
+                kind = generator_mode(cfg)
+                if kind == "landmark":
+                    from photo_head import generate_photo_head
+                    model = generate_photo_head(shots, out, row["color"])
+                elif kind == "hunyuan":
                     model = generate_hunyuan(cfg, shots, out)
                 else:
                     model = generate_mock(cfg, shots, out)
                 model = postprocess(model)
+                if model is None or not model.is_file():
+                    raise RuntimeError("Generátor nevytvoril súbor modelu.")
             except Exception as exc:
                 log.exception("Generovanie zlyhalo")
-                self._fail(conn, row["id"], f"Generovanie zlyhalo: {exc}"[:300])
+                message = str(exc) if isinstance(exc, ValueError) else "Spracovanie sa nepodarilo dokončiť. Skús ho zopakovať alebo nasnímaj nové zábery."
+                self._fail(conn, row["id"], message[:300])
                 return True
 
             conn.execute(
-                "UPDATE players SET status = 'done', gen_finished_at = ?, model_path = ? WHERE id = ?",
-                (now(), str(model) if model else None, row["id"]),
+                "UPDATE players SET status = 'done', gen_finished_at = ?, model_path = ?, model_kind = ? "
+                "WHERE id = ? AND scan_version = ? AND status = 'generating'",
+                (now(), str(model), kind, row["id"], row["scan_version"]),
             )
             conn.commit()
             log.info("Hráč %s: 3D hlava hotová (%s)", row["id"], model or "bez súboru")

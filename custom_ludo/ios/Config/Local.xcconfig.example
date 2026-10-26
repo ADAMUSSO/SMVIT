@@ -1,0 +1,5 @@
+// Fill these only with your real registered identifiers and public HTTPS host.
+DEVELOPMENT_TEAM = YOUR_PAID_TEAM_ID
+LUDO_APP_BUNDLE_ID = sk.nikolas.ludo.scanner
+LUDO_ASSOCIATED_DOMAIN = YOUR_PUBLIC_HOST
+LUDO_BACKEND_ORIGIN = https:/$()/$(LUDO_ASSOCIATED_DOMAIN)

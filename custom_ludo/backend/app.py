@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from flask import Flask, redirect, send_from_directory
 
@@ -20,6 +21,8 @@ from db import close_db, init_db
 from generator import Worker, generator_mode
 from netutil import ensure_certificate, lan_ip
 from scan_check import capabilities
+from scanner import validate_app_clip_url
+from clip_web import bp as clip_web_bp, validate_clip_web_config
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -27,6 +30,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.config.from_object(Config)
     if overrides:
         app.config.update(overrides)
+    app.config["APP_CLIP_INVOCATION_URL"] = validate_app_clip_url(app.config["APP_CLIP_INVOCATION_URL"])
+    validate_clip_web_config(app.config)
     data_dir = Path(app.config["DATA_DIR"])
     app.config["DB_PATH"] = data_dir / "hlavicky.db"
     app.config["MAX_CONTENT_LENGTH"] = app.config["MAX_UPLOAD_MB"] * 1024 * 1024
@@ -34,6 +39,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     init_db(app.config["DB_PATH"])
     app.teardown_appcontext(close_db)
     app.register_blueprint(api_bp)
+    app.register_blueprint(clip_web_bp)
 
     web_dir = Path(app.config["WEB_DIR"])
 
@@ -53,7 +59,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     @app.after_request
     def no_cache(resp):
         # Počas vývoja nech mobil aj počítač vždy načítajú aktuálne súbory
-        if resp.mimetype in ("text/html", "text/javascript", "application/javascript", "text/css"):
+        if resp.mimetype in ("text/html", "text/javascript", "application/javascript", "text/css") and not resp.cache_control.no_store:
             resp.headers["Cache-Control"] = "no-cache"
         return resp
 
@@ -75,7 +81,11 @@ def main() -> None:
     ssl_context = None
     scheme = "http"
     if cfg["HTTPS"]:
-        cert = ensure_certificate(Path(cfg["DATA_DIR"]) / "certs", [ip, "127.0.0.1"])
+        cert_names = [ip, "127.0.0.1"]
+        public_host = urlsplit(cfg["PUBLIC_BASE_URL"]).hostname
+        if public_host:
+            cert_names.append(public_host)
+        cert = ensure_certificate(Path(cfg["DATA_DIR"]) / "certs", cert_names)
         if cert:
             ssl_context, scheme = (str(cert[0]), str(cert[1])), "https"
         else:

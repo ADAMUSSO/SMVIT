@@ -81,7 +81,7 @@ function syncPlayer(playerId, status, extra = {}) {
   // Používateľ klikol „Nový sken“ – starý výsledok zo servera ignorujeme, kým nepríde nový sken.
   const version = extra.scanVersion ?? local.scanVersion ?? 0;
   if (local.rescanFrom !== undefined && local.rescanFrom !== null && version <= local.rescanFrom) return;
-  if (local.status === status && local.modelUrl === (extra.modelUrl ?? local.modelUrl) && local.rescanFrom == null) return;
+  if (local.status === status && local.modelUrl === (extra.modelUrl ?? local.modelUrl) && local.scanUrl === (extra.scanUrl ?? local.scanUrl) && local.modelKind === extra.modelKind && local.error === extra.error && local.rescanFrom == null) return;
   const mutate = (s) => {
     const p = s.players.find((x) => x.id === playerId);
     if (!p) return;
@@ -90,9 +90,13 @@ function syncPlayer(playerId, status, extra = {}) {
     p.rescanFrom = null;
     if (status === 'generating') p.genStartedAt = extra.genStartedAt || Date.now();
     if ('modelUrl' in extra) p.modelUrl = extra.modelUrl;
+    if ('scanUrl' in extra) p.scanUrl = extra.scanUrl;
+    if ('modelKind' in extra) p.modelKind = extra.modelKind;
+    if ('stlUrl' in extra) p.stlUrl = extra.stlUrl;
+    if ('error' in extra) p.error = extra.error;
   };
   // nový sken = nová hlava → mení návrh (zruší schválenie); dokončenie generovania nie
-  if (status === 'generating' && local.status !== 'error') updateDesign(mutate);
+  if ((status === 'generating' || status === 'scan_received') && local.status !== 'error') updateDesign(mutate);
   else updateMeta(mutate);
 }
 
@@ -161,14 +165,16 @@ export async function getScanInfo(token) {
   const index = s.players.findIndex((p) => p.id === entry.playerId);
   if (index < 0) throw new Error('Hráč neexistuje');
   const p = s.players[index];
-  return { playerId: p.id, name: p.name || `Hráč ${index + 1}`, color: p.color, expiresAt: entry.expiresAt };
+  return { playerId: p.id, name: p.name || `Hráč ${index + 1}`, color: p.color, expiresAt: entry.expiresAt,
+    scanner: { available: false, url: null } };
 }
 
 /** Pošle jeden záber na kontrolu. Server odpovie do 1–2 s. */
-export async function uploadShot(token, pose, blob) {
+export async function uploadShot(token, pose, blob, face = null) {
   if (!USE_MOCK) {
     const form = new FormData();
     form.append('image', blob, `${pose}.jpg`);
+    if (face) form.append('face', JSON.stringify(face));
     const res = await http('POST', `/scan/${encodeURIComponent(token)}/shot/${pose}`, form);
     return { ok: !!res.ok, reason: res.reason ?? res['dôvod'] ?? '' };
   }
@@ -195,7 +201,7 @@ export async function getPlayerStatus(player) {
       const d = await designId();
       const res = await http('GET', `/designs/${d}/players/${player.id}/status`);
       if (!res.known) return { status: player.status, progress: 0 };
-      syncPlayer(player.id, res.status, { modelUrl: res.modelUrl, genStartedAt: res.genStartedAt, scanVersion: res.scanVersion });
+      syncPlayer(player.id, res.status, { modelUrl: res.modelUrl, modelKind: res.modelKind, stlUrl: res.stlUrl, error: res.error, scanUrl: res.scanUrl, genStartedAt: res.genStartedAt, scanVersion: res.scanVersion });
       return { status: res.status, progress: res.progress ?? 0, error: res.error };
     } catch (e) {
       // 404 = hráč ešte nemá na serveri žiadny sken

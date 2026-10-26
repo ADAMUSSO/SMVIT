@@ -365,3 +365,18 @@ body.app { background: var(--sand); min-height: 100vh; }
 .order-id strong { font-family: var(--font-display); font-weight: 800; font-size: 34px; letter-spacing: .02em; }
 
 .gate { text-align: center; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+/* Real GLB previews share one renderer through model-viewer. */
+.model-preview { display: inline-block; width: var(--model-size, 190px); height: calc(var(--model-size, 190px) * 1.3); max-width: 100%; vertical-align: middle; }
+.model-preview model-viewer { display: block; width: 100%; height: 100%; --poster-color: transparent; }
+.model-preview__error { display: block; padding: 8px; }
+.stage__lineup .model-preview { min-height: 240px; }
+.stage__lineup .model-preview { width: clamp(60px, 13vw, 150px); height: clamp(90px, 20vw, 230px); min-height: 0; }
+.model-detail { width: min(560px, 94vw); max-height: 94svh; margin: auto; padding: 20px; border: var(--border); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); }
+.model-detail::backdrop { background: #16161daa; }
+.model-detail form { display: flex; justify-content: flex-end; }
+.model-detail__viewer .model-preview { display: block; width: 100%; height: min(58svh, 480px); }
+.mini-player { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: start; }
+.mini-player__thumb { grid-row: 1 / span 2; }
+.mini-player > a { grid-column: 2; }
+.mini-player__text .link-btn { text-align: left; font-size: 13px; padding: 6px 0; }

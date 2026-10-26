@@ -16,10 +16,11 @@ body.scan {
   min-height: 100svh;
   overflow: hidden;
 }
-.screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.screen { min-height: 100svh; display: flex; flex-direction: column; }
 
 /* 0 · úvod a súhlas */
 .scan-hero {
+  flex: none;
   height: 230px;
   padding: 28px 24px 0;
   display: flex;
@@ -32,7 +33,7 @@ body.scan {
 .scan-hero__text { padding-bottom: 26px; display: flex; flex-direction: column; gap: 8px; }
 .scan-hero__title { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
 .scan-hero .silhouette { width: 100px; height: 133px; }
-.scan-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; flex-grow: 1; }
+.scan-body { padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; flex-grow: 1; }
 .tips { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
 .tips li { display: flex; gap: 12px; align-items: center; }
 .tips__icon {
@@ -45,9 +46,20 @@ body.scan {
   justify-content: center;
 }
 .consent { margin-top: auto; padding: 14px; border: var(--border); border-radius: var(--r); font-size: 14px; }
+.scan-title { font-size: 30px; line-height: 1.08; letter-spacing: -.02em; }
+.scan-methods { display: grid; gap: 16px; }
+.method-card { padding: 20px; border: var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; gap: 12px; }
+.method-card h2 { font-size: 26px; line-height: 1.1; }
+.method-card .btn { width: 100%; margin-top: 4px; }
+.method-card.is-unavailable { background: var(--sand); order: 1; }
+.method-back { align-self: flex-start; }
+.scanner-steps { padding-left: 24px; display: grid; gap: 14px; }
+#launch-scanner[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+#screen-consent .scan-body, #screen-scanner .scan-body { min-height: 100svh; }
 
 /* 1 · kamera */
-.camera { background: var(--ink); color: var(--paper); }
+.camera { position: relative; height: 100svh; background: var(--ink); color: var(--paper); }
+.camera-upload { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; }
 .shot-progress { position: absolute; left: 16px; right: 16px; top: 18px; z-index: 3; display: flex; gap: 6px; }
 .shot-progress > div { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
 .shot-progress .bar { height: 6px; border-radius: 3px; background: #44444F; }
@@ -59,7 +71,7 @@ body.scan {
   position: absolute;
   left: 0; right: 0;
   top: 70px;
-  bottom: 190px;
+  bottom: calc(235px + env(safe-area-inset-bottom));
   background: #23232C;
   overflow: hidden;
 }
@@ -102,7 +114,7 @@ body.scan {
 .instruction {
   position: absolute;
   left: 24px; right: 24px;
-  bottom: 120px;
+  bottom: calc(175px + env(safe-area-inset-bottom));
   text-align: center;
 }
 .instruction span {
@@ -119,7 +131,7 @@ body.scan {
 }
 .shutter {
   position: absolute;
-  left: 50%; bottom: 24px;
+  left: 50%; bottom: calc(70px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: 80px; height: 80px;
   border-radius: 50%;
@@ -130,7 +142,7 @@ body.scan {
 .shutter:disabled { opacity: .5; }
 .checking {
   position: absolute;
-  left: 50%; bottom: 44px;
+  left: 50%; bottom: calc(100px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   font-weight: 700;
 }

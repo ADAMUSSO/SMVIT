@@ -2,6 +2,8 @@
 
 Čisté HTML + CSS + JavaScript (ES moduly), bez build kroku.
 
+Fotografický prototyp teraz používa lokálne uložené MediaPipe Tasks Vision 1.1.1 na body tváre a model-viewer 4.4.0 na skutočné GLB modely. Závislosti a model sú vo `vendor/` s verziami, kontrolnými súčtami a licenciami. Fotky sa v režime `landmark` neposielajú externej AI službe. Podrobný postup: `../docs/fotograficky-prototyp.md`.
+
 ## Spustenie
 
 S backendom (odporúčané, funguje aj sken mobilom): `cd backend && python app.py` → https://localhost:8443
@@ -18,6 +20,10 @@ Neskôr to môže servovať Caddy v Dockeri (statický frontend, `/api` → back
 
 - `?demo` – naplní ukážkové dáta (Mama hotová, Ocko sa generuje, Zuzka chyba, Dedo čaká)
 - `?reset` – vymaže uložený návrh
+
+Po otvorení QR na `sken.html` sa vyberá App Clip alebo tri fotografie. App Clip je predvolene nedostupný; zapína sa serverovou konfiguráciou `APP_CLIP_INVOCATION_URL` až po napojení natívnej aplikácie (podrobnosti v `backend/README.md`). Fotografická cesta umožňuje kameru aj nahratie pripravených súborov. Mock režim nesimuluje úspešný App Clip.
+
+Rodičovská iOS aplikácia a vložený App Clip sú v `../ios`. Backend pripravuje aj doménové prepojenie a Safari aktivačnú stránku `/app-clip` s tokenom hráča. Aktivácia vyžaduje skutočné Apple identifikátory, podpisovanie, verejnú HTTPS doménu a konfiguráciu v App Store Connect; na localhoste sa nezobrazuje funkčný verejný App Clip.
 
 Kamera na `sken.html` funguje iba cez **HTTPS** alebo na `localhost`.
 

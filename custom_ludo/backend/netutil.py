@@ -30,14 +30,15 @@ def ensure_certificate(cert_dir: Path, ips: list[str]) -> tuple[Path, Path] | No
         from cryptography import x509
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import rsa
-        from cryptography.x509.oid import NameOID
+        from cryptography.x509.oid import NameOID, ExtendedKeyUsageOID
     except ImportError:
         return None
 
     cert_dir.mkdir(parents=True, exist_ok=True)
     cert_path, key_path = cert_dir / "cert.pem", cert_dir / "key.pem"
     marker = cert_dir / "ips.txt"
-    wanted = ",".join(sorted(set(ips)))
+    # Version the marker so older certificates without serverAuth are regenerated.
+    wanted = "server-auth-v1:" + ",".join(sorted(set(ips)))
     if cert_path.exists() and key_path.exists() and marker.exists() and marker.read_text() == wanted:
         return cert_path, key_path
 
@@ -59,6 +60,12 @@ def ensure_certificate(cert_dir: Path, ips: list[str]) -> tuple[Path, Path] | No
         .not_valid_before(now - dt.timedelta(days=1))
         .not_valid_after(now + dt.timedelta(days=365))
         .add_extension(x509.SubjectAlternativeName(san), critical=False)
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+        .add_extension(x509.KeyUsage(digital_signature=True, content_commitment=False,
+                                    key_encipherment=True, data_encipherment=False,
+                                    key_agreement=False, key_cert_sign=False, crl_sign=False,
+                                    encipher_only=False, decipher_only=False), critical=True)
         .sign(key, hashes.SHA256())
     )
     key_path.write_bytes(key.private_bytes(

@@ -15,7 +15,7 @@ function emptyPlayers() {
     name: '',
     color: PALETTE[i].hex,
     variant: i % 4,
-    status: 'waiting',          // waiting | generating | done | error
+    status: 'waiting',          // waiting | scan_received | generating | done | error
     genStartedAt: null
   }));
 }

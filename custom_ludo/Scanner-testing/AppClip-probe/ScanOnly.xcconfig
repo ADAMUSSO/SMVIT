@@ -1,0 +1,9 @@
+// Apply with xcodebuild -xcconfig so the settings also reach Swift packages.
+PUBLIC_HEADERS_FOLDER_PATH = $(TARGET_TEMP_DIR)/PublicHeaders
+PRIVATE_HEADERS_FOLDER_PATH = $(TARGET_TEMP_DIR)/PrivateHeaders
+
+// Generic TrueDepth scanning does not use the ear/foot ML features.
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) SCEarTracking.m SCFootTracking.m EarLandmarkingAnalysis.m SCEarTrackingModel.mlmodel SCFootTrackingModel.mlmodel SCEarLandmarking.mlmodel
+
+// USD export uses UTTypePNG; make the system framework dependency explicit.
+OTHER_LDFLAGS = $(inherited) -framework UniformTypeIdentifiers

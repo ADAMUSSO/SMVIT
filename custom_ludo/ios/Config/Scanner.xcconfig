@@ -1,0 +1,15 @@
+// Local.xcconfig is optional and ignored by Git. Start with Local.xcconfig.example.
+LUDO_APP_BUNDLE_ID = sk.nikolas.ludo.scanner
+LUDO_ASSOCIATED_DOMAIN = scanner.invalid
+LUDO_BACKEND_ORIGIN = https:/$()/$(LUDO_ASSOCIATED_DOMAIN)
+DEVELOPMENT_TEAM =
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// Apply this configuration with build.sh so Swift package targets inherit it too.
+PUBLIC_HEADERS_FOLDER_PATH = $(TARGET_TEMP_DIR)/PublicHeaders
+PRIVATE_HEADERS_FOLDER_PATH = $(TARGET_TEMP_DIR)/PrivateHeaders
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) SCEarTracking.m SCFootTracking.m EarLandmarkingAnalysis.m SCEarTrackingModel.mlmodel SCFootTrackingModel.mlmodel SCEarLandmarking.mlmodel
+OTHER_LDFLAGS = $(inherited) -framework UniformTypeIdentifiers
+
+#include? "Local.xcconfig"

@@ -42,6 +42,10 @@ class Config:
 
     # Sken
     TOKEN_TTL_MINUTES = int(os.environ.get("TOKEN_TTL_MINUTES", "30"))
+    APP_CLIP_INVOCATION_URL = os.environ.get("APP_CLIP_INVOCATION_URL", "").strip()
+    APPLE_APP_ID_PREFIX = os.environ.get("APPLE_APP_ID_PREFIX", "").strip()
+    IOS_APP_BUNDLE_ID = os.environ.get("IOS_APP_BUNDLE_ID", "sk.nikolas.ludo.scanner").strip()
+    IOS_APP_STORE_ID = os.environ.get("IOS_APP_STORE_ID", "").strip()
     MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "10"))
     SCAN_CHECKS = os.environ.get("SCAN_CHECKS", "full")    # full = s detekciou tváre (OpenCV), basic = iba jas a ostrosť
     BRIGHTNESS_MIN = float(os.environ.get("BRIGHTNESS_MIN", "60"))
@@ -54,7 +58,7 @@ class Config:
     # Generovanie 3D hlavy
     HF_TOKEN = os.environ.get("HF_TOKEN", "")
     HF_SPACE = os.environ.get("HF_SPACE", "tencent/Hunyuan3D-2mv")
-    GENERATOR = os.environ.get("GENERATOR", "auto")        # auto | hunyuan | mock
+    GENERATOR = os.environ.get("GENERATOR", "landmark")    # landmark | auto | hunyuan | mock
     MOCK_SECONDS = float(os.environ.get("MOCK_SECONDS", "15"))
     EXPECTED_SECONDS = float(os.environ.get("EXPECTED_SECONDS", "60"))
     START_WORKER = _bool("START_WORKER", True)

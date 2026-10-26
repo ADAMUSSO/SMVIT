@@ -18,8 +18,8 @@
 <body class="scan">
 <div class="scan__app" id="app">
 
-  <!-- 0 · Úvod a súhlas -->
-  <section class="screen" id="screen-consent" hidden>
+  <!-- 0 · Výber metódy po otvorení QR -->
+  <section class="screen" id="screen-method" hidden>
     <div class="scan-hero">
       <div class="scan-hero__text">
         <span class="eyebrow">hlavičky · 3D sken</span>
@@ -33,7 +33,34 @@
       </svg>
     </div>
     <div class="scan-body">
-      <p class="lead">Odfotíme ti hlavu spredu a z oboch bokov a z toho vymodelujeme tvoju 3D figúrku. Trvá to asi minútu.</p>
+      <h1 class="scan-title">Ako vytvoríme tvoju hlavičku?</h1>
+      <p>Vyber si 3D sken alebo tri fotografie tváre.</p>
+      <div class="scan-methods">
+        <article class="method-card" id="appclip-card">
+          <span class="eyebrow">iPhone · App Clip</span>
+          <h2>3D skener</h2>
+          <p>Predná kamera TrueDepth zachytí tvar tváre. Funguje aj na kompatibilných iPhonoch bez označenia Pro.</p>
+          <p class="small muted" id="scanner-availability" role="status">Overujem dostupnosť skenera…</p>
+          <button type="button" class="btn btn--primary" id="choose-scanner" disabled>Použiť 3D skener</button>
+        </article>
+        <article class="method-card">
+          <span class="eyebrow">Každý telefón · aj počítač</span>
+          <h2>Tri fotografie</h2>
+          <p>Tvár spredu, ľavý a pravý profil. Odfotíš sa kamerou alebo vyberieš pripravené fotky.</p>
+          <button type="button" class="btn btn--flat" id="choose-photos">Použiť 3 fotografie</button>
+        </article>
+      </div>
+      <p class="note">Časti hlavy, ktoré na skene alebo fotkách nevidno, doplníme podľa predlohy.</p>
+    </div>
+  </section>
+
+  <!-- Súhlas pre fotografickú metódu -->
+  <section class="screen" id="screen-consent" hidden>
+    <div class="scan-body">
+      <button type="button" class="btn btn--flat method-back" id="photos-back">← Zmeniť metódu</button>
+      <span class="eyebrow">tri fotografie</span>
+      <h1 class="scan-title">Spredu a z oboch bokov.</h1>
+      <p class="lead">Z troch záberov pripravíme tvoju 3D hlavičku. Môžeš použiť kameru alebo nahrať fotky.</p>
       <ul class="tips">
         <li><span class="tips__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-sun"></use></svg></span>Svetlo spredu, nie za chrbtom</li>
         <li><span class="tips__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-square"></use></svg></span>Čo najjednoduchšie pozadie</li>
@@ -41,9 +68,32 @@
       </ul>
       <label class="check consent">
         <input type="checkbox" id="consent">
-        <span>Súhlasím so spracovaním fotiek na vytvorenie 3D figúrky. Fotky sa posielajú na spracovanie tretej strane (Hugging Face).</span>
+        <span id="photo-consent-copy">Súhlasím so spracovaním fotiek na vytvorenie 3D figúrky. Fotky sa posielajú na spracovanie tretej strane (Hugging Face).</span>
       </label>
-      <button type="button" class="btn btn--primary btn--lg" id="start" disabled>Začať sken</button>
+      <button type="button" class="btn btn--primary btn--lg" id="start" disabled>Pokračovať na fotografie</button>
+    </div>
+  </section>
+
+  <!-- Odovzdanie skenu do App Clipu -->
+  <section class="screen" id="screen-scanner" hidden>
+    <div class="scan-body">
+      <button type="button" class="btn btn--flat method-back" id="scanner-back">← Zmeniť metódu</button>
+      <span class="eyebrow">iPhone · App Clip</span>
+      <h1 class="scan-title">Tvoja tvár v 3D.</h1>
+      <p class="lead">Otvorí sa malý skener pre iPhone. Celú aplikáciu si nemusíš inštalovať z App Storu.</p>
+      <ol class="scanner-steps">
+        <li>Povoľ skeneru prístup ku kamere.</li>
+        <li>Postupuj podľa pokynov a skontroluj výsledok.</li>
+        <li>Odošli sken a pokračuj v konfigurátore na počítači.</li>
+      </ol>
+      <p class="note">Podporu TrueDepth kamery overí skener po otvorení.</p>
+      <label class="check consent">
+        <input type="checkbox" id="scanner-consent">
+        <span>Súhlasím so spracovaním 3D skenu na vytvorenie figúrky a jeho odoslaním službe Hlavičky.</span>
+      </label>
+      <a class="btn btn--primary btn--lg" id="launch-scanner" aria-disabled="true" tabindex="-1">Otvoriť App Clip</a>
+      <p class="note" id="scanner-launch-note" role="status" hidden>Ak sa skener neotvoril alebo sken nedokončíš, môžeš pokračovať tromi fotografiami.</p>
+      <button type="button" class="btn btn--flat" id="scanner-photos">Použiť radšej 3 fotografie</button>
     </div>
   </section>
 
@@ -60,10 +110,12 @@
       <div class="flash" id="flash"></div>
     </div>
     <p class="note" id="camera-note" hidden style="position:absolute;left:12px;right:12px;top:80px;z-index:3;color:var(--ink)">
-      Kameru sa nepodarilo spustiť. Povoľ prístup ku kamere – funguje iba cez HTTPS.
+      Kameru sa nepodarilo spustiť. Vyber pripravenú fotografiu alebo povoľ prístup ku kamere cez HTTPS.
     </p>
     <div class="instruction" aria-live="polite"><span id="instruction">Pozri sa priamo do kamery</span></div>
     <button type="button" class="shutter" id="shutter" aria-label="Odfotiť"></button>
+    <button type="button" class="btn camera-upload" id="upload-shot">Vybrať fotografiu</button>
+    <input type="file" id="photo-file" accept="image/*" hidden>
     <span class="checking" id="checking" hidden aria-live="polite">Kontrolujem záber…</span>
 
     <div class="alert-card" id="alert" role="alert" hidden>
@@ -77,9 +129,9 @@
 
   <!-- 2 · Kontrola záberov -->
   <section class="screen review" id="screen-review" hidden>
-    <span class="status status--done">3 z 3 záberov v poriadku</span>
-    <h1>Super, máme ťa zo všetkých strán.</h1>
-    <p>Skontroluj, či je na záberoch celá hlava. Pozadie odstránime na serveri.</p>
+    <span class="status status--done">3 z 3 záberov prijaté</span>
+    <h1>Máme všetky tri zábery.</h1>
+    <p>Skontroluj, či je na záberoch celá hlava a tvár je dobre viditeľná. Najlepšie funguje neutrálny výraz.</p>
     <div class="review-grid" id="review-grid"></div>
     <p class="note note--warn" id="review-error" role="alert" hidden></p>
     <div class="review__actions">

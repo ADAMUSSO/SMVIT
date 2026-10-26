@@ -7,6 +7,8 @@ import logging
 import random
 import re
 import secrets
+import hashlib
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +18,8 @@ from db import get_db, now
 from generator import generator_mode, progress_of
 from netutil import lan_ip
 from scan_check import POSES, Settings, capabilities, check_shot, prepare_shot
+from scanner import scanner_handoff, validate_pointcloud
+from photo_head import validate_face
 
 log = logging.getLogger("api")
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -165,8 +169,24 @@ def player_status(design_id: str, local_id: int):
         "scanVersion": p["scan_version"],
         "genStartedAt": int((p["gen_queued_at"] or 0) * 1000) or None,
         "modelUrl": f"/api/designs/{design_id}/players/{local_id}/model" if has_model else None,
+        "modelKind": p["model_kind"],
+        "stlUrl": f"/api/designs/{design_id}/players/{local_id}/model.stl" if has_model and Path(p["model_path"]).with_suffix(".stl").is_file() else None,
         "known": True,
+        "scanUrl": f"/api/designs/{design_id}/players/{local_id}/scan" if p["status"] == "scan_received" else None,
     })
+
+
+@bp.get("/designs/<design_id>/players/<int:local_id>/scan")
+def player_scan(design_id: str, local_id: int):
+    p = find_player(design_id, local_id)
+    scan = get_db().execute(
+        "SELECT raw_path FROM scan_uploads WHERE player_id = ? AND scan_version = ?",
+        (p["id"], p["scan_version"]),
+    ).fetchone() if p else None
+    if not scan or not Path(scan["raw_path"]).is_file():
+        return error("3D sken nie je dostupný.", 404)
+    return send_file(scan["raw_path"], mimetype="application/octet-stream", as_attachment=True,
+                     download_name="hlavicky-scan.ply")
 
 
 @bp.post("/designs/<design_id>/players/<int:local_id>/retry")
@@ -193,6 +213,15 @@ def player_model(design_id: str, local_id: int):
     return send_file(p["model_path"], mimetype="model/gltf-binary")
 
 
+@bp.get("/designs/<design_id>/players/<int:local_id>/model.stl")
+def player_stl(design_id: str, local_id: int):
+    p = find_player(design_id, local_id)
+    path = Path(p["model_path"]).with_suffix(".stl") if p and p["model_path"] else None
+    if not path or not path.is_file():
+        return error("STL ešte nie je pripravené.", 404)
+    return send_file(path, mimetype="model/stl", as_attachment=True, download_name="hlavicky-experimental.stl")
+
+
 # --------------------------------------------------------------------------- sken (mobil)
 
 @bp.get("/scan/<token>")
@@ -208,7 +237,66 @@ def scan_info(token: str):
         "color": row["color"],
         "expiresAt": int(row["expires_at"] * 1000),
         "posesDone": done,
+        "submitted": row["finished_at"] is not None,
+        "reconstruction": generator_mode(current_app.config),
+        "scanner": scanner_handoff(current_app.config["APP_CLIP_INVOCATION_URL"], token, public_base_url()),
     })
+
+
+@bp.post("/scan/<token>/model")
+def upload_scan_model(token: str):
+    row, err = token_row(token)
+    if err:
+        return err
+    if request.mimetype != "application/octet-stream":
+        return error("Pošli PLY ako application/octet-stream.", 415)
+    data = request.get_data()
+    try:
+        vertices = validate_pointcloud(data)
+    except ValueError as exc:
+        return error(str(exc), 400)
+    digest = hashlib.sha256(data).hexdigest()
+    db = get_db()
+    temporary = None
+    saved = None
+    committed = False
+    try:
+        # Opätovné overenie pod zámkom: súbežný upload/dokončenie fotiek smie vyhrať iba raz.
+        db.execute("BEGIN IMMEDIATE")
+        row, err = token_row(token)
+        if err:
+            return err
+        previous = db.execute("SELECT sha256, vertices FROM scan_uploads WHERE token = ?", (token,)).fetchone()
+        if row["finished_at"] is not None:
+            if previous and previous["sha256"] == digest:
+                return jsonify({"status": "scan_received", "vertices": previous["vertices"]})
+            return error("Tento sken je už odoslaný. Vytvor nový QR kód.", 409)
+        if row["status"] == "generating":
+            return error("Pre hráča práve prebieha generovanie. Počkaj na dokončenie.", 409)
+        folder = Path(current_app.config["DATA_DIR"]) / "scans" / f"player_{row['id']}" / token
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=folder, suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(data)
+        saved = folder / "pointcloud.ply"
+        temporary.replace(saved)
+        version = row["scan_version"] + 1
+        db.execute("INSERT INTO scan_uploads VALUES (?, ?, ?, ?, ?, ?, ?)",
+                   (token, row["id"], version, str(saved), digest, vertices, now()))
+        db.execute("UPDATE players SET status = 'scan_received', error = NULL, model_path = NULL, model_kind = NULL, "
+                   "gen_queued_at = NULL, gen_started_at = NULL, gen_finished_at = NULL, scan_version = ? WHERE id = ?",
+                   (version, row["id"]))
+        db.execute("UPDATE scan_tokens SET finished_at = ? WHERE token = ?", (now(), token))
+        db.commit()
+        committed = True
+        return jsonify({"status": "scan_received", "vertices": vertices}), 201
+    finally:
+        if not committed:
+            db.rollback()
+            if saved:
+                saved.unlink(missing_ok=True)
+        if temporary:
+            temporary.unlink(missing_ok=True)
 
 
 @bp.post("/scan/<token>/shot/<pose>")
@@ -231,11 +319,30 @@ def upload_shot(token: str, pose: str):
     raw = folder / f"{pose}_{stamp}.jpg"
     file.save(raw)
 
-    result = check_shot(raw, pose, Settings.from_config(cfg))
+    face = None
+    if generator_mode(cfg) == "landmark":
+        try:
+            from scan_check import load_image
+            face_text = request.form.get("face", "")
+            if len(face_text) > 100_000:
+                raise ValueError("Príliš veľké údaje tváre.")
+            face = validate_face(json.loads(face_text), pose, load_image(raw).size)
+        except (ValueError, TypeError, OSError) as exc:
+            raw.unlink(missing_ok=True)
+            return error(str(exc) if not isinstance(exc, json.JSONDecodeError) else "Chýbajú body tváre. Obnov stránku.", 400)
+
+    settings = Settings.from_config(cfg)
+    if face:
+        settings.checks = "basic"  # MediaPipe pose/face checks replace Haar heuristics for this mode.
+    result = check_shot(raw, pose, settings)
     prepared = None
     if result.ok:
         try:
-            prepared = prepare_shot(raw, folder / f"{pose}.png", result.face_box, cfg["REMOVE_BACKGROUND"])
+            prepared = prepare_shot(raw, folder / f"{pose}.png", result.face_box,
+                                    cfg["REMOVE_BACKGROUND"] and not face)
+            if face:
+                prepared.with_suffix(".face.json").write_text(json.dumps(face))
+                result.metrics["yaw"] = face["yaw"]
         except Exception:
             log.exception("Príprava záberu zlyhala")
             result.ok, result.reason = False, "Záber sa nepodarilo spracovať. Skús to znova."
@@ -257,18 +364,31 @@ def upload_shot(token: str, pose: str):
 
 @bp.post("/scan/<token>/finish")
 def finish_scan(token: str):
+    db = get_db()
+    db.execute("BEGIN IMMEDIATE")
     row, err = token_row(token)
     if err:
         return err
-    db = get_db()
+    if row["finished_at"] is not None or row["status"] == "generating":
+        return error("Sken je už odoslaný alebo sa práve generuje. Vytvor nový QR kód.", 409)
     missing = [POSE_LABEL[p] for p in POSES if not db.execute(
         "SELECT 1 FROM shots WHERE token = ? AND pose = ? AND ok = 1", (token, p)).fetchone()]
     if missing:
         return error(f"Chýbajú zábery: {', '.join(missing)}.", 400)
+    if generator_mode(current_app.config) == "landmark":
+        profiles = []
+        for pose in ("left", "right"):
+            shot = db.execute("SELECT prepared_path FROM shots WHERE token = ? AND pose = ? AND ok = 1 ORDER BY id DESC LIMIT 1", (token, pose)).fetchone()
+            try:
+                profiles.append(json.loads(Path(shot["prepared_path"]).with_suffix(".face.json").read_text())["yaw"])
+            except (OSError, ValueError, KeyError):
+                return error("Chýbajú tvárové body. Zopakuj tri zábery.", 400)
+        if profiles[0] * profiles[1] >= 0:
+            return error("Oba profily sú z rovnakej strany. Zopakuj zábery z oboch strán.", 400)
     db.execute(
-        "UPDATE players SET status = 'generating', error = NULL, model_path = NULL, gen_queued_at = ?, "
+        "UPDATE players SET status = 'generating', error = NULL, model_path = NULL, model_kind = NULL, input_token = ?, gen_queued_at = ?, "
         "gen_started_at = NULL, gen_finished_at = NULL, scan_version = scan_version + 1 WHERE id = ?",
-        (now(), row["id"]))
+        (token, now(), row["id"]))
     db.execute("UPDATE scan_tokens SET finished_at = ? WHERE token = ?", (now(), token))
     db.commit()
     return jsonify({"status": "generating"})

@@ -46,6 +46,14 @@ function newPlayer(s) {
 
 function stateHTML(p, name) {
   switch (p.status) {
+    case 'scan_received':
+      return `
+        <span class="status status--waiting">3D sken prijatý</span>
+        <span class="small">Sken je uložený. Napasovanie hlavy na figúrku ešte nie je pripravené.</span>
+        <div class="btn-pair">
+          ${p.scanUrl ? `<a class="btn btn--sm btn--flat" href="${escapeHtml(p.scanUrl)}" download>Stiahnuť sken</a>` : ''}
+          <button type="button" class="btn btn--sm btn--flat" data-action="rescan">Nový sken</button>
+        </div>`;
     case 'generating': {
       const v = Math.round(progress.get(p.id) ?? 0);
       return `
@@ -54,16 +62,17 @@ function stateHTML(p, name) {
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--value:${v}%;--bar:${p.color}">
           <div class="progress__bar"></div>
         </div>
-        <span class="small">Zvyčajne to trvá asi minútu. Medzitým môžeš skenovať ďalších.</span>`;
+        <span class="small">Model pripravujeme na serveri. Medzitým môžeš snímať ďalších hráčov.</span>`;
     }
     case 'error':
       return `
-        <span class="status status--error">Generovanie zlyhalo</span>
-        <span class="small">Služba je práve preťažená. Sken máme uložený, netreba ho opakovať.</span>
-        <button type="button" class="btn" data-action="retry">Skúsiť znova</button>`;
+        <span class="status status--error">Model sa nepodarilo pripraviť</span>
+        <span class="small">${escapeHtml(p.error || 'Spracovanie zlyhalo. Skús ho zopakovať alebo nasnímaj nové zábery.')}</span>
+        <div class="btn-pair"><button type="button" class="btn" data-action="retry">Skúsiť znova</button>
+          <button type="button" class="btn btn--flat" data-action="rescan">Nový sken</button></div>`;
     case 'done':
       return `
-        <span class="status status--done">3D figúrka je hotová</span>
+        <span class="status status--done">${p.modelKind === 'landmark' ? '3D odhad je pripravený' : p.modelKind === 'mock' ? 'Ukážkový model' : '3D figúrka je hotová'}</span>
         <div class="btn-pair">
           <a class="btn btn--sm btn--flat" href="nahlad.html">3D náhľad</a>
           <button type="button" class="btn btn--sm btn--flat" data-action="rescan">Nový sken</button>
@@ -146,7 +155,7 @@ function renderOverall() {
 
 function renderSummary() {
   const s = getState();
-  const short = { waiting: 'čaká na sken', generating: 'generuje sa', error: 'chyba', done: 'hotová' };
+  const short = { waiting: 'čaká na sken', scan_received: '3D sken prijatý', generating: 'generuje sa', error: 'chyba', done: 'hotová' };
   summaryList.innerHTML = s.players.map((p, i) => `
     <li>
       <span class="summary__who"><span class="dot" style="--c:${p.color}"></span><span>${escapeHtml(displayName(p, i))}</span></span>
@@ -173,9 +182,14 @@ async function renderPanel() {
 
   if (p.status !== 'waiting') {
     const messages = {
+      scan_received: '3D sken je bezpečne uložený pri tomto hráčovi. Na hotovú figúrku ešte treba doplniť a napasovať geometriu hlavy.',
       generating: `Sken máme. 3D hlava pre ${escapeHtml(name)} sa práve generuje – o chvíľu ju uvidíš na karte.`,
-      error: 'Generovanie zlyhalo, sken je však uložený. Na karte stlač „Skúsiť znova“.',
-      done: 'Figúrka je hotová. Ak sa ti nepáči, stlač na karte „Nový sken“ a naskenuj sa znova.'
+      error: 'Model sa nepodarilo pripraviť. Na karte môžeš zopakovať spracovanie alebo nasnímať nové zábery.',
+      done: p.modelKind === 'landmark'
+        ? 'Experimentálny 3D odhad je pripravený. V kroku Náhľad si zväčši model a skontroluj tvár. Podobnosť zatiaľ treba overiť.'
+        : p.modelKind === 'mock'
+          ? 'Toto je ukážkový model. Na overenie vlastnej tváre použi fotografický režim.'
+          : 'Figúrka je hotová. Ak sa ti nepáči, stlač na karte „Nový sken“ a naskenuj sa znova.'
     };
     body.innerHTML = `<p>${messages[p.status]}</p>`;
     return;
@@ -202,7 +216,7 @@ async function renderPanel() {
     <ol class="num-list">
       <li><span class="num-list__n">1</span>Otvor fotoaparát v mobile</li>
       <li><span class="num-list__n">2</span>Namier na QR kód a otvor odkaz</li>
-      <li><span class="num-list__n">3</span>Otoč hlavu spredu, doľava a doprava</li>
+      <li><span class="num-list__n">3</span>Vyber 3D skener pre iPhone alebo tri fotografie</li>
     </ol>
     <div class="qr-meta">
       <span id="qr-timer">Kód platí ešte <strong>30:00</strong></span>
@@ -343,7 +357,7 @@ poll();
 let lastSignature = '';
 subscribe((s) => {
   // prekresliť karty len pri zmene, ktorá nie je písanie mena (to rieši 'input')
-  const sig = JSON.stringify(s.players.map((p) => [p.id, p.color, p.status]));
+  const sig = JSON.stringify(s.players.map((p) => [p.id, p.color, p.status, p.modelKind]));
   if (sig !== lastSignature) { lastSignature = sig; renderCards(); renderPanel(); }
   renderOverall();
   renderSummary();

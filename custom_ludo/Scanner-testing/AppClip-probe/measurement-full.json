@@ -1,0 +1,14 @@
+{
+  "total_bytes": 38416572,
+  "parts": {
+    "Assets.car": 125288,
+    "LudoScannerClip": 126224,
+    "Info.plist": 1878,
+    "PkgInfo": 8,
+    "StandardCyborgUI_StandardCyborgUI.bundle": 157525,
+    "Base.lproj": 10402,
+    "ZipArchive_ZipArchive.bundle": 1292,
+    "StandardCyborg_StandardCyborgFusion.bundle": 29464480,
+    "Frameworks": 8529475
+  }
+}

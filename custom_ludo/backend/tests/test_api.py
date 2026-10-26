@@ -7,6 +7,7 @@ import io
 import sys
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 import pytest
@@ -34,6 +35,7 @@ def client(tmp_path):
         "GENERATOR": "mock",
         "MOCK_SECONDS": 0.3,
         "TESTING": True,
+        "APP_CLIP_INVOCATION_URL": "",
     })
     with app.test_client() as c:
         yield c
@@ -70,7 +72,34 @@ def test_token_info_and_url(client):
     assert "/sken.html?token=" in tok["url"] and "localhost" not in tok["url"]
     info = client.get(f"/api/scan/{tok['token']}").get_json()
     assert info == {"playerId": 1, "name": "Dedo Jozef", "color": "#117F48",
-                    "expiresAt": tok["expiresAt"], "posesDone": []}
+                    "expiresAt": tok["expiresAt"], "posesDone": [], "submitted": False, "reconstruction": "mock",
+                    "scanner": {"available": False, "url": None}}
+
+
+def test_app_clip_handoff_preserves_player_token_and_app_identifier(client):
+    client.application.config.update(
+        APP_CLIP_INVOCATION_URL="https://appclip.apple.com/id?p=123456789&token=old",
+        PUBLIC_BASE_URL="https://hlavicky.example",
+    )
+    _, tok = new_token(client)
+    assert tok["url"].startswith("https://hlavicky.example/sken.html?token=")
+    scanner = client.get(f"/api/scan/{tok['token']}").get_json()["scanner"]
+    url = urlsplit(scanner["url"])
+    assert scanner["available"] is True
+    assert url.scheme == "https" and url.netloc == "appclip.apple.com"
+    assert parse_qs(url.query) == {
+        "p": ["123456789"], "token": [tok["token"]],
+        "apiBaseUrl": ["https://hlavicky.example/api"],
+        "returnUrl": [tok["url"]],
+    }
+
+
+@pytest.mark.parametrize("url", ["http://example.com", "javascript:alert(1)",
+                                     "https://user:password@example.com", "https://example.com/#token",
+                                     "https://example.com:invalid", "https:///missing-host"])
+def test_unsafe_app_clip_configuration_is_rejected(tmp_path, url):
+    with pytest.raises(ValueError, match="APP_CLIP_INVOCATION_URL"):
+        create_app({"DATA_DIR": tmp_path, "APP_CLIP_INVOCATION_URL": url, "START_WORKER": False})
 
 
 def test_bad_shots_are_rejected(client):

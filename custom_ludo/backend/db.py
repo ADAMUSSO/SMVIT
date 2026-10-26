@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS players (
     gen_started_at  REAL,
     gen_finished_at REAL,
     model_path      TEXT,
+    model_kind      TEXT,
+    input_token     TEXT,
     scan_version    INTEGER NOT NULL DEFAULT 0,
     created_at      REAL NOT NULL,
     UNIQUE (design_id, local_id)
@@ -60,6 +62,16 @@ CREATE TABLE IF NOT EXISTS orders (
     status      TEXT NOT NULL DEFAULT 'prijatá',
     created_at  REAL NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS scan_uploads (
+    token        TEXT PRIMARY KEY REFERENCES scan_tokens(token),
+    player_id    INTEGER NOT NULL REFERENCES players(id),
+    scan_version INTEGER NOT NULL,
+    raw_path     TEXT NOT NULL,
+    sha256       TEXT NOT NULL,
+    vertices     INTEGER NOT NULL,
+    received_at  REAL NOT NULL
+);
 """
 
 
@@ -75,6 +87,10 @@ def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as conn:
         conn.executescript(SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(players)")}
+        for column in ("model_kind", "input_token"):
+            if column not in columns:
+                conn.execute(f"ALTER TABLE players ADD COLUMN {column} TEXT")
 
 
 def get_db() -> sqlite3.Connection:
