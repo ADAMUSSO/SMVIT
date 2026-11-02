@@ -24,7 +24,7 @@ function showConfirm(order) {
   $('#confirm-pawns').innerHTML = pawns(120);
   $('#order-id').textContent = order.orderId;
   $('#confirm-email').textContent = order.email;
-  document.title = `Objednávka ${order.orderId} – Hlavičky`;
+  document.title = `Objednávka ${order.orderId} – Hravo`;
 }
 
 if (s.order && s.order.version === s.approval.version) {
