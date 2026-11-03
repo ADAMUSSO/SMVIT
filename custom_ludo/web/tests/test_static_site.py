@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from conftest import ALLOWED_HOSTS
+from conftest import ALLOWED_HOSTS, WEB_DIR
 
 PAGES = ["index.html", "hraci.html", "doska.html", "nahlad.html", "objednavka.html", "sken.html"]
 PLACEHOLDER = re.compile(r"\[(CENA|VÝŠKA|DOPLNIŤ)")
@@ -27,6 +27,15 @@ def test_page_loads_without_errors_or_placeholders(watch, base_url, path):
     assert watch.errors == []
     assert not PLACEHOLDER.search(page.content())
     assert page.title().endswith("Hravo") or page.title().startswith("Hravo")
+
+
+def test_figurine_image_exists_for_every_head_and_color():
+    palette = re.findall(r"hex: '#([0-9A-Fa-f]{6})'", (WEB_DIR / "js" / "utils.js").read_text(encoding="utf-8"))
+    assert len(palette) == 8
+    for variant in range(4):
+        for color in palette:
+            assert (WEB_DIR / "assets" / "figurky" / f"{variant}-{color.lower()}.webp").exists()
+    assert (WEB_DIR / "assets" / "figurky" / "turntable.webp").exists()
 
 
 def test_demo_sends_no_data_anywhere(watch, base_url):

@@ -171,14 +171,31 @@
 .note--warn { background: var(--warn-bg); border: var(--border); }
 .note--yellow { background: var(--yellow); border: var(--border); }
 
-/* --- Figúrka (SVG generuje js/components/pawn.js) --------------------- */
+/* --- Figúrka (render 3D modelu, js/components/pawn.js) ---------------- */
 .pawn {
+  position: relative;
   display: block;
   width: var(--pawn-size, 120px);
   aspect-ratio: 3 / 4;
   flex: none;
 }
+.pawn::before { /* tieň na podložke */
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; bottom: 0;
+  height: 10%;
+  background: radial-gradient(closest-side, rgba(22, 22, 29, .38), transparent);
+}
+.pawn img { position: relative; display: block; width: 100%; height: 100%; }
 .pawn svg { width: 100%; height: 100%; overflow: visible; }
+
+/* Otáčajúca sa figúrka: 24 snímok modelu okolo vlastnej osi */
+.pawn--turn {
+  background: url(../assets/figurky/turntable.webp) 0 0 / 2400% 100% no-repeat;
+  animation: pawn-turn 7s steps(24) infinite;
+}
+@keyframes pawn-turn { to { background-position: 104.348% 0; } }
+@media (prefers-reduced-motion: reduce) { .pawn--turn { animation: none; } }
 
 /* --- Hracia doska (DOM generuje js/components/board.js) --------------- */
 .board {

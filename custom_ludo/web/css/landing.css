@@ -28,8 +28,8 @@
   border-radius: 4%;
   box-shadow: var(--shadow-xl);
 }
-.hero__pawn-a { position: absolute; left: 0; bottom: 0; --pawn-size: 150px; }
-.hero__pawn-b { position: absolute; right: 8px; top: 6px; --pawn-size: 118px; }
+.hero__pawn-a { position: absolute; left: -12px; bottom: -34px; --pawn-size: 190px; }
+.hero__pawn-b { position: absolute; right: 8px; top: 6px; --pawn-size: 150px; }
 .orbit {
   position: absolute;
   left: -40px;
@@ -74,8 +74,8 @@
 }
 @media (max-width: 640px) {
   .hero__art { height: 440px; }
-  .hero__pawn-a { --pawn-size: 110px; }
-  .hero__pawn-b { --pawn-size: 86px; }
+  .hero__pawn-a { --pawn-size: 140px; }
+  .hero__pawn-b { --pawn-size: 110px; }
   .sticker { width: 118px; height: 118px; font-size: 15px; }
   .orbit, .badge-360 { display: none; }
 }
@@ -113,7 +113,8 @@
 .strip__text { padding-bottom: 28px; }
 .strip__name { font-family: var(--font-display); font-weight: 800; font-size: 36px; letter-spacing: -0.03em; line-height: 1; }
 .strip__label { opacity: .85; }
-.strip__item .pawn { --pawn-size: 120px; }
+.strip__item .pawn { --pawn-size: 165px; margin: 0 -16px 0 -30px; } /* obrázok má priehľadné okraje */
+.strip__item .pawn img { filter: drop-shadow(0 6px 14px rgba(22, 22, 29, .35)); }
 
 /* --- Hlavička sekcie -------------------------------------------------- */
 .section-head {
@@ -296,7 +297,7 @@
   position: relative;
   height: 460px;
   overflow: hidden;
-  background: var(--green);
+  background: var(--sand);
   border: var(--border);
   border-radius: var(--r-xl);
   display: flex;
@@ -310,7 +311,7 @@
   left: 9%; right: 9%; bottom: 40px;
   height: 64px;
   border-radius: 50%;
-  background: #0B5E35;
+  background: var(--paper);
   border: var(--border);
 }
 .product__stage .label {
@@ -326,17 +327,15 @@
 .pawn-row {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 6px;
-  max-width: 92%;
+  width: 92%;
 }
-.pawn-row .pawn { --pawn-size: 110px; }
+.pawn-row .pawn { --pawn-size: 30%; margin: 0 -3.5%; } /* obrázok má priehľadné okraje */
 .pawn-row[data-count="5"] .pawn,
-.pawn-row[data-count="6"] .pawn { --pawn-size: 86px; }
+.pawn-row[data-count="6"] .pawn { --pawn-size: 21%; margin: 0 -3%; }
 .pawn-row[data-count="7"] .pawn,
-.pawn-row[data-count="8"] .pawn { --pawn-size: 72px; }
+.pawn-row[data-count="8"] .pawn { --pawn-size: 16%; margin: 0 -2.5%; }
 
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .ph {
@@ -352,6 +351,7 @@
   padding: 6px;
 }
 .thumbs .ph { aspect-ratio: 1; }
+.thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--sand); border: var(--border); border-radius: var(--r); }
 
 .product__info { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; }

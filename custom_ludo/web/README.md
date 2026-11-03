@@ -39,6 +39,7 @@ web/
 ├── sken.html           mobil – sken hlavy kamerou (otvára sa z QR)
 ├── assets/
 │   ├── icons.svg       sprite ikon (<use href="assets/icons.svg#i-arrow">)
+│   ├── figurky/        rendery 3D figúrok (generuje scripts/render_figurines.py a pack_figurines.py)
 │   └── favicon.svg
 ├── css/
 │   ├── tokens.css      farby, písma, rádiusy, tiene

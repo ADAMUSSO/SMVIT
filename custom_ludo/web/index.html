@@ -60,7 +60,7 @@
       <div class="hero__art">
         <div class="hero__board" id="hero-board"></div>
         <div class="hero__pawn-a">
-          <span data-pawn data-color="#CF3420" data-variant="1" data-label="3D figúrka – Mama"></span>
+          <span class="pawn pawn--turn" role="img" aria-label="3D figúrka, ktorá sa otáča o 360°"></span>
           <svg class="orbit" viewBox="0 0 230 80" aria-hidden="true">
             <path d="M20 40 A95 24 0 1 0 115 16" fill="none" stroke="#16161D" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
             <path d="M104 8 L117 16 L104 25" fill="none" stroke="#16161D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -68,7 +68,7 @@
           <span class="badge-360">360°</span>
         </div>
         <div class="hero__pawn-b">
-          <span data-pawn data-color="#2B56E0" data-variant="0" data-label="3D figúrka – Ocko"></span>
+          <span data-pawn data-color="#CF3420" data-variant="2" data-label="3D figúrka – Mama"></span>
         </div>
         <div class="sticker">Skutočná 3D hlava, nie fotka</div>
       </div>
@@ -82,15 +82,15 @@
   <section class="strip" aria-label="Štyri farby, štyria hráči">
     <div class="strip__item" style="--c: var(--red)">
       <div class="strip__text"><div class="eyebrow strip__label">červená</div><div class="strip__name">Mama</div></div>
-      <span data-pawn data-color="#CF3420" data-variant="1" data-label="Mama"></span>
+      <span data-pawn data-color="#CF3420" data-variant="2" data-label="Mama"></span>
     </div>
     <div class="strip__item" style="--c: var(--blue)">
       <div class="strip__text"><div class="eyebrow strip__label">modrá</div><div class="strip__name">Ocko</div></div>
-      <span data-pawn data-color="#2B56E0" data-variant="0" data-label="Ocko"></span>
+      <span data-pawn data-color="#2B56E0" data-variant="1" data-label="Ocko"></span>
     </div>
     <div class="strip__item" style="--c: var(--yellow); --fg: var(--ink)">
-      <div class="strip__text"><div class="eyebrow strip__label">žltá</div><div class="strip__name">Zuzka</div></div>
-      <span data-pawn data-color="#F5B700" data-variant="2" data-label="Zuzka"></span>
+      <div class="strip__text"><div class="eyebrow strip__label">žltá</div><div class="strip__name">Tomáš</div></div>
+      <span data-pawn data-color="#F5B700" data-variant="0" data-label="Tomáš"></span>
     </div>
     <div class="strip__item" style="--c: var(--green)">
       <div class="strip__text"><div class="eyebrow strip__label">zelená</div><div class="strip__name">Dedo Jozef</div></div>
@@ -143,7 +143,7 @@
         <article class="pipe-card pipe-card--print">
           <span class="eyebrow">3 · 3D tlač figúrky</span>
           <div class="pipe-card__art printing" role="img" aria-label="3D tlačiareň tlačí figúrku vrstvu po vrstve">
-            <div class="printing__job"><span data-pawn data-color="#2B56E0" data-variant="0" data-label="Vytlačená 3D figúrka"></span></div>
+            <div class="printing__job"><span data-pawn data-color="#2B56E0" data-variant="1" data-label="Vytlačená 3D figúrka"></span></div>
             <div class="printing__gantry" aria-hidden="true"><span class="printing__nozzle"></span></div>
             <div class="printing__bed" aria-hidden="true"></div>
           </div>
@@ -157,7 +157,7 @@
           <div><strong>Bežné foto-Ludo</strong>Fotka vytlačená na papierovej doske alebo nalepená na figúrke. Plochá, len spredu.</div>
         </div>
         <div class="compare__item compare__item--ours">
-          <div class="compare__media"><span data-pawn data-color="#CF3420" data-variant="1" data-label="3D figúrka"></span></div>
+          <div class="compare__media"><span data-pawn data-color="#CF3420" data-variant="2" data-label="3D figúrka"></span></div>
           <div><strong>Hravo</strong>Skutočná 3D hlava z tvojich záberov. Chytíš ju do ruky a spoznáš sa aj z profilu.</div>
         </div>
       </div>
@@ -206,12 +206,12 @@
       <div class="product__media">
         <div class="product__stage">
           <div class="pawn-row" id="pawn-row" aria-live="polite"></div>
-          <span class="label" id="stage-label">4 figúrky · ilustrácia</span>
+          <span class="label" id="stage-label">4 figúrky · 3D model</span>
         </div>
         <div class="thumbs">
-          <div class="ph">[Foto: sada]</div>
-          <div class="ph">[Foto: hlava zblízka]</div>
-          <div class="ph">[Foto: doska]</div>
+          <img src="assets/figurky/sada.webp" alt="3D model celej sady: doska a 16 figúrok" width="440" height="440" loading="lazy">
+          <img src="assets/figurky/detail.webp" alt="3D model hlavy figúrky zblízka" width="440" height="440" loading="lazy">
+          <img src="assets/figurky/doska.webp" alt="3D model hracej dosky" width="440" height="440" loading="lazy">
           <div class="ph">[Foto: balenie]</div>
         </div>
       </div>
@@ -234,7 +234,7 @@
         </div>
 
         <ul class="features">
-          <li><span class="features__check" style="--c: var(--red)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Figúrky s 3D hlavami hráčov v štýle bobblehead</li>
+          <li><span class="features__check" style="--c: var(--red)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Figúrky s 3D hlavami hráčov vo farbe, ktorú si zvolíš</li>
           <li><span class="features__check" style="--c: var(--blue)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>3D-tlačená hracia doska v zvolenej farbe</li>
           <li><span class="features__check" style="--c: var(--yellow); --fg: var(--ink)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Vlastné mená na štartovacích poliach</li>
           <li><span class="features__check" style="--c: var(--green)"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg></span>Interaktívny 3D náhľad, ktorý pred tlačou schváliš</li>

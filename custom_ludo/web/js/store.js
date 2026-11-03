@@ -23,9 +23,9 @@ function emptyPlayers() {
 function demoPlayers() {
   const now = Date.now();
   return [
-    { id: 1, name: 'Mama', color: '#CF3420', variant: 1, status: 'done', genStartedAt: null },
-    { id: 2, name: 'Ocko', color: '#2B56E0', variant: 0, status: 'generating', genStartedAt: now - 4000 },
-    { id: 3, name: 'Zuzka', color: '#F5B700', variant: 2, status: 'error', genStartedAt: null },
+    { id: 1, name: 'Mama', color: '#CF3420', variant: 2, status: 'done', genStartedAt: null },
+    { id: 2, name: 'Ocko', color: '#2B56E0', variant: 1, status: 'generating', genStartedAt: now - 4000 },
+    { id: 3, name: 'Tomáš', color: '#F5B700', variant: 0, status: 'error', genStartedAt: null },
     { id: 4, name: 'Dedo Jozef', color: '#117F48', variant: 3, status: 'waiting', genStartedAt: null }
   ];
 }

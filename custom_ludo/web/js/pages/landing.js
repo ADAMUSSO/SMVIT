@@ -8,7 +8,7 @@ mountPawns();
 
 renderBoard($('#hero-board'), {
   colors: ['#CF3420', '#2B56E0', '#F5B700', '#117F48'],
-  names: ['Mama', 'Ocko', 'Zuzka', 'Dedo Jozef'],
+  names: ['Mama', 'Ocko', 'Tomáš', 'Dedo Jozef'],
   tokens: true
 });
 
@@ -28,7 +28,7 @@ function renderCount() {
   ).join('');
   value.textContent = count;
   $('#price-set').textContent = formatPrice(setPrice(count));
-  label.textContent = `${count} ${count < 5 ? 'figúrky' : 'figúrok'} · ilustrácia`;
+  label.textContent = `${count} ${count < 5 ? 'figúrky' : 'figúrok'} · 3D model`;
   dec.disabled = count <= MIN_PLAYERS;
   inc.disabled = count >= MAX_PLAYERS;
   cta.href = `hraci.html?players=${count}`;
