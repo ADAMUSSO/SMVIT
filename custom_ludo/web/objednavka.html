@@ -93,13 +93,13 @@
         <legend>Spôsob doručenia</legend>
         <label class="ship-option">
           <input type="radio" name="shipping" value="courier" data-label="kuriér" checked>
-          <span class="ship-option__text"><strong>Kuriér na adresu</strong><span class="small muted">[DOPLNIŤ: doba doručenia]</span></span>
-          <strong>[CENA] €</strong>
+          <span class="ship-option__text"><strong>Kuriér na adresu</strong><span class="small muted" data-ship-days="courier">1–2 pracovné dni</span></span>
+          <strong data-ship-price="courier">4,90 €</strong>
         </label>
         <label class="ship-option">
           <input type="radio" name="shipping" value="pickup" data-label="výdajné miesto">
-          <span class="ship-option__text"><strong>Výdajné miesto / box</strong><span class="small muted">[DOPLNIŤ: doba doručenia]</span></span>
-          <strong>[CENA] €</strong>
+          <span class="ship-option__text"><strong>Výdajné miesto / box</strong><span class="small muted" data-ship-days="pickup">2–3 pracovné dni</span></span>
+          <strong data-ship-price="pickup">2,90 €</strong>
         </label>
       </fieldset>
     </section>
@@ -120,12 +120,12 @@
           <dt>Návrh</dt><dd id="sum-version">–</dd>
         </dl>
         <div class="lines">
-          <div><span id="sum-set">Sada (4 hráči)</span><span>[CENA] €</span></div>
-          <div><span>Doprava · <span id="ship-label">kuriér</span></span><span>[CENA] €</span></div>
+          <div><span id="sum-set">Sada (4 hráči)</span><span id="sum-set-price">49,95 €</span></div>
+          <div><span>Doprava · <span id="ship-label">kuriér</span></span><span id="sum-ship-price">4,90 €</span></div>
         </div>
         <div class="summary__total">
           <strong>Spolu</strong>
-          <strong style="font-size:32px">[CENA] €</strong>
+          <strong style="font-size:32px" id="sum-total">54,85 €</strong>
         </div>
         <span class="small muted">Testovacia objednávka – žiadna platba sa nevyberá.</span>
         <button type="submit" form="order-form" class="btn btn--primary btn--lg btn--shadow-red" id="submit">Odoslať testovaciu objednávku</button>

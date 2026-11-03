@@ -60,6 +60,13 @@ def test_health(client):
     assert body["ok"] is True and body["generator"] == "mock"
 
 
+def test_legacy_database_is_renamed(tmp_path):
+    (tmp_path / "hlavicky.db").write_bytes(b"")
+    app = create_app({"DATA_DIR": tmp_path, "START_WORKER": False, "TESTING": True, "APP_CLIP_INVOCATION_URL": ""})
+    assert app.config["DB_PATH"] == tmp_path / "hravo.db"
+    assert (tmp_path / "hravo.db").exists() and not (tmp_path / "hlavicky.db").exists()
+
+
 def test_frontend_is_served(client):
     assert client.get("/").status_code == 200
     assert client.get("/sken.html").status_code == 200
@@ -79,17 +86,17 @@ def test_token_info_and_url(client):
 def test_app_clip_handoff_preserves_player_token_and_app_identifier(client):
     client.application.config.update(
         APP_CLIP_INVOCATION_URL="https://appclip.apple.com/id?p=123456789&token=old",
-        PUBLIC_BASE_URL="https://hlavicky.example",
+        PUBLIC_BASE_URL="https://hravo.example",
     )
     _, tok = new_token(client)
-    assert tok["url"].startswith("https://hlavicky.example/sken.html?token=")
+    assert tok["url"].startswith("https://hravo.example/sken.html?token=")
     scanner = client.get(f"/api/scan/{tok['token']}").get_json()["scanner"]
     url = urlsplit(scanner["url"])
     assert scanner["available"] is True
     assert url.scheme == "https" and url.netloc == "appclip.apple.com"
     assert parse_qs(url.query) == {
         "p": ["123456789"], "token": [tok["token"]],
-        "apiBaseUrl": ["https://hlavicky.example/api"],
+        "apiBaseUrl": ["https://hravo.example/api"],
         "returnUrl": [tok["url"]],
     }
 

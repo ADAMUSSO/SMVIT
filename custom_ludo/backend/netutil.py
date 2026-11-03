@@ -43,7 +43,7 @@ def ensure_certificate(cert_dir: Path, ips: list[str]) -> tuple[Path, Path] | No
         return cert_path, key_path
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Hlavicky lokalny server")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Hravo lokalny server")])
     san = [x509.DNSName("localhost")]
     for ip in set(ips):
         try:

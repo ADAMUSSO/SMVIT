@@ -2,7 +2,7 @@
 
 import { mountPawns, pawnHTML } from '../components/pawn.js';
 import { renderBoard } from '../components/board.js';
-import { $, PALETTE, MIN_PLAYERS, MAX_PLAYERS } from '../utils.js';
+import { $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, PRICE_EXTRA_PLAYER, setPrice, formatPrice } from '../utils.js';
 
 mountPawns();
 
@@ -27,6 +27,7 @@ function renderCount() {
     pawnHTML({ color: PALETTE[i % PALETTE.length].hex, variant: i % 4, label: `Figúrka ${i + 1}` })
   ).join('');
   value.textContent = count;
+  $('#price-set').textContent = formatPrice(setPrice(count));
   label.textContent = `${count} ${count < 5 ? 'figúrky' : 'figúrok'} · ilustrácia`;
   dec.disabled = count <= MIN_PLAYERS;
   inc.disabled = count >= MAX_PLAYERS;
@@ -35,6 +36,7 @@ function renderCount() {
 
 dec.addEventListener('click', () => { count = Math.max(MIN_PLAYERS, count - 1); renderCount(); });
 inc.addEventListener('click', () => { count = Math.min(MAX_PLAYERS, count + 1); renderCount(); });
+$('#price-extra').textContent = formatPrice(PRICE_EXTRA_PLAYER);
 renderCount();
 
 /* --- Rok v pätičke ---------------------------------------------------- */

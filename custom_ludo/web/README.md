@@ -1,4 +1,4 @@
-# web/ – frontend Hlavičky (Custom Ludo)
+# web/ – frontend Hravo (Custom Ludo)
 
 Čisté HTML + CSS + JavaScript (ES moduly), bez build kroku.
 

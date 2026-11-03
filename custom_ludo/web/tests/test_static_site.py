@@ -1,0 +1,112 @@
+"""Smoke testy webu bez backendu (mock režim, všetko zostáva v prehliadači). Spúšťajú sa iba ručne.
+
+Spustenie (z priečinka custom_ludo):
+    python -m pip install -r web/tests/requirements.txt && python -m playwright install chromium
+    python -m pytest web/tests -q
+"""
+
+from __future__ import annotations
+
+import re
+from urllib.parse import urlsplit
+
+import pytest
+from playwright.sync_api import expect
+
+from conftest import ALLOWED_HOSTS
+
+PAGES = ["index.html", "hraci.html", "doska.html", "nahlad.html", "objednavka.html", "sken.html"]
+PLACEHOLDER = re.compile(r"\[(CENA|VÝŠKA|DOPLNIŤ)")
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_page_loads_without_errors_or_placeholders(watch, base_url, path):
+    page = watch.page
+    page.goto(f"{base_url}/{path}")
+    page.wait_for_load_state("networkidle")
+    assert watch.errors == []
+    assert not PLACEHOLDER.search(page.content())
+    assert page.title().endswith("Hravo") or page.title().startswith("Hravo")
+
+
+def test_demo_sends_no_data_anywhere(watch, base_url):
+    """Celý konfigurátor v ukážke: žiadne POST/PUT a žiadne cudzie servery okrem fontov a QR knižnice."""
+    page = watch.page
+    for path in ["index.html", "hraci.html?demo", "doska.html", "nahlad.html", "objednavka.html", "sken.html"]:
+        page.goto(f"{base_url}/{path}")
+        page.wait_for_load_state("networkidle")
+    origin = urlsplit(base_url).netloc
+    for method, url in watch.requests:
+        parts = urlsplit(url)
+        if parts.scheme in ("data", "blob"):
+            continue
+        assert parts.netloc == origin or parts.netloc in ALLOWED_HOSTS, url
+        if parts.netloc == origin and parts.path.startswith("/api/"):
+            assert (method, parts.path) == ("GET", "/api/health"), url
+        assert method == "GET", url
+
+
+def test_landing_price_follows_player_count(watch, base_url):
+    page = watch.page
+    page.goto(f"{base_url}/index.html")
+    expect(page.locator("#price-set")).to_have_text("49,95 €")
+    expect(page.locator("#price-extra")).to_have_text("1,25 €")
+    page.click("#qty-inc")
+    expect(page.locator("#price-set")).to_have_text("51,20 €")
+    page.click("#qty-dec")
+    expect(page.locator("#price-set")).to_have_text("49,95 €")
+
+
+def test_player_summary_price_updates(watch, base_url):
+    page = watch.page
+    page.goto(f"{base_url}/hraci.html?reset")
+    expect(page.locator("#summary-price")).to_have_text("49,95 €")
+    page.click('[data-action="add"]')
+    expect(page.locator("#summary-price")).to_have_text("51,20 €")
+
+
+def test_order_total_includes_players_and_shipping(watch, base_url):
+    page = watch.page
+    page.goto(f"{base_url}/index.html")
+    players = [{"id": i, "name": f"Hráč {i}", "color": c, "variant": i % 4, "status": "done"}
+               for i, c in enumerate(["#CF3420", "#2B56E0", "#F5B700", "#117F48", "#7B3FD0"], start=1)]
+    page.evaluate("""players => localStorage.setItem('hlavicky:design:v1', JSON.stringify({
+        players, board: { base: '#FFFFFF', round: false, names: [null, null, null, null] },
+        approval: { approved: true, version: 1, approvedAt: Date.now(), invalidated: false }, order: null }))""",
+                  players)
+    page.goto(f"{base_url}/objednavka.html")
+    expect(page.locator("#sum-set-price")).to_have_text("51,20 €")
+    expect(page.locator("#sum-ship-price")).to_have_text("4,90 €")
+    expect(page.locator("#sum-total")).to_have_text("56,10 €")
+    page.check('input[name="shipping"][value="pickup"]')
+    expect(page.locator("#sum-ship-price")).to_have_text("2,90 €")
+    expect(page.locator("#sum-total")).to_have_text("54,10 €")
+    assert watch.errors == []
+
+
+def test_scan_is_photos_only(watch, base_url):
+    page = watch.page
+    page.goto(f"{base_url}/sken.html")
+    consent = page.locator("#screen-consent")
+    expect(consent).to_be_visible()
+    expect(page.get_by_text("3D skener")).to_have_count(0)
+    expect(page.get_by_text("App Clip")).to_have_count(0)
+    expect(page.locator("#photo-consent-copy")).to_contain_text("nikam sa neposielajú")
+
+
+def test_photo_flow_in_demo(watch, base_url):
+    """Súhlas → 3 zábery (bez kamery sa v ukážke použije zástupný záber) → kontrola → odoslané."""
+    page = watch.page
+    page.goto(f"{base_url}/sken.html")
+    page.check("#consent")
+    page.click("#start")
+    expect(page.locator("#screen-camera")).to_be_visible()
+    for _ in range(3):
+        expect(page.locator("#shutter")).to_be_enabled()
+        page.click("#shutter")
+        expect(page.locator("#checking")).to_be_hidden(timeout=10_000)
+    expect(page.locator("#screen-review")).to_be_visible()
+    expect(page.locator("#review-grid img")).to_have_count(3)
+    page.click("#send")
+    expect(page.locator("#screen-sent")).to_be_visible()
+    assert watch.errors == []

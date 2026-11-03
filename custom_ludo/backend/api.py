@@ -186,7 +186,7 @@ def player_scan(design_id: str, local_id: int):
     if not scan or not Path(scan["raw_path"]).is_file():
         return error("3D sken nie je dostupný.", 404)
     return send_file(scan["raw_path"], mimetype="application/octet-stream", as_attachment=True,
-                     download_name="hlavicky-scan.ply")
+                     download_name="hravo-scan.ply")
 
 
 @bp.post("/designs/<design_id>/players/<int:local_id>/retry")
@@ -219,7 +219,7 @@ def player_stl(design_id: str, local_id: int):
     path = Path(p["model_path"]).with_suffix(".stl") if p and p["model_path"] else None
     if not path or not path.is_file():
         return error("STL ešte nie je pripravené.", 404)
-    return send_file(path, mimetype="model/stl", as_attachment=True, download_name="hlavicky-experimental.stl")
+    return send_file(path, mimetype="model/stl", as_attachment=True, download_name="hravo-experimental.stl")
 
 
 # --------------------------------------------------------------------------- sken (mobil)

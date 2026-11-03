@@ -7,7 +7,7 @@ import {
 } from '../store.js';
 import * as api from '../api.js';
 import {
-  $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, tint, textOn, escapeHtml, icon
+  $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, PRICE_EXTRA_PLAYER, tint, textOn, escapeHtml, icon, setPrice, formatPrice
 } from '../utils.js';
 
 const grid = $('#players');
@@ -44,6 +44,24 @@ function newPlayer(s) {
 
 /* --- Šablóny ---------------------------------------------------------- */
 
+/** Cesta figúrky: sken → 3D model → 3D tlač (tlačí sa až po schválení a objednávke). */
+function makeStepsHTML(status) {
+  const steps = [
+    ['i-camera', 'Sken'],
+    ['i-cube', '3D model'],
+    ['i-printer3d', '3D tlač']
+  ];
+  const state = {
+    waiting: ['active', '', ''],
+    generating: ['done', 'active', ''],
+    error: ['done', 'error', ''],
+    done: ['done', 'done', 'next']
+  }[status] || ['active', '', ''];
+  return `<ol class="make-steps" aria-label="Postup výroby figúrky">${steps.map(([ic, label], k) => `
+    <li class="make-steps__item${state[k] ? ` is-${state[k]}` : ''}">${icon(state[k] === 'done' ? 'i-check' : ic, 'icon--sm')}<span>${label}</span></li>`).join('')}
+  </ol>`;
+}
+
 function stateHTML(p, name) {
   switch (p.status) {
     case 'scan_received':
@@ -62,7 +80,7 @@ function stateHTML(p, name) {
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" style="--value:${v}%;--bar:${p.color}">
           <div class="progress__bar"></div>
         </div>
-        <span class="small">Model pripravujeme na serveri. Medzitým môžeš snímať ďalších hráčov.</span>`;
+        <span class="small">Z tvojich záberov vzniká 3D model hlavy pre tlačiareň. Zvyčajne to trvá asi minútu – medzitým môžeš skenovať ďalších.</span>`;
     }
     case 'error':
       return `
@@ -72,7 +90,7 @@ function stateHTML(p, name) {
           <button type="button" class="btn btn--flat" data-action="rescan">Nový sken</button></div>`;
     case 'done':
       return `
-        <span class="status status--done">${p.modelKind === 'landmark' ? '3D odhad je pripravený' : p.modelKind === 'mock' ? 'Ukážkový model' : '3D figúrka je hotová'}</span>
+        <span class="status status--done">${p.modelKind === 'landmark' ? '3D odhad je pripravený' : p.modelKind === 'mock' ? 'Ukážkový model' : '3D model je pripravený na tlač'}</span>
         <div class="btn-pair">
           <a class="btn btn--sm btn--flat" href="nahlad.html">3D náhľad</a>
           <button type="button" class="btn btn--sm btn--flat" data-action="rescan">Nový sken</button>
@@ -96,7 +114,7 @@ function cardHTML(p, i, s) {
 
   return `
   <article class="player-card${p.id === selectedId ? ' is-selected' : ''}" data-id="${p.id}"
-           style="--c:${p.color};--tint:${tint(p.color, 0.72)}">
+           style="--c:${p.color};--c-fg:${textOn(p.color)};--tint:${tint(p.color, 0.72)}">
     <div class="player-card__top">
       <span class="player-card__badge">Hráč ${i + 1}</span>
       ${canRemove ? `<button type="button" class="icon-btn player-card__remove" data-action="remove" aria-label="Odstrániť hráča ${escapeHtml(name)}">${icon('i-x', 'icon--sm')}</button>` : ''}
@@ -111,6 +129,7 @@ function cardHTML(p, i, s) {
         <span>Farba</span>
         <div class="swatches" role="group" aria-label="Farba hráča ${escapeHtml(name)}">${swatches}</div>
       </div>
+      ${makeStepsHTML(p.status)}
       <div class="player-card__state">${stateHTML(p, name)}</div>
     </div>
   </article>`;
@@ -132,7 +151,7 @@ function renderCards() {
     <button type="button" class="add-card" data-action="add">
       <span class="add-card__plus">${icon('i-plus', 'icon--lg')}</span>
       <strong>Pridať hráča</strong>
-      <span class="small">ďalšia figúrka · +[CENA] €</span>
+      <span class="small">ďalšie 4 figúrky · +${formatPrice(PRICE_EXTRA_PLAYER)}</span>
     </button>` : '');
 
   if (focusCard && focusAction) {
@@ -147,7 +166,7 @@ function renderCards() {
 
 function renderOverall() {
   const s = getState();
-  overallText.textContent = `${doneCount(s)} z ${s.players.length} figúrok hotových`;
+  overallText.textContent = `${doneCount(s)} z ${s.players.length} modelov pripravených na tlač`;
   segments.innerHTML = s.players
     .map((p) => `<span style="--seg:${p.status === 'done' ? p.color : 'var(--paper)'}"></span>`)
     .join('');
@@ -155,13 +174,14 @@ function renderOverall() {
 
 function renderSummary() {
   const s = getState();
-  const short = { waiting: 'čaká na sken', scan_received: '3D sken prijatý', generating: 'generuje sa', error: 'chyba', done: 'hotová' };
+  const short = { waiting: 'čaká na sken', scan_received: '3D sken prijatý', generating: 'vzniká 3D model', error: 'chyba', done: 'model pripravený' };
   summaryList.innerHTML = s.players.map((p, i) => `
     <li>
       <span class="summary__who"><span class="dot" style="--c:${p.color}"></span><span>${escapeHtml(displayName(p, i))}</span></span>
       <span class="small muted">${short[p.status]}</span>
     </li>`).join('');
   summaryCount.textContent = `${s.players.length} ${playersWord(s.players.length)}`;
+  $('#summary-price').textContent = formatPrice(setPrice(s.players.length));
 }
 
 async function renderPanel() {
@@ -189,7 +209,7 @@ async function renderPanel() {
         ? 'Experimentálny 3D odhad je pripravený. V kroku Náhľad si zväčši model a skontroluj tvár. Podobnosť zatiaľ treba overiť.'
         : p.modelKind === 'mock'
           ? 'Toto je ukážkový model. Na overenie vlastnej tváre použi fotografický režim.'
-          : 'Figúrka je hotová. Ak sa ti nepáči, stlač na karte „Nový sken“ a naskenuj sa znova.'
+          : '3D model je pripravený na tlač. Ak sa ti nepáči, stlač na karte „Nový sken“ a naskenuj sa znova.'
     };
     body.innerHTML = `<p>${messages[p.status]}</p>`;
     return;
@@ -216,7 +236,7 @@ async function renderPanel() {
     <ol class="num-list">
       <li><span class="num-list__n">1</span>Otvor fotoaparát v mobile</li>
       <li><span class="num-list__n">2</span>Namier na QR kód a otvor odkaz</li>
-      <li><span class="num-list__n">3</span>Vyber 3D skener pre iPhone alebo tri fotografie</li>
+      <li><span class="num-list__n">3</span>Odfoť tvár spredu a z oboch bokov</li>
     </ol>
     <div class="qr-meta">
       <span id="qr-timer">Kód platí ešte <strong>30:00</strong></span>

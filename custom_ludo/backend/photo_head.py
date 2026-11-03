@@ -82,7 +82,7 @@ def write_glb(path: Path, vertices, faces, color: str = "#C4C4C4"):
         views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(data), "target": target})
         offset += len(data)
     document = {
-        "asset": {"version": "2.0", "generator": "Hlavicky experimental landmark-template-v1"},
+        "asset": {"version": "2.0", "generator": "Hravo experimental landmark-template-v1"},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
         "buffers": [{"byteLength": offset}], "bufferViews": views,
         "accessors": [
@@ -111,7 +111,7 @@ def write_stl(path: Path, vertices, faces):
     normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-15)
     records = np.zeros(len(faces), dtype=[("normal", "<f4", 3), ("vertices", "<f4", (3, 3)), ("attribute", "<u2")])
     records["normal"], records["vertices"] = normals, tri
-    path.write_bytes(b"Hlavicky experimental photo estimate, millimetres".ljust(80, b"\0") +
+    path.write_bytes(b"Hravo experimental photo estimate, millimetres".ljust(80, b"\0") +
                      struct.pack("<I", len(faces)) + records.tobytes())
 
 

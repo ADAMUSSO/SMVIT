@@ -1,4 +1,4 @@
-# backend/ – lokálny server Hlavičky (Flask)
+# backend/ – lokálny server Hravo (Flask)
 
 Aktuálny webový experiment používa `GENERATOR=landmark`: MediaPipe body z troch záberov upravia viditeľnú tvár existujúceho templatu, bez externej AI služby. Výstupom je skutočný GLB náhľad a skúšobné STL. Nejde o hĺbkové meranie a podobnosť ľudí ešte nie je overená. Postup a obmedzenia: [`../docs/fotograficky-prototyp.md`](../docs/fotograficky-prototyp.md).
 

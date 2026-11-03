@@ -74,6 +74,38 @@ body.app { background: var(--sand); min-height: 100vh; }
 
 .silhouette { width: 112px; height: 149px; }
 
+/* Cesta figúrky: sken → 3D model → 3D tlač */
+.make-steps { list-style: none; display: flex; align-items: center; gap: 6px; }
+.make-steps__item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 6px;
+  border-radius: var(--r-sm);
+  border: 2px dashed var(--line-soft);
+  color: var(--muted-2);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  position: relative;
+}
+.make-steps__item + .make-steps__item::before {
+  content: "";
+  position: absolute;
+  left: -8px; top: 50%;
+  width: 8px; height: 2px;
+  background: var(--line-soft);
+}
+.make-steps__item.is-done { border: 2px solid var(--ink); background: var(--ok-bg); color: var(--ok-fg); }
+.make-steps__item.is-active { border: 2px solid var(--ink); background: var(--c); color: var(--c-fg, var(--paper)); box-shadow: var(--shadow-sm); }
+.make-steps__item.is-error { border: 2px solid var(--ink); background: var(--err-bg); color: var(--err-fg); }
+.make-steps__item.is-next { border: 2px dashed var(--ink); color: var(--ink); }
+.make-steps__item.is-active .icon { animation: make-pulse 1.4s ease-in-out infinite; }
+@keyframes make-pulse { 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .make-steps__item.is-active .icon { animation: none; } }
+
 .add-card {
   min-height: 420px;
   border: 3px dashed var(--ink);
@@ -249,6 +281,23 @@ body.app { background: var(--sand); min-height: 100vh; }
   .stage { height: 480px; }
   .stage__scene { width: 300px; }
   .stage__lineup .pawn { --pawn-size: 80px; }
+}
+
+/* Čo sa stane po schválení */
+.production { display: flex; flex-direction: column; gap: 18px; }
+.production__steps { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; counter-reset: prod; }
+@media (min-width: 1100px) { .production__steps { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 480px) { .production__steps { grid-template-columns: 1fr; } }
+.production__steps li { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--r); background: var(--sand); }
+.production__steps li strong::before { counter-increment: prod; content: counter(prod) ". "; }
+.production__icon {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--paper);
+  margin-bottom: 4px;
+  font-size: 18px;
 }
 
 .mini-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }

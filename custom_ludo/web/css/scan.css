@@ -47,15 +47,6 @@ body.scan {
 }
 .consent { margin-top: auto; padding: 14px; border: var(--border); border-radius: var(--r); font-size: 14px; }
 .scan-title { font-size: 30px; line-height: 1.08; letter-spacing: -.02em; }
-.scan-methods { display: grid; gap: 16px; }
-.method-card { padding: 20px; border: var(--border); border-radius: var(--r-lg); display: flex; flex-direction: column; gap: 12px; }
-.method-card h2 { font-size: 26px; line-height: 1.1; }
-.method-card .btn { width: 100%; margin-top: 4px; }
-.method-card.is-unavailable { background: var(--sand); order: 1; }
-.method-back { align-self: flex-start; }
-.scanner-steps { padding-left: 24px; display: grid; gap: 14px; }
-#launch-scanner[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-#screen-consent .scan-body, #screen-scanner .scan-body { min-height: 100svh; }
 
 /* 1 · kamera */
 .camera { position: relative; height: 100svh; background: var(--ink); color: var(--paper); }

@@ -1,4 +1,4 @@
-"""Hlavičky – lokálny server (Flask).
+"""Hravo – lokálny server (Flask).
 
 Servuje frontend z ../web, API na /api a beží cez HTTPS, aby mobil povolil kameru.
 
@@ -33,7 +33,10 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.config["APP_CLIP_INVOCATION_URL"] = validate_app_clip_url(app.config["APP_CLIP_INVOCATION_URL"])
     validate_clip_web_config(app.config)
     data_dir = Path(app.config["DATA_DIR"])
-    app.config["DB_PATH"] = data_dir / "hlavicky.db"
+    app.config["DB_PATH"] = data_dir / "hravo.db"
+    legacy_db = data_dir / "hlavicky.db"  # pôvodný názov projektu – existujúce dáta sa presunú
+    if legacy_db.exists() and not app.config["DB_PATH"].exists():
+        legacy_db.rename(app.config["DB_PATH"])
     app.config["MAX_CONTENT_LENGTH"] = app.config["MAX_UPLOAD_MB"] * 1024 * 1024
 
     init_db(app.config["DB_PATH"])
@@ -94,7 +97,7 @@ def main() -> None:
     base = cfg["PUBLIC_BASE_URL"] or f"{scheme}://{ip}:{cfg['PORT']}"
     caps = capabilities()
     print(
-        "\n  Hlavičky – lokálny server\n"
+        "\n  Hravo – lokálny server\n"
         f"  Počítač:  {scheme}://localhost:{cfg['PORT']}\n"
         f"  Mobil:    {base}   (rovnaká Wi-Fi; certifikát v mobile potvrď)\n"
         f"  Generátor 3D: {generator_mode(cfg)}   Kontrola záberov: {cfg['SCAN_CHECKS']}"

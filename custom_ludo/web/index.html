@@ -141,9 +141,13 @@
         <div class="pipe-arrow" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#i-arrow"></use></svg></div>
 
         <article class="pipe-card pipe-card--print">
-          <span class="eyebrow">3 · Vytlačená figúrka</span>
-          <div class="pipe-card__art"><span data-pawn data-color="#2B56E0" data-variant="0" data-label="Vytlačená 3D figúrka"></span></div>
-          <p>Hlava v štýle bobblehead na podstavci v tvojej farbe. Výška [VÝŠKA] mm.</p>
+          <span class="eyebrow">3 · 3D tlač figúrky</span>
+          <div class="pipe-card__art printing" role="img" aria-label="3D tlačiareň tlačí figúrku vrstvu po vrstve">
+            <div class="printing__job"><span data-pawn data-color="#2B56E0" data-variant="0" data-label="Vytlačená 3D figúrka"></span></div>
+            <div class="printing__gantry" aria-hidden="true"><span class="printing__nozzle"></span></div>
+            <div class="printing__bed" aria-hidden="true"></div>
+          </div>
+          <p>Hlavu posadíme na podstavec v tvojej farbe a vytlačíme na 3D tlačiarni – vrstvu po vrstve. Výška približne 35 mm.</p>
         </article>
       </div>
 
@@ -215,12 +219,12 @@
       <div class="product__info">
         <span class="small muted">Spoločenské hry / Na mieru</span>
         <h2 class="display-m">Hravo – rodinná sada Ludo s 3D figúrkami</h2>
-        <div class="price"><span class="price__value">[CENA] €</span><span>vrátane personalizácie · doprava zvlášť</span></div>
+        <div class="price"><span class="price__value" id="price-set">49,95 €</span><span>vrátane personalizácie · doprava zvlášť</span></div>
 
         <div class="qty">
           <div>
             <strong>Počet hráčov</strong>
-            <div class="small muted">min. 4 · každá ďalšia figúrka [CENA] €</div>
+            <div class="small muted">min. 4 · každý ďalší hráč (4 figúrky) <span id="price-extra">1,25 €</span></div>
           </div>
           <div class="qty__ctrl">
             <button type="button" class="qty__btn" id="qty-dec" aria-label="Menej hráčov"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-minus"></use></svg></button>
@@ -255,7 +259,7 @@
       <div class="section-head"><h2 class="display-m">Priamo z našej tlačiarne</h2></div>
       <div class="gallery">
         <figure><div class="ph">[Foto: rozohratá partia]</div><figcaption>Prvá vytlačená sada počas testovacej hry</figcaption></figure>
-        <figure><div class="ph">[Foto: hlava figúrky, [VÝŠKA] mm]</div><figcaption>Detail hlavy po tlači</figcaption></figure>
+        <figure><div class="ph">[Foto: hlava figúrky, 35 mm]</div><figcaption>Detail hlavy po tlači</figcaption></figure>
         <figure><div class="ph">[Foto: z tlačiarne]</div><figcaption>Figúrky čerstvo z tlačovej podložky</figcaption></figure>
       </div>
     </div>
@@ -266,8 +270,8 @@
     <div class="container privacy">
       <div><h2 class="display-m">Tvoje fotky.<br>Tvoja tvár.</h2></div>
       <div>
-        <p>Pred skenom vždy potvrdíš súhlas. Pozadie zo záberov odstraňujeme ešte u nás, na vytvorenie 3D modelu ich potom posielame na spracovanie tretej strane (Hugging Face).</p>
-        <p class="todo">[DOPLNIŤ: ako dlho fotky a modely uchovávame a ako požiadať o ich zmazanie]</p>
+        <p>Pred skenom vždy potvrdíš súhlas. Zábery spracúvame na vlastnom serveri a neposielame ich žiadnej externej AI službe.</p>
+        <p>Fotky zmažeme najneskôr 30 dní po vytvorení 3D modelu. Hotový model uchovávame 12 mesiacov, aby sme vedeli dotlačiť stratenú figúrku. O skoršie zmazanie môžeš kedykoľvek požiadať odpoveďou na potvrdzovací e-mail objednávky.</p>
       </div>
     </div>
   </section>
@@ -299,7 +303,7 @@
         </details>
         <details class="faq__item" style="--accent: var(--blue); --accent-fg: #fff">
           <summary>Ako dlho trvá výroba a doprava? <span class="faq__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-plus"></use></svg></span></summary>
-          <p>[DOPLNIŤ: čas tlače jednej sady a spôsoby doručenia]</p>
+          <p>Sadu vytlačíme zvyčajne do 5 pracovných dní od schválenia návrhu. Potom ju doručí kuriér na adresu (1–2 pracovné dni) alebo ju vyzdvihneš na výdajnom mieste či v boxe (2–3 pracovné dni).</p>
         </details>
       </div>
     </div>

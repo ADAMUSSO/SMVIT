@@ -143,7 +143,54 @@
 .pipe-card--print { background: var(--yellow); }
 .pipe-card__art { height: 180px; display: flex; align-items: center; justify-content: center; position: relative; }
 .pipe-card--print .pipe-card__art { align-items: flex-end; }
-.pipe-card--print .pawn { --pawn-size: 132px; }
+.pipe-card--print .pawn { --pawn-size: 120px; }
+
+/* 3D tlač: figúrka rastie po vrstvách, tryska ide hore */
+.printing { --h: 160px; --t: 6s; }
+.printing__job { position: relative; z-index: 1; margin-bottom: 10px; animation: print-reveal var(--t) steps(32, end) infinite; }
+.printing__bed {
+  position: absolute;
+  left: 12%; right: 12%; bottom: 0;
+  height: 12px;
+  border: var(--border);
+  border-radius: 4px;
+  background: var(--ink);
+}
+.printing__gantry {
+  position: absolute;
+  z-index: 2;
+  left: 4%; right: 4%;
+  bottom: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+  animation: print-rise var(--t) steps(32, end) infinite;
+}
+.printing__nozzle {
+  position: absolute;
+  left: 50%; bottom: -14px;
+  width: 22px; height: 20px;
+  margin-left: -11px;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 4px 4px 2px 2px;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 65% 100%, 35% 100%, 0 60%);
+  animation: print-sweep .5s ease-in-out infinite alternate;
+}
+@keyframes print-reveal {
+  0% { clip-path: inset(100% -20% 0 -20%); }
+  80%, 100% { clip-path: inset(0 -20% 0 -20%); }
+}
+@keyframes print-rise {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(calc(var(--h) * -1)); opacity: 1; }
+  88%, 100% { transform: translateY(calc(var(--h) * -1)); opacity: 0; }
+}
+@keyframes print-sweep { from { transform: translateX(-46px); } to { transform: translateX(46px); } }
+@media (prefers-reduced-motion: reduce) {
+  .printing__job, .printing__gantry, .printing__nozzle { animation: none; }
+  .printing__gantry { display: none; }
+}
 .pipe-arrow { flex: none; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 .pipe-arrow .icon { width: 40px; height: 40px; }
 @media (max-width: 960px) { .pipe-arrow { width: 100%; } .pipe-arrow .icon { transform: rotate(90deg); } }
@@ -369,7 +416,6 @@
 .privacy { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
 .privacy > div:first-child { flex: 1 1 420px; }
 .privacy > div:last-child { flex: 1 1 520px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.55; }
-.privacy .todo { color: #C9C9D2; }
 
 /* --- FAQ (natívne <details>) ----------------------------------------- */
 .faq { max-width: 900px; }

@@ -1,4 +1,6 @@
 // Figúrka v štýle bobblehead – generuje SVG podľa farby hráča a účesu.
+// Vyzerá ako vytlačená na 3D tlačiarni: celá z jedného filamentu (farba hráča),
+// s tieňovaním, viditeľnými vrstvami tlače a tvárou ako reliéf (nie nakreslený smajlík).
 // Použitie v HTML: <span data-pawn data-color="#CF3420" data-variant="1"></span>
 // a potom mountPawns(). Alebo priamo pawnHTML({ color, variant }).
 
@@ -17,32 +19,61 @@ const BACK_HAIR = [
   ''
 ];
 const GLASSES = 'M35 63 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M63 63 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M57 62 L63 62';
+const BASE = 'M20 148 Q20 131 37 127 L45 104 Q60 97 75 104 L83 127 Q100 131 100 148 Z';
+
+let uid = 0;
 
 export function pawnSVG({ color = '#CF3420', variant = 0, label = 'Figúrka hráča' } = {}) {
   const v = (((Number(variant) || 0) % 4) + 4) % 4;
-  const dark = mix(color, 0, 0.38);
-  const head = mix(color, 255, 0.8);
-  const back = BACK_HAIR[v] ? `<path d="${BACK_HAIR[v]}" fill="${dark}" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>` : '';
-  const glasses = v === 3 ? `<path d="${GLASSES}" fill="none" stroke="#16161D" stroke-width="3" stroke-linecap="round"/>` : '';
+  const id = `pw${++uid}`;
+  const light = mix(color, 255, 0.45);
+  const mid = mix(color, 255, 0.12);
+  const dark = mix(color, 0, 0.35);
+  const deep = mix(color, 0, 0.55);
+  const layers = `fill="url(#${id}-layers)"`;
+  const back = BACK_HAIR[v]
+    ? `<path d="${BACK_HAIR[v]}" fill="url(#${id}-hair)" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>`
+    : '';
+  const glasses = v === 3
+    ? `<path d="${GLASSES}" fill="none" stroke="${deep}" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="${GLASSES}" fill="none" stroke="${light}" stroke-width="1.2" stroke-linecap="round" transform="translate(-.8 -1)" opacity=".8"/>`
+    : '';
 
   return `<svg viewBox="0 0 120 160" role="img" aria-label="${escapeHtml(label)}">
+  <defs>
+    <radialGradient id="${id}-head" cx=".36" cy=".3" r=".75">
+      <stop offset="0" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>
+    </radialGradient>
+    <linearGradient id="${id}-base" x1="0" x2="1">
+      <stop offset="0" stop-color="${light}"/><stop offset=".35" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/>
+    </linearGradient>
+    <radialGradient id="${id}-hair" cx=".35" cy=".2" r=".9">
+      <stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/>
+    </radialGradient>
+    <radialGradient id="${id}-socket"><stop offset="0" stop-color="${deep}" stop-opacity=".55"/><stop offset="1" stop-color="${deep}" stop-opacity="0"/></radialGradient>
+    <pattern id="${id}-layers" width="4" height="2.6" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#16161D" opacity=".13"/>
+      <rect y="1" width="4" height=".5" fill="#fff" opacity=".12"/>
+    </pattern>
+  </defs>
   <ellipse cx="60" cy="151" rx="46" ry="7" fill="#16161D" opacity=".18"/>
-  <path d="M20 148 Q20 131 37 127 L45 104 Q60 97 75 104 L83 127 Q100 131 100 148 Z" fill="${color}" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M75 104 L83 127 Q100 131 100 148 L86 148 Q87 133 74 127 L68 104 Z" fill="#16161D" opacity=".2"/>
-  <path d="M34 138 Q60 132 86 138" fill="none" stroke="#16161D" stroke-width="2" stroke-linecap="round" opacity=".35"/>
-  <path d="M38 124 Q44 118 47 108" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="${BASE}" fill="url(#${id}-base)" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="${BASE}" ${layers}/>
   <ellipse cx="60" cy="104" rx="17" ry="6" fill="${dark}" stroke="#16161D" stroke-width="3"/>
   ${back}
-  <circle cx="60" cy="60" r="42" fill="${head}" stroke="#16161D" stroke-width="3"/>
-  <path d="M66 19.5 A41 41 0 0 1 66 100.5 A30 41 0 0 0 66 19.5 Z" fill="#16161D" opacity=".13"/>
-  <path d="${HAIR[v]}" fill="${dark}" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
-  <ellipse cx="40" cy="34" rx="10" ry="5.5" transform="rotate(-35 40 34)" fill="#fff" opacity=".7"/>
-  <circle cx="38" cy="76" r="6" fill="${color}" opacity=".45"/>
-  <circle cx="82" cy="76" r="6" fill="${color}" opacity=".45"/>
-  <circle cx="46" cy="63" r="4.5" fill="#16161D"/>
-  <circle cx="74" cy="63" r="4.5" fill="#16161D"/>
+  <circle cx="60" cy="60" r="42" fill="url(#${id}-head)" stroke="#16161D" stroke-width="3"/>
+  <ellipse cx="46" cy="64" rx="10" ry="7" fill="url(#${id}-socket)"/>
+  <ellipse cx="74" cy="64" rx="10" ry="7" fill="url(#${id}-socket)"/>
+  <path d="M37 57 Q46 52 54 56 M66 56 Q74 52 83 57" fill="none" stroke="${light}" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+  <path d="M60 60 L56 74 Q60 77 64 74" fill="none" stroke="${deep}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <path d="M59 61 L55.5 73" stroke="${light}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  <path d="M49 82 Q60 89 71 82" fill="none" stroke="${deep}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>
+  <path d="M51 85.5 Q60 90 69 85.5" fill="none" stroke="${light}" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+  <path d="M20 60 Q22 82 40 96" fill="none" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <path d="${HAIR[v]}" fill="url(#${id}-hair)" stroke="#16161D" stroke-width="3" stroke-linejoin="round"/>
   ${glasses}
-  <path d="M48 80 Q60 90 72 80" fill="none" stroke="#16161D" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="40.5" ${layers}/>
+  <ellipse cx="41" cy="33" rx="9" ry="4.5" transform="rotate(-35 41 33)" fill="#fff" opacity=".55"/>
 </svg>`;
 }
 

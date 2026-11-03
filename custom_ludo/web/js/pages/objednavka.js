@@ -3,7 +3,7 @@
 import { pawnHTML } from '../components/pawn.js';
 import { getState, updateMeta, displayName, playersWord } from '../store.js';
 import * as api from '../api.js';
-import { $, escapeHtml } from '../utils.js';
+import { $, escapeHtml, SHIPPING, setPrice, formatPrice } from '../utils.js';
 
 const s = getState();
 const form = $('#order-form');
@@ -41,8 +41,22 @@ if (s.order && s.order.version === s.approval.version) {
   $('#sum-set').textContent = `Sada (${s.players.length} ${playersWord(s.players.length)})`;
 
   const shipLabel = $('#ship-label');
+  const set = setPrice(s.players.length);
+  Object.entries(SHIPPING).forEach(([method, { price, days }]) => {
+    $(`[data-ship-price="${method}"]`).textContent = formatPrice(price);
+    $(`[data-ship-days="${method}"]`).textContent = days;
+  });
+  function renderTotal() {
+    const ship = SHIPPING[form.elements.shipping.value].price;
+    $('#sum-set-price').textContent = formatPrice(set);
+    $('#sum-ship-price').textContent = formatPrice(ship);
+    $('#sum-total').textContent = formatPrice(Math.round((set + ship) * 100) / 100);
+  }
+  renderTotal();
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'shipping') shipLabel.textContent = e.target.dataset.label;
+    if (e.target.name !== 'shipping') return;
+    shipLabel.textContent = e.target.dataset.label;
+    renderTotal();
   });
 
   form.addEventListener('submit', async (e) => {

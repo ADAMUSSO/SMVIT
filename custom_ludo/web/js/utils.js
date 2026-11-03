@@ -18,6 +18,23 @@ export const PALETTE = [
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 8;
 
+/* Cenník – pred spustením predaja potvrdiť podľa skutočných nákladov na tlač. */
+export const PRICE_SET = 49.95;         // doska + 4 hráči, každý so 4 figúrkami s 3D hlavou
+export const PRICE_EXTRA_PLAYER = 1.25; // každý ďalší hráč = ďalšie 4 figúrky
+export const SHIPPING = {
+  courier: { price: 4.9, days: '1–2 pracovné dni' },
+  pickup: { price: 2.9, days: '2–3 pracovné dni' }
+};
+
+export const setPrice = (players) =>
+  Math.round((PRICE_SET + Math.max(0, players - MIN_PLAYERS) * PRICE_EXTRA_PLAYER) * 100) / 100;
+
+/** 50 → „50 €“, 4.9 → „4,90 €“ */
+export function formatPrice(n) {
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return `${n.toLocaleString('sk-SK', { minimumFractionDigits: digits, maximumFractionDigits: digits })} €`;
+}
+
 export function colorLabel(hex) {
   return PALETTE.find((c) => c.hex === hex)?.label ?? 'Vlastná';
 }

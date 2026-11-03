@@ -1,4 +1,4 @@
-// QR → výber App Clipu alebo troch fotografií → súhlas → zvolená metóda.
+// QR → súhlas → tri fotografie (kamera alebo súbory) → kontrola → odoslanie.
 // Otvára sa z QR kódu: sken.html?token=… (alebo /scan/<token> cez Caddy).
 // Kamera funguje iba cez HTTPS (alebo na localhoste).
 
@@ -15,8 +15,6 @@ const MAX_SIDE = 1280;
 
 const app = $('#app');
 const screens = {
-  method: $('#screen-method'),
-  scanner: $('#screen-scanner'),
   consent: $('#screen-consent'),
   camera: $('#screen-camera'),
   review: $('#screen-review'),
@@ -35,7 +33,6 @@ let stream = null;
 let audio = null;
 let poseIndex = 0;
 let expiresAt = Infinity;
-let scannerUrl = null;
 let reconstruction = 'mock';
 const shots = {}; // pose → { blob, url }
 
@@ -49,32 +46,6 @@ function validToken() {
   stopCamera();
   show('error');
   return false;
-}
-
-function configureScanner(scanner) {
-  try {
-    const url = new URL(scanner?.url);
-    if (scanner?.available && url.protocol === 'https:' && !url.username && !url.password) scannerUrl = url.href;
-  } catch { /* nenakonfigurovaný skener */ }
-  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const available = !!scannerUrl && appleMobile;
-  $('#choose-scanner').disabled = !available;
-  $('#appclip-card').classList.toggle('is-unavailable', !available);
-  $('#scanner-availability').textContent = !scannerUrl
-    ? '3D skener zatiaľ nie je dostupný. Pokračuj tromi fotografiami.'
-    : appleMobile
-      ? 'Bez inštalácie celej aplikácie. Podporu kamery overí skener po otvorení.'
-      : 'Na 3D sken otvor tento QR odkaz na kompatibilnom iPhone. Tu môžeš použiť fotografie.';
-}
-
-function updateScannerLink() {
-  const link = $('#launch-scanner');
-  const enabled = !!scannerUrl && $('#scanner-consent').checked && Date.now() < expiresAt;
-  link.setAttribute('aria-disabled', String(!enabled));
-  link.tabIndex = enabled ? 0 : -1;
-  if (enabled) link.href = scannerUrl;
-  else link.removeAttribute('href');
 }
 
 function setPlayer(name, color) {
@@ -242,24 +213,6 @@ async function restart() {
 /* --- Udalosti --------------------------------------------------------- */
 const consent = $('#consent');
 const startBtn = $('#start');
-$('#choose-photos').addEventListener('click', () => { if (validToken()) show('consent'); });
-$('#photos-back').addEventListener('click', () => { if (validToken()) show('method'); });
-$('#scanner-back').addEventListener('click', () => { if (validToken()) show('method'); });
-$('#scanner-photos').addEventListener('click', () => { if (validToken()) show('consent'); });
-$('#choose-scanner').addEventListener('click', () => {
-  if (!scannerUrl || !validToken()) return;
-  updateScannerLink();
-  show('scanner');
-});
-$('#scanner-consent').addEventListener('change', updateScannerLink);
-$('#launch-scanner').addEventListener('click', (event) => {
-  if (!validToken() || !$('#scanner-consent').checked || !scannerUrl) {
-    event.preventDefault();
-    return;
-  }
-  // Otvorenie App Clipu samo osebe nepotvrdzuje odoslanie skenu.
-  $('#scanner-launch-note').hidden = false;
-});
 consent.addEventListener('change', () => { startBtn.disabled = !consent.checked; });
 startBtn.addEventListener('click', async () => {
   beep(0, 1); // odomknúť zvuk na iOS po dotyku
@@ -339,6 +292,8 @@ $('#send').addEventListener('click', async (e) => {
       $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním fotiek a bodov tváre naším serverom na experimentálny 3D odhad hlavy. Fotky neposielame externej AI službe.';
       $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru na počítači. Pripravujeme experimentálny 3D odhad tvojej hlavy.';
       loadFaceDetector().catch(() => { /* Pri fotení zobrazíme chybu s možnosťou skúsiť znova. */ });
+    } else if (api.USE_MOCK) {
+      $('#photo-consent-copy').textContent = 'Súhlasím s ukážkou. Fotky zostanú iba v tomto prehliadači, nikam sa neposielajú a osobná 3D podoba nevznikne.';
     } else if (reconstruction === 'mock') {
       $('#photo-consent-copy').textContent = 'Súhlasím s odoslaním fotografií do testovacieho backendu. Tento ukážkový režim nevytvára moju osobnú 3D podobu.';
     }
@@ -349,8 +304,7 @@ $('#send').addEventListener('click', async (e) => {
       show('sent');
       return;
     }
-    configureScanner(info.scanner);
-    if (validToken()) show('method');
+    if (validToken()) show('consent');
   } catch {
     show('error');
   }

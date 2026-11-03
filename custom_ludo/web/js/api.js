@@ -165,8 +165,7 @@ export async function getScanInfo(token) {
   const index = s.players.findIndex((p) => p.id === entry.playerId);
   if (index < 0) throw new Error('Hráč neexistuje');
   const p = s.players[index];
-  return { playerId: p.id, name: p.name || `Hráč ${index + 1}`, color: p.color, expiresAt: entry.expiresAt,
-    scanner: { available: false, url: null } };
+  return { playerId: p.id, name: p.name || `Hráč ${index + 1}`, color: p.color, expiresAt: entry.expiresAt };
 }
 
 /** Pošle jeden záber na kontrolu. Server odpovie do 1–2 s. */
