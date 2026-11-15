@@ -1,0 +1,61 @@
+# Dokumentácia PRJ-007 Hravo (učiteľova KNIFE šablóna v knife/) → GitHub Pages.
+# Zapnutie: Settings → Pages → Build and deployment → Source: GitHub Actions.
+name: knife-docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['knife/**', '.github/workflows/knife-docs.yml']
+  pull_request:
+    paths: ['knife/**', '.github/workflows/knife-docs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: knife-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: knife
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: knife/publishing/docusaurus/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Docusaurus
+        run: npm ci --no-audit --no-fund
+        working-directory: knife/publishing/docusaurus
+      - name: Build (sync content → Docusaurus, broken links fail the build)
+        run: make build-fast
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+          BASE_URL: /${{ github.event.repository.name }}/
+          GITHUB_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: knife/publishing/docusaurus/build
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

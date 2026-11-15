@@ -13,7 +13,8 @@ import logging
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from flask import Flask, redirect, send_from_directory
+from flask import Flask, abort, redirect, send_from_directory
+from werkzeug.security import safe_join
 
 from api import bp as api_bp
 from config import Config
@@ -23,6 +24,15 @@ from netutil import ensure_certificate, lan_ip
 from scan_check import capabilities
 from scanner import validate_app_clip_url
 from clip_web import bp as clip_web_bp, validate_clip_web_config
+
+
+DOCS_MISSING = """<!doctype html><html lang="sk"><meta charset="utf-8"><title>Dokumentácia – Hravo</title>
+<body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;line-height:1.5">
+<h1>Dokumentácia ešte nie je zostavená</h1>
+<p>Z priečinka repozitára spusti:</p>
+<pre style="background:#f3f2ee;padding:1rem;border-radius:12px">cd knife/publishing/docusaurus &amp;&amp; npm ci
+cd ../.. &amp;&amp; make build-hravo</pre>
+<p><a href="/">← späť do obchodu</a></p></body></html>"""
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -54,6 +64,29 @@ def create_app(overrides: dict | None = None) -> Flask:
     def scan_short(token: str):
         # Pekná adresa z postupu (/scan/<token>) → skenovacia stránka
         return redirect(f"/sken.html?token={token}")
+
+    docs_dir = Path(app.config["DOCS_DIR"])
+
+    @app.get("/docs")
+    def docs_redirect():
+        return redirect("/docs/")
+
+    @app.get("/docs/")
+    @app.get("/docs/<path:path>")
+    def docs(path: str = ""):
+        # Zostavená KNIFE dokumentácia (Docusaurus, baseUrl /docs/). Stránky sú <cesta>/index.html.
+        if not (docs_dir / "index.html").is_file():
+            return DOCS_MISSING, 404, {"Content-Type": "text/html; charset=utf-8"}
+        target = safe_join(str(docs_dir), path) if path else str(docs_dir)
+        if target is None:
+            abort(404)
+        if Path(target).is_dir():
+            path = f"{path.rstrip('/')}/index.html".lstrip("/")
+        elif not Path(target).is_file() and Path(target, "index.html").is_file():
+            path = f"{path}/index.html"
+        if not Path(docs_dir, path).is_file():
+            return send_from_directory(docs_dir, "404.html"), 404
+        return send_from_directory(docs_dir, path)
 
     @app.get("/<path:path>")
     def static_files(path: str):
