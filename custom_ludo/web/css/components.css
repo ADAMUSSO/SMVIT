@@ -427,3 +427,17 @@
   border: var(--border);
   background: var(--c);
 }
+
+/* Zoznam kontrol skenu (mobil aj vyhodnotenie na počítači) */
+.check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; }
+.check-list__item { display: flex; gap: 12px; align-items: flex-start; line-height: 1.3; }
+.check-list__icon {
+  flex: none;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--border);
+  background: var(--ok-bg); color: var(--ok-fg);
+}
+.check-list__item.is-warn .check-list__icon { background: var(--warn-bg); color: var(--ink); }
+.check-list__item.is-fail .check-list__icon { background: var(--err-bg); color: var(--err-fg); }

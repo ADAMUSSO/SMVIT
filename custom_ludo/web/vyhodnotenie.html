@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vyhodnotenie skenu – konfigurátor | Hravo</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/configurator.css">
+  <script type="module" src="js/pages/vyhodnotenie.js"></script>
+</head>
+<body class="app">
+
+<header class="app-header">
+  <div class="container container--app app-header__inner">
+    <a class="logo" href="index.html" aria-label="Hravo – úvod">
+      <span class="logo__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="logo__word">Hravo</span>
+    </a>
+    <nav aria-label="Kroky konfigurátora">
+      <ol class="stepper">
+        <li><a href="hraci.html" aria-current="step"><span class="stepper__num">1</span>Hráči</a></li>
+        <li><a href="doska.html"><span class="stepper__num">2</span>Doska</a></li>
+        <li><a href="nahlad.html"><span class="stepper__num">3</span>Náhľad</a></li>
+        <li><a href="objednavka.html"><span class="stepper__num">4</span>Objednávka</a></li>
+      </ol>
+    </nav>
+    <span class="saved"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#i-check"></use></svg>Návrh sa ukladá automaticky</span>
+  </div>
+</header>
+
+<main class="container container--app app-main">
+  <div class="app-main__content">
+    <div class="page-head">
+      <div class="page-head__text">
+        <a class="small" href="hraci.html">← Späť na hráčov</a>
+        <h1 class="display-m">Vyhodnotenie video skenu</h1>
+        <p id="eval-player">Načítavam…</p>
+      </div>
+    </div>
+
+    <section class="eval-verdict" id="eval-verdict" aria-live="polite" hidden></section>
+
+    <section class="card eval-media" id="eval-media" aria-labelledby="eval-media-title" hidden>
+      <h2 class="card__title" id="eval-media-title">Natočené video</h2>
+      <video id="eval-video" controls playsinline muted preload="metadata" hidden></video>
+      <div class="eval-keyframes" id="eval-keyframes"></div>
+    </section>
+
+    <section class="card" id="eval-turn" aria-labelledby="eval-turn-title" hidden>
+      <h2 class="card__title" id="eval-turn-title">Otočenie hlavy počas videa</h2>
+      <div id="eval-chart"></div>
+      <p class="small muted">Modrá čiara je odhad natočenia z každej snímky. Prerušované čiary sú hranica ±35°, od ktorej sa dá spoľahlivo vypočítať hĺbka tváre.</p>
+    </section>
+
+    <p class="note note--warn" id="eval-empty" hidden></p>
+  </div>
+
+  <aside class="app-main__aside">
+    <section class="card" id="eval-checks-card" aria-labelledby="eval-checks-title" hidden>
+      <h2 class="card__title" id="eval-checks-title">Kontroly záberu</h2>
+      <ul class="check-list" id="eval-checks"></ul>
+    </section>
+
+    <section class="card eval-model" id="eval-model" aria-labelledby="eval-model-title" hidden>
+      <h2 class="card__title" id="eval-model-title">3D odhad hlavy</h2>
+      <div id="eval-model-body"></div>
+    </section>
+  </aside>
+</main>
+
+</body>
+</html>

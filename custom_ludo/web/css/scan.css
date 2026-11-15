@@ -69,8 +69,7 @@ body.scan {
 .viewfinder video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1); /* zrkadlový náhľad pre prednú kameru */
+  object-fit: cover; /* bez zrkadlenia: náhľad aj video sú tak, ako ich vidí kamera */
 }
 .viewfinder__fallback { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; fill: #3A3A47; }
 .viewfinder__fallback svg { width: 100%; height: 100%; }
@@ -206,3 +205,50 @@ body.scan {
 .sent h1 { font-size: 38px; }
 
 .scan-error { padding: 40px 24px; gap: 16px; justify-content: center; text-align: center; align-items: center; }
+
+/* 1b · video sken */
+.yaw-meter { position: absolute; left: 16px; right: 16px; top: 14px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.yaw-meter__track { position: relative; height: 12px; border-radius: 6px; background: #44444F; }
+.yaw-meter__fill { position: absolute; top: 0; bottom: 0; left: 50%; right: 50%; border-radius: 6px; background: #5FD394; transition: left .1s, right .1s; }
+.yaw-meter__target { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--paper); border-radius: 2px; }
+/* ±38° na stupnici ±60° */
+.yaw-meter__target--a { left: calc(50% - 31.7%); }
+.yaw-meter__target--b { left: calc(50% + 31.7%); }
+.yaw-meter__needle {
+  position: absolute; top: -5px; width: 22px; height: 22px; margin-left: -11px;
+  border-radius: 50%; background: var(--paper); border: 3px solid var(--ink);
+}
+.yaw-meter__labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; opacity: .75; }
+.rec {
+  position: absolute; right: 12px; top: 12px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  background: var(--red); color: var(--paper); font-weight: 700; font-size: 14px;
+}
+.live-checks {
+  position: absolute; left: 12px; right: 12px;
+  bottom: calc(240px + env(safe-area-inset-bottom));
+  z-index: 3;
+  list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+}
+.live-checks li {
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 700;
+  background: rgba(22, 22, 29, .72); color: var(--paper); border: 2px solid #75757F;
+}
+.live-checks li[data-state="ok"] { border-color: #5FD394; }
+.live-checks li[data-state="ok"]::before { content: "✓ "; color: #5FD394; }
+.live-checks li[data-state="bad"] { border-color: var(--yellow); }
+.live-checks li[data-state="bad"]::before { content: "! "; color: var(--yellow); }
+.video-scan .viewfinder { top: 58px; }
+.video-scan .instruction { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.video-scan .instruction span { font-size: 20px; }
+.video-scan__start, .video-scan__cancel {
+  position: absolute; left: 24px; right: 24px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+}
+.video-scan__cancel { left: 50%; right: auto; transform: translateX(-50%); }
+.video-scan__note { position: absolute; left: 12px; right: 12px; top: 90px; z-index: 4; color: var(--ink); }
+.video-review__media { display: flex; flex-direction: column; gap: 10px; }
+.video-review__media video { width: 100%; max-height: 320px; border: var(--border); border-radius: var(--r); background: var(--ink); }
+.video-scan__start { --btn-bg: var(--paper); --btn-fg: var(--ink); }
+.video-scan__start:disabled { opacity: .6; }

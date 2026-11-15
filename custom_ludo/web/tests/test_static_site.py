@@ -15,7 +15,7 @@ from playwright.sync_api import expect
 
 from conftest import ALLOWED_HOSTS, WEB_DIR
 
-PAGES = ["index.html", "hraci.html", "doska.html", "nahlad.html", "objednavka.html", "sken.html"]
+PAGES = ["index.html", "hraci.html", "doska.html", "nahlad.html", "objednavka.html", "sken.html", "vyhodnotenie.html", "diely.html"]
 PLACEHOLDER = re.compile(r"\[(CENA|VÝŠKA|DOPLNIŤ)")
 
 
@@ -118,4 +118,27 @@ def test_photo_flow_in_demo(watch, base_url):
     expect(page.locator("#review-grid img")).to_have_count(3)
     page.click("#send")
     expect(page.locator("#screen-sent")).to_be_visible()
+    assert watch.errors == []
+
+
+def test_docs_links_point_to_existing_knife_pages():
+    """Odkazy z obchodu do dokumentácie (docs/…) musia viesť na existujúci zdroj v knife/content/docs."""
+    docs_src = WEB_DIR.parent.parent / "knife" / "content" / "docs"
+    for page in ("index.html", "diely.html"):
+        html = (WEB_DIR / page).read_text(encoding="utf-8")
+        links = re.findall(r'href="docs/([^"#]*)"', html)
+        assert links, f"{page} nemá odkaz na dokumentáciu"
+        for link in links:
+            if not link:
+                assert (docs_src / "index.md").exists()
+                continue
+            assert (docs_src / link.rstrip("/") / "index.md").exists(), f"{page}: docs/{link} neexistuje"
+
+
+def test_parts_page_prices_match_configurator(watch, base_url):
+    page = watch.page
+    page.goto(f"{base_url}/diely.html")
+    expect(page.locator("#p-set")).to_have_text("49,95 €")
+    expect(page.locator("#p-extra")).to_have_text("+1,25 €")
+    expect(page.locator("#p-courier")).to_have_text("4,90 €")
     assert watch.errors == []
