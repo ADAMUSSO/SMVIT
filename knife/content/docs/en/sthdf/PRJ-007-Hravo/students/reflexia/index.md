@@ -1,0 +1,159 @@
+---
+# 🧩 Versioning – systém dopĺňa automaticky
+fm_version: "1.0.1"
+
+# Dátum buildu – generuje skript
+fm_build: "2026-11-15T22:02:16.360245+00:00"
+
+# Poznámka k verzii – voliteľné
+fm_version_comment: ""
+
+
+# 🆔 IDENTITY --------------------------------------------------------
+
+# ID generuje CLI / skript
+
+# Unikátne UUID – generuje skript
+guid: "595f8469-0424-40ed-9975-522b1f417466"
+
+
+# 🧭 CONTEXT ---------------------------------------------------------
+
+# DAO / doména (knife, sdlc, q12, 7ds...) dopĺňa skript
+dao: "sthdf"
+
+# Názov zápisu – dopĺňa používateľ
+title: "Reflection"
+
+# Krátky popis – dopĺňa používateľ (voliteľné)
+description: "Hravo (PRJ-007): Reflection."
+
+
+# 👥 AUTHORSHIP ------------------------------------------------------
+
+# Hlavný autor – z globálneho configu
+author: "PRJ-007 Hravo"
+
+# Zoznam autorov – generuje skript
+authors:
+  - "Adam Svitek"
+  - "Iveta Lešková"
+  - "Richard Zahoranský"
+  - "Nikolas Knapík"
+
+
+# 🗂 CLASSIFICATION ---------------------------------------------------
+
+# Nadradená kategória – môže doplniť používateľ
+category: ""
+
+# Typ dokumentu (guide, case, tutorial...) – používateľ (voliteľné)
+type: ""
+
+# Priorita (low/medium/high) – voliteľné
+priority: ""
+
+# Tagy – odporúča sa 2–6 tagov.
+# Typy tagov:
+#   - rámce: knife, 7ds, sdlc, q12
+#   - účel: tutorial, guide, pattern, case-study
+#   - téma: git, backup, ai, communication
+#   - úroveň: beginner, intermediate, advanced
+tags: []
+
+
+# 🌍 LOCALIZATION -----------------------------------------------------
+
+# Jazyk dokumentu – doplní skript podľa štruktúry
+locale: "en"
+
+
+# 🕒 LIFECYCLE --------------------------------------------------------
+
+# Dátum vytvorenia – generuje skript
+created: "2026-11-15 23:02"
+
+# Dátum poslednej úpravy – dopĺňa človek
+modified: "2026-11-15 23:02"
+
+# Stav dokumentu – default "backlog"
+status: "backlog"
+
+# Viditeľnosť – default "public"
+privacy: "public"
+
+
+# ⚖ INTELLECTUAL PROPERTY -------------------------------------------
+
+# Držiteľ práv k obsahu – dopĺňa skript
+rights_holder_content: "Roman Kazicka"
+
+# Systémový vlastník práv
+rights_holder_system: "CAA / KNIFE / LetItGrow"
+
+# Licencia
+license: "CC-BY-NC-SA-4.0"
+
+# Disclaimer
+disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
+
+# Copyright
+copyright: "© 2025 Roman Kazicka"
+
+
+# 🔗 ORIGIN / PROVENANCE ---------------------------------------------
+
+# Repozitár pôvodu
+origin_repo: ""
+
+# URL pôvodného repozitára
+origin_repo_url: ""
+
+# Commit pôvodu
+origin_commit: ""
+
+# Branch pôvodu
+origin_branch: ""
+
+# Systém pôvodu (CAA/KNIFE/STHDF…)
+origin_system: "CAA"
+
+# Pôvodný autor
+origin_author: "Roman Kazicka"
+
+# Importovaný zdroj
+origin_imported_from: ""
+
+# Dátum importu
+origin_import_date: ""
+
+
+# 🧱 RESERVED ---------------------------------------------------------
+
+fm_reserved1: ""
+fm_reserved2: ""
+sidebar_label: "Reflection"
+sidebar_position: 7
+---
+
+# 🪞 Reflection
+
+Every team member writes their own reflection (about 10–15 sentences).
+
+**Questions to think about**
+- What went well and what am I proud of?
+- What did not work and what would I do differently?
+- What did I learn about systems thinking, teamwork and digital fabrication?
+- How did 7Ds, SDLC and Q12 help me?
+
+## Adam Svitek
+`[to fill in]`
+
+## Iveta Lešková
+`[to fill in]`
+
+## Richard Zahoranský
+`[to fill in]`
+
+## Nikolas Knapík
+`[to fill in]`

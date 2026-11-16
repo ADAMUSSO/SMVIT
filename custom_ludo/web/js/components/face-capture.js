@@ -1,19 +1,45 @@
 // Local inference only; model and WASM are served by our backend.
-let detectorPromise;
+const detectors = {};
+let filesPromise;
 
-export function loadFaceDetector() {
-  if (!detectorPromise) detectorPromise = (async () => {
-    const { FaceLandmarker, FilesetResolver } = await import('/vendor/mediapipe/vision_bundle.mjs');
-    const files = await FilesetResolver.forVisionTasks('/vendor/mediapipe/wasm');
+async function vision() {
+  const module = await import('/vendor/mediapipe/vision_bundle.mjs');
+  filesPromise ??= module.FilesetResolver.forVisionTasks('/vendor/mediapipe/wasm');
+  return { ...module, files: await filesPromise };
+}
+
+function loadDetector(runningMode) {
+  if (!detectors[runningMode]) detectors[runningMode] = (async () => {
+    const { FaceLandmarker, files } = await vision();
     return FaceLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: '/vendor/mediapipe/face_landmarker.task', delegate: 'CPU' },
-      runningMode: 'IMAGE', numFaces: 2,
+      runningMode, numFaces: 2,
       outputFacialTransformationMatrixes: true,
-      minFaceDetectionConfidence: 0.6, minFacePresenceConfidence: 0.6,
+      minFaceDetectionConfidence: 0.6, minFacePresenceConfidence: 0.6, minTrackingConfidence: 0.6,
     });
-  })().catch((error) => { detectorPromise = null; throw error; });
-  return detectorPromise;
+  })().catch((error) => { delete detectors[runningMode]; throw error; });
+  return detectors[runningMode];
 }
+
+export const loadFaceDetector = () => loadDetector('IMAGE');
+
+/** Vlasy a človek vs. pozadie (video sken): dva malé segmentery, výstup je pravdepodobnosť na pixel. */
+let segmentersPromise;
+export function loadHairSegmenters() {
+  segmentersPromise ??= (async () => {
+    const { ImageSegmenter, files } = await vision();
+    const make = (name) => ImageSegmenter.createFromOptions(files, {
+      baseOptions: { modelAssetPath: `/vendor/mediapipe/${name}.tflite`, delegate: 'CPU' },
+      runningMode: 'VIDEO', outputCategoryMask: false, outputConfidenceMasks: true,
+    });
+    const [hair, person] = await Promise.all([make('hair_segmenter'), make('selfie_segmenter')]);
+    return { hair, person };
+  })().catch((error) => { segmentersPromise = null; throw error; });
+  return segmentersPromise;
+}
+
+/** Video mode tracks the face between frames: faster and steadier while the head turns. */
+export const loadVideoDetector = () => loadDetector('VIDEO');
 
 export async function faceFromImage(image) {
   const detector = await loadFaceDetector();

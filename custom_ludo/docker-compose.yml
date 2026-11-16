@@ -13,6 +13,9 @@ services:
     env_file:
       - path: backend/.env
         required: false
+    environment:
+      DOCS_DIR: /app/knife-site/build
     volumes:
       - ./data:/app/data     # fotky, modely, SQLite, certifikát (mimo gitu)
       - ./web:/app/web       # úpravy frontendu bez nového buildu
+      - ../knife/publishing/docusaurus:/app/knife-site:ro   # dokumentácia na /docs/ (najprv: cd knife && make build-hravo)

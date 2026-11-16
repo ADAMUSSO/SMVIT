@@ -13,6 +13,8 @@
 //   GET  /api/scan/{token}                                  → { playerId, name, color, expiresAt }
 //   POST /api/scan/{token}/shot/{front|left|right}  (multipart "image") → { ok, reason }
 //   POST /api/scan/{token}/finish                           → { status }
+//   POST /api/scan/{token}/video  (multipart frames, video, front/left/right) → { ok, status, evaluation }
+//   GET  /api/designs/{d}/players/{id}/evaluation           → vyhodnotenie posledného video skenu
 //   POST /api/orders                                        → { orderId }
 
 import { getState, updateMeta, updateDesign } from './store.js';
@@ -80,8 +82,14 @@ function syncPlayer(playerId, status, extra = {}) {
   if (!local) return;
   // Používateľ klikol „Nový sken“ – starý výsledok zo servera ignorujeme, kým nepríde nový sken.
   const version = extra.scanVersion ?? local.scanVersion ?? 0;
-  if (local.rescanFrom !== undefined && local.rescanFrom !== null && version <= local.rescanFrom) return;
-  if (local.status === status && local.modelUrl === (extra.modelUrl ?? local.modelUrl) && local.scanUrl === (extra.scanUrl ?? local.scanUrl) && local.modelKind === extra.modelKind && local.error === extra.error && local.rescanFrom == null) return;
+  if (local.rescanFrom !== undefined && local.rescanFrom !== null && version <= local.rescanFrom) {
+    // zamietnutý video pokus nemení verziu skenu, ale jeho vyhodnotenie chceme vidieť
+    if (extra.evaluation && local.evaluation?.id !== extra.evaluation.id) {
+      updateMeta((s) => { const p = s.players.find((x) => x.id === playerId); if (p) p.evaluation = extra.evaluation; });
+    }
+    return;
+  }
+  if (local.status === status && local.modelUrl === (extra.modelUrl ?? local.modelUrl) && local.scanUrl === (extra.scanUrl ?? local.scanUrl) && local.modelKind === extra.modelKind && local.error === extra.error && local.evaluation?.id === extra.evaluation?.id && local.rescanFrom == null) return;
   const mutate = (s) => {
     const p = s.players.find((x) => x.id === playerId);
     if (!p) return;
@@ -94,6 +102,7 @@ function syncPlayer(playerId, status, extra = {}) {
     if ('modelKind' in extra) p.modelKind = extra.modelKind;
     if ('stlUrl' in extra) p.stlUrl = extra.stlUrl;
     if ('error' in extra) p.error = extra.error;
+    if ('evaluation' in extra) p.evaluation = extra.evaluation;
   };
   // nový sken = nová hlava → mení návrh (zruší schválenie); dokončenie generovania nie
   if ((status === 'generating' || status === 'scan_received') && local.status !== 'error') updateDesign(mutate);
@@ -181,6 +190,38 @@ export async function uploadShot(token, pose, blob, face = null) {
   return mockCheckShot(blob);
 }
 
+/** Video sken: body tváre zo všetkých snímok, video a kľúčové snímky. Server vráti vyhodnotenie;
+ *  prijatý sken hneď spustí generovanie. */
+export async function uploadVideo(token, { capture, video, keyframes, source = 'live' }) {
+  const form = new FormData();
+  form.append('frames', new Blob([JSON.stringify(capture)], { type: 'application/json' }), 'frames.json');
+  form.append('source', source);
+  // formát rozpozná server podľa obsahu (MP4, MOV z iPhonu, WebM)
+  if (video) form.append('video', video, video.name || (video.type.includes('webm') ? 'scan.webm' : 'scan.mp4'));
+  for (const [pose, blob] of Object.entries(keyframes || {})) if (blob) form.append(pose, blob, `${pose}.jpg`);
+  return http('POST', `/scan/${encodeURIComponent(token)}/video`, form);
+}
+
+/** Prevod videa, ktoré prehliadač nevie prehrať (HEVC z iPhonu), na H.264 MP4 na počítači. */
+export async function convertVideo(token, file) {
+  const form = new FormData();
+  form.append('video', file, file.name || 'video.mov');
+  const res = await fetch(`${BASE}/scan/${encodeURIComponent(token)}/convert`, { method: 'POST', body: form });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const err = new Error(data.error || `Prevod videa zlyhal (${res.status}).`);
+    err.status = res.status;
+    throw err;
+  }
+  return new File([await res.blob()], 'scan.mp4', { type: 'video/mp4' });
+}
+
+/** Vyhodnotenie posledného video skenu hráča (pre stránku na počítači). */
+export async function getEvaluation(playerId) {
+  const d = await designId();
+  return http('GET', `/designs/${d}/players/${playerId}/evaluation`);
+}
+
 /** Všetky zábery sú OK – server spustí generovanie 3D hlavy. */
 export async function finishScan(token) {
   if (!USE_MOCK) return http('POST', `/scan/${encodeURIComponent(token)}/finish`);
@@ -200,7 +241,7 @@ export async function getPlayerStatus(player) {
       const d = await designId();
       const res = await http('GET', `/designs/${d}/players/${player.id}/status`);
       if (!res.known) return { status: player.status, progress: 0 };
-      syncPlayer(player.id, res.status, { modelUrl: res.modelUrl, modelKind: res.modelKind, stlUrl: res.stlUrl, error: res.error, scanUrl: res.scanUrl, genStartedAt: res.genStartedAt, scanVersion: res.scanVersion });
+      syncPlayer(player.id, res.status, { modelUrl: res.modelUrl, modelKind: res.modelKind, stlUrl: res.stlUrl, error: res.error, scanUrl: res.scanUrl, genStartedAt: res.genStartedAt, scanVersion: res.scanVersion, evaluation: res.evaluation });
       return { status: res.status, progress: res.progress ?? 0, error: res.error };
     } catch (e) {
       // 404 = hráč ešte nemá na serveri žiadny sken

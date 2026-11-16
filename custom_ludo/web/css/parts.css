@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Čo je v sade (diely.html) – diely sady s odkazmi do KNIFE dokumentácie
+   ========================================================================== */
+
+.site-nav a[aria-current="page"] { text-decoration: underline 3px var(--yellow); text-underline-offset: 6px; }
+
+.parts-hero__inner {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+}
+.parts-hero h1 { margin: 12px 0 18px; }
+.parts-lead { font-size: 19px; max-width: 560px; }
+.parts-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.parts-hero__img {
+  width: 100%;
+  height: auto;
+  border: var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-xl);
+  background: var(--sand);
+}
+
+.kit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+.kit__item {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  border-top: 10px solid var(--c, var(--ink));
+}
+.kit__item img {
+  width: 100%;
+  height: 230px;
+  object-fit: contain;
+  background: var(--sand-2);
+  border-bottom: var(--border);
+  padding: 12px;
+}
+.kit__icon {
+  height: 230px;
+  display: grid;
+  place-items: center;
+  background: var(--sand-2);
+  border-bottom: var(--border);
+}
+.kit__icon .icon { width: 72px; height: 72px; color: var(--c); transform: rotate(-90deg); }
+.kit__body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
+.kit__body h3 { font-size: 22px; }
+.kit__body p { color: var(--muted); }
+.kit__ref { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kit__knife {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.kit__knife b { font-family: var(--font-display); }
+
+.parts-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); }
+.parts-cols h2 { margin-bottom: 18px; }
+.parts-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.parts-table th, .parts-table td { padding: 14px 16px; border-bottom: 2px solid var(--sand-3); text-align: left; vertical-align: top; }
+.parts-table tr:last-child th, .parts-table tr:last-child td { border-bottom: 0; }
+.parts-table th { font-weight: 600; }
+.parts-table td { font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+.parts-table td:only-child, .parts-cols > div:last-child .parts-table td { white-space: normal; font-family: inherit; font-weight: 400; color: var(--muted); }
+
+.parts-docs { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end; }
+.parts-docs h2 { margin: 10px 0 16px; }
+.parts-docs p { max-width: 620px; opacity: .85; }
+.parts-docs__links { display: flex; flex-wrap: wrap; gap: 12px; }
+.parts-docs__links .btn { --btn-shadow: var(--yellow); }
+
+@media (max-width: 860px) {
+  .parts-hero__inner, .parts-cols, .parts-docs { grid-template-columns: 1fr; }
+}

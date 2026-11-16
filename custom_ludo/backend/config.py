@@ -33,6 +33,8 @@ class Config:
     # Cesty
     WEB_DIR = Path(os.environ.get("WEB_DIR", PROJECT_DIR / "web")).resolve()
     DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_DIR / "data")).resolve()
+    # Dokumentácia projektu (KNIFE šablóna, `cd knife && make build-hravo`) – servuje sa na /docs/
+    DOCS_DIR = Path(os.environ.get("DOCS_DIR", PROJECT_DIR.parent / "knife" / "publishing" / "docusaurus" / "build")).resolve()
 
     # Server
     HOST = os.environ.get("HOST", "0.0.0.0")

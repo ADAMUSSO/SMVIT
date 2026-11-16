@@ -1,10 +1,11 @@
-// QR → súhlas → tri fotografie (kamera alebo súbory) → kontrola → odoslanie.
+// QR → súhlas → video sken (otočenie hlavy) alebo tri fotografie → kontrola → odoslanie.
 // Otvára sa z QR kódu: sken.html?token=… (alebo /scan/<token> cez Caddy).
 // Kamera funguje iba cez HTTPS (alebo na localhoste).
 
 import * as api from '../api.js';
-import { $, textOn, sleep } from '../utils.js';
-import { faceFromBlob, loadFaceDetector } from '../components/face-capture.js';
+import { $, textOn, sleep, escapeHtml } from '../utils.js';
+import { faceFromBlob, loadFaceDetector, loadVideoDetector } from '../components/face-capture.js';
+import { VideoScan, SIDE_YAW, analyzeVideoFile } from '../components/video-scan.js';
 
 const POSES = [
   { id: 'front', label: 'Spredu', instruction: 'Pozri sa priamo do kamery' },
@@ -18,6 +19,8 @@ const screens = {
   consent: $('#screen-consent'),
   camera: $('#screen-camera'),
   review: $('#screen-review'),
+  video: $('#screen-video'),
+  videoReview: $('#screen-video-review'),
   sent: $('#screen-sent'),
   error: $('#screen-error')
 };
@@ -66,6 +69,59 @@ function beep(freq = 880, ms = 120) {
     osc.start();
     osc.stop(audio.currentTime + ms / 1000);
   } catch { /* bez zvuku */ }
+}
+
+/* --- Haptika: pri otáčaní hlavy je vibrácia v ruke istejšia ako zvuk ------ */
+// Motívy: krátke ťuknutie = odpočet, dvojité = urob ďalší krok, dlhé = strana hotová,
+// trojité s dlhým koncom = hotovo, jedno dlhé = chyba. Pípnutie znie súčasne.
+const MOTIFS = {
+  tick: { tone: [520, 80], buzz: [25] },
+  shutter: { tone: [1320, 220], buzz: [70] },
+  start: { tone: [660, 140], buzz: [40, 60, 40] },
+  turn: { tone: [880, 140], buzz: [60, 80, 60] },
+  side: { tone: [1100, 140], buzz: [160] },
+  center: { tone: [1320, 140], buzz: [160, 90, 160] },
+  done: { tone: [1560, 260], buzz: [60, 50, 60, 50, 220] },
+  success: { tone: [1320, 200], buzz: [50, 40, 50, 40, 160] },
+  nudge: { buzz: [20, 70, 20] },
+  error: { tone: [220, 300], buzz: [350] }
+};
+let switchLabel = null;
+
+/** iOS Safari nemá navigator.vibrate; prepnutie <input switch> (iOS 18+) ťukne Taptic Engine. */
+function iosTap() {
+  if (!('switch' in HTMLInputElement.prototype)) return false;
+  if (!switchLabel) {
+    switchLabel = document.createElement('label');
+    switchLabel.setAttribute('aria-hidden', 'true');
+    switchLabel.style.cssText = 'position:fixed;left:-100px;top:0;opacity:0;pointer-events:none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    switchLabel.append(input);
+    document.body.append(switchLabel);
+  }
+  switchLabel.click();
+  return true;
+}
+
+function buzz(pattern) {
+  try {
+    if (navigator.vibrate) { navigator.vibrate(pattern); return; }
+    // vzor [zap, pauza, zap…] → jedno ťuknutie na začiatku každého zapnutia
+    let at = 0;
+    pattern.forEach((ms, i) => {
+      if (i % 2 === 0) setTimeout(iosTap, at);
+      at += ms;
+    });
+  } catch { /* bez haptiky */ }
+}
+
+function feedback(name) {
+  const motif = MOTIFS[name];
+  if (motif.tone) beep(...motif.tone);
+  buzz(motif.buzz);
 }
 
 /* --- Kamera ----------------------------------------------------------- */
@@ -137,11 +193,11 @@ async function takeShot() {
   for (const n of [3, 2, 1]) {
     countdownEl.hidden = false;
     countdownEl.textContent = n;
-    beep(660, 90);
+    feedback('tick');
     await sleep(800);
   }
   countdownEl.hidden = true;
-  beep(1320, 220);
+  feedback('shutter');
   const flash = $('#flash');
   flash.classList.add('is-on');
   setTimeout(() => flash.classList.remove('is-on'), 60);
@@ -176,7 +232,7 @@ async function submitShot(blob) {
     $('#alert-reason').textContent = res.reason || 'Záber nie je v poriadku.';
     alertCard.hidden = false;
     $('#oval').style.setProperty('--oval', 'var(--red)');
-    beep(220, 300);
+    feedback('error');
     return;
   }
 
@@ -210,10 +266,283 @@ async function restart() {
   await startCamera();
 }
 
+/* --- Video sken --------------------------------------------------------- */
+const PHASE_TEXT = {
+  preview: 'Daj tvár do oválu a stlač Spustiť',
+  front: 'Pozri sa priamo do kamery',
+  sideA: 'Pomaly otoč hlavu na jednu stranu',
+  sideB: 'Teraz pomaly na druhú stranu',
+  center: 'A späť priamo do kamery',
+  done: 'Hotovo, spracúvam video…'
+};
+const PHASE_MOTIF = { front: 'start', sideA: 'turn', sideB: 'side', center: 'center', done: 'done' };
+const NUDGE_MS = 1500;
+const STATUS_ICON = { ok: 'i-check', warn: 'i-info', fail: 'i-x' };
+let videoScan = null;
+let videoResult = null;
+let videoUrls = [];
+let videoPhase = 'preview';
+let lastNudge = 0;
+let videoMode = 'live';        // live = kamera v prehliadači, file = video z aplikácie Fotoaparát
+let videoMaxBytes = Infinity;
+let videoConvert = false;
+const liveCamera = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+
+function videoInstruction(text) { $('#video-instruction').textContent = text; }
+
+async function startVideoScan() {
+  if (!validToken()) return;
+  videoMode = 'live';
+  stopVideoScan();
+  show('video');
+  $('#video-start').disabled = true;
+  $('#video-start').hidden = false;
+  $('#video-cancel').hidden = true;
+  $('#video-camera-note').hidden = true;
+  $('#rec').hidden = true;
+  renderLive({ face: false, coverage: { min: 0, max: 0 } });
+  videoInstruction('Spúšťam kameru…');
+  const live = $('#video-live');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    live.srcObject = stream;
+    await live.play();
+  } catch {
+    $('#video-camera-note').hidden = false;
+    videoInstruction('Kamera nie je dostupná');
+    return;
+  }
+  videoInstruction('Načítavam kontrolu tváre…');
+  videoScan = new VideoScan(live, stream, { onUpdate: renderLive, onPhase: onVideoPhase, onDone: onVideoDone });
+  try {
+    await videoScan.prepare();
+  } catch {
+    videoInstruction('Kontrolu tváre sa nepodarilo načítať. Obnov stránku.');
+    return;
+  }
+  onVideoPhase('preview');
+  $('#video-start').disabled = false;
+}
+
+function stopVideoScan() {
+  videoScan?.stop();
+  videoScan = null;
+  stopCamera();
+}
+
+function renderLive(state) {
+  const pos = (yaw) => `${50 + Math.max(-60, Math.min(60, yaw)) / 60 * 50}%`;
+  const cov = state.coverage || { min: 0, max: 0 };
+  $('#yaw-fill').style.left = pos(cov.min);
+  $('#yaw-fill').style.right = `calc(100% - ${pos(cov.max)})`;
+  $('#yaw-needle').hidden = !state.face;
+  if (state.face) $('#yaw-needle').style.left = pos(state.yaw);
+  const checks = {
+    face: state.face,
+    size: state.face ? state.size >= .26 && state.size <= .72 : null,
+    light: state.face && state.light != null ? state.light >= 60 && state.light <= 215 : null,
+    tilt: state.face ? state.tilt <= 18 : null
+  };
+  $('#live-checks').querySelectorAll('[data-check]').forEach((li) => {
+    const value = checks[li.dataset.check];
+    li.dataset.state = value === null ? 'unknown' : value ? 'ok' : 'bad';
+  });
+  $('#video-oval').style.setProperty('--oval', state.ok ? '#5FD394' : state.face ? 'var(--yellow)' : 'var(--paper)');
+  if (state.recording) {
+    const sec = Math.floor(state.elapsed / 1000);
+    $('#rec-time').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  if (videoPhase === 'done' || !videoScan?.detector) return;
+  // počas otáčania nechávame pokyn, inak ukážeme, čo treba opraviť
+  const turning = videoPhase === 'sideA' || videoPhase === 'sideB';
+  const problem = !state.ok && state.message && !(turning && state.face);
+  videoInstruction(problem ? state.message : PHASE_TEXT[videoPhase]);
+  // počas nahrávania jemné dvojité ťuknutie: pozri na displej, niečo treba opraviť
+  if (problem && state.recording && performance.now() - lastNudge > NUDGE_MS) {
+    lastNudge = performance.now();
+    feedback('nudge');
+  }
+}
+
+function onVideoPhase(phase) {
+  videoPhase = phase;
+  videoInstruction(PHASE_TEXT[phase]);
+  if (PHASE_MOTIF[phase]) feedback(PHASE_MOTIF[phase]);
+}
+
+async function recordVideo() {
+  if (!videoScan || !validToken()) return;
+  $('#video-start').hidden = true;
+  const countdown = $('#video-countdown');
+  for (const n of [3, 2, 1]) {
+    countdown.hidden = false;
+    countdown.textContent = n;
+    feedback('tick');
+    await sleep(800);
+    if (!videoScan) { countdown.hidden = true; return; }
+  }
+  countdown.hidden = true;
+  $('#rec').hidden = false;
+  $('#video-cancel').hidden = false;
+  videoScan.start();
+}
+
+function onVideoDone(result) {
+  stopVideoScan();
+  videoResult = result;
+  showVideoReview(result);
+}
+
+function checkItem({ status, label, detail }) {
+  return `<li class="check-list__item is-${status}">
+    <span class="check-list__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons.svg#${STATUS_ICON[status]}"></use></svg></span>
+    <span><strong>${escapeHtml(label)}</strong><br><span class="small">${escapeHtml(detail)}</span></span>
+  </li>`;
+}
+
+function showVideoReview(result) {
+  videoUrls.forEach((url) => URL.revokeObjectURL(url));
+  videoUrls = [];
+  const playback = $('#video-playback');
+  playback.hidden = !result.video;
+  if (result.video) {
+    const url = URL.createObjectURL(result.video);
+    videoUrls.push(url);
+    playback.src = url;
+  } else playback.removeAttribute('src');
+  const labels = { front: 'Spredu', left: 'Jedna strana', right: 'Druhá strana' };
+  $('#video-keyframes').innerHTML = Object.entries(labels).filter(([k]) => result.keyframes[k]).map(([k, label]) => {
+    const url = URL.createObjectURL(result.keyframes[k]);
+    videoUrls.push(url);
+    return `<figure><div class="thumb"><img src="${url}" alt="Snímka z videa – ${label.toLowerCase()}"></div><figcaption>${label}</figcaption></figure>`;
+  }).join('');
+
+  const frames = result.capture.frames.length;
+  const side = (v) => Math.round(Math.abs(v));
+  const checks = [
+    { status: side(result.coverage.min) >= SIDE_YAW - 3 ? 'ok' : 'fail', label: 'Otočenie na jednu stranu', detail: `${side(result.coverage.min)}° (cieľ aspoň ${SIDE_YAW}°)` },
+    { status: side(result.coverage.max) >= SIDE_YAW - 3 ? 'ok' : 'fail', label: 'Otočenie na druhú stranu', detail: `${side(result.coverage.max)}° (cieľ aspoň ${SIDE_YAW}°)` },
+    { status: frames >= 40 ? 'ok' : frames >= 20 ? 'warn' : 'fail', label: 'Snímky s tvárou', detail: `${frames} snímok za ${(result.durationMs / 1000).toFixed(1)} s` }
+  ];
+  $('#video-checks').innerHTML = checks.map(checkItem).join('');
+  const skipped = result.source === 'file-converted' ? ' Video sme previedli do formátu, ktorý prehrá každý prehliadač.' : '';
+  setVideoReview(result.complete ? 'Video je natočené' : 'Nedokončené', result.complete ? 'Skontroluj video.' : 'Otočenie nie je dokončené.',
+    (result.complete ? 'Na telefóne sme skontrolovali iba základ. Server vyhodnotí celé video a výsledok uvidíš aj na počítači.' : result.reason) + skipped,
+    result.complete ? 'status--done' : 'status--error');
+  $('#video-review-error').hidden = true;
+  $('#video-send').hidden = false;
+  $('#video-send').disabled = frames < 20;
+  $('#video-send').textContent = 'Odoslať na vyhodnotenie';
+  $('#video-retake').hidden = false;
+  $('#video-retake').textContent = videoMode === 'file' ? 'Vybrať iné video' : 'Natočiť znova';
+  $('#video-retake').classList.toggle('btn--primary', !result.complete);
+  $('#video-photos').hidden = true;
+  show('videoReview');
+}
+
+function chooseVideoFile() {
+  if (!validToken()) return;
+  stopVideoScan();
+  $('#video-file').click();
+}
+
+async function analyzeFile(file) {
+  videoMode = 'file';
+  show('videoReview');
+  setVideoReview('Analyzujem video', 'Prechádzam video…', 'Hľadám tvár na každej snímke. Pri dlhšom videu to môže trvať aj pol minúty.', 'status--generating');
+  $('#video-playback').hidden = true;
+  $('#video-keyframes').innerHTML = '';
+  $('#video-checks').innerHTML = '';
+  $('#video-review-error').hidden = true;
+  for (const id of ['#video-send', '#video-retake', '#video-photos']) $(id).hidden = true;
+  try {
+    const result = await analyzeVideoFile(file, {
+      maxBytes: videoMaxBytes,
+      convert: videoConvert ? (f) => api.convertVideo(token, f) : null,
+      onProgress: (f, stage) => {
+        $('#video-review-lead').textContent = stage === 'convert'
+          ? 'Tento formát prehliadač nevie prehrať, prevádzam video na počítači… (môže to trvať pol minúty)'
+          : `Hľadám tvár na každej snímke… ${Math.round(f * 100)} %`;
+      }
+    });
+    videoResult = result;
+    showVideoReview(result);
+  } catch (err) {
+    feedback('error');
+    setVideoReview('Chyba', 'Video sa nepodarilo spracovať.', err.message || 'Skús iné video.', 'status--error');
+    $('#video-retake').hidden = false;
+    $('#video-retake').classList.add('btn--primary');
+    $('#video-photos').hidden = false;
+  }
+}
+
+function setVideoReview(status, title, lead, cls) {
+  const chip = $('#video-review-status');
+  chip.textContent = status;
+  chip.className = `status ${cls}`;
+  $('#video-review-title').textContent = title;
+  $('#video-review-lead').textContent = lead;
+}
+
+async function sendVideo() {
+  if (!videoResult || !validToken()) return;
+  const btn = $('#video-send');
+  btn.disabled = true;
+  btn.textContent = 'Odosielam a vyhodnocujem…';
+  $('#video-review-error').hidden = true;
+  let res;
+  try {
+    res = await api.uploadVideo(token, videoResult);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Odoslať na vyhodnotenie';
+    $('#video-review-error').hidden = false;
+    $('#video-review-error').textContent = err.status ? err.message : 'Video sa nepodarilo odoslať. Skontroluj pripojenie a skús to znova.';
+    return;
+  }
+  const evaluation = res.evaluation;
+  $('#video-checks').innerHTML = evaluation.checks.map(checkItem).join('');
+  btn.hidden = true;
+  if (res.ok) {
+    feedback('success');
+    setVideoReview(`Prijaté · ${evaluation.score} / 100`, 'Video sken je prijatý!',
+      `${evaluation.summary} Vráť sa k počítaču – v konfigurátore uvidíš vyhodnotenie aj 3D odhad hlavy.`, 'status--done');
+    $('#video-retake').hidden = true;
+  } else {
+    feedback('error');
+    setVideoReview('Treba zopakovať', 'Záber treba zopakovať.', evaluation.summary, 'status--error');
+    $('#video-retake').classList.add('btn--primary');
+    $('#video-photos').hidden = false;
+  }
+}
+
 /* --- Udalosti --------------------------------------------------------- */
 const consent = $('#consent');
 const startBtn = $('#start');
-consent.addEventListener('change', () => { startBtn.disabled = !consent.checked; });
+consent.addEventListener('change', () => {
+  startBtn.disabled = !consent.checked;
+  $('#start-video').disabled = !consent.checked;
+  $('#upload-video').disabled = !consent.checked;
+});
+$('#start-video').addEventListener('click', () => {
+  beep(0, 1); // odomknúť zvuk na iOS po dotyku
+  startVideoScan();
+});
+$('#upload-video').addEventListener('click', chooseVideoFile);
+$('#video-upload-instead').addEventListener('click', chooseVideoFile);
+$('#video-file').addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (file && validToken()) analyzeFile(file);
+});
+$('#video-start').addEventListener('click', recordVideo);
+$('#video-cancel').addEventListener('click', startVideoScan);
+$('#video-retake').addEventListener('click', () => (videoMode === 'file' ? chooseVideoFile() : startVideoScan()));
+$('#video-send').addEventListener('click', sendVideo);
+$('#video-photos').addEventListener('click', () => { stopVideoScan(); restart(); });
 startBtn.addEventListener('click', async () => {
   beep(0, 1); // odomknúť zvuk na iOS po dotyku
   await restart();
@@ -292,6 +621,27 @@ $('#send').addEventListener('click', async (e) => {
       $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním fotiek a bodov tváre naším serverom na experimentálny 3D odhad hlavy. Fotky neposielame externej AI službe.';
       $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru na počítači. Pripravujeme experimentálny 3D odhad tvojej hlavy.';
       loadFaceDetector().catch(() => { /* Pri fotení zobrazíme chybu s možnosťou skúsiť znova. */ });
+      if (info.video) {
+        $('#screen-consent .eyebrow + .scan-title').textContent = 'Krátke video otočenia hlavy.';
+        $('#screen-consent .scan-body > .eyebrow').textContent = 'video sken';
+        $('#screen-consent .lead').textContent = 'Pozrieš sa do kamery a pomaly otočíš hlavu na jednu a druhú stranu. Telefón ťa navedie pípnutím, server z videa vypočíta tvar tváre. Môžeš použiť aj 3 fotografie.';
+        $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním videa, fotiek a bodov tváre naším serverom na experimentálny 3D odhad hlavy. Nič neposielame externej AI službe.';
+        videoMaxBytes = (info.videoMaxMb || 100) * 1048576;
+        videoConvert = !!info.videoConvert;
+        $('#upload-video').hidden = false;
+        if (liveCamera) $('#start-video').hidden = false;
+        else {
+          // bez HTTPS: video z aplikácie Fotoaparát je hlavná cesta
+          $('#upload-video').classList.add('btn--primary');
+          $('#video-file-note').hidden = false;
+          $('#screen-consent .tips li:last-child').hidden = true; // pípanie je iba pri živom natáčaní
+          $('#screen-consent .lead').textContent = 'Natočíš krátke video otočenia hlavy fotoaparátom a nahráš ho. Z videa vypočítame tvar tváre. Môžeš použiť aj 3 fotografie.';
+        }
+        startBtn.classList.remove('btn--primary', 'btn--lg');
+        startBtn.classList.add('btn--flat');
+        startBtn.textContent = 'Použiť radšej 3 fotografie';
+        loadVideoDetector().catch(() => { /* Chybu ukážeme na obrazovke videa. */ });
+      }
     } else if (api.USE_MOCK) {
       $('#photo-consent-copy').textContent = 'Súhlasím s ukážkou. Fotky zostanú iba v tomto prehliadači, nikam sa neposielajú a osobná 3D podoba nevznikne.';
     } else if (reconstruction === 'mock') {
@@ -310,7 +660,7 @@ $('#send').addEventListener('click', async (e) => {
   }
 })();
 
-window.addEventListener('pagehide', stopCamera);
+window.addEventListener('pagehide', stopVideoScan);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { validToken(); updateScannerLink(); }
+  if (!document.hidden) validToken();
 });

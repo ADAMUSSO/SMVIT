@@ -82,7 +82,7 @@ function renderMinis() {
       <span class="mini-player__thumb" style="--tint:${tint(p.color, 0.72)}">${figure(p, '', 52)}</span>
       <span class="mini-player__text">
         <strong>${escapeHtml(displayName(p, i))}</strong>
-        <span class="small muted">${p.status === 'done' ? p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : p.modelKind === 'mock' ? 'ukážkový model' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
+        <span class="small muted">${p.status === 'done' ? p.modelKind === 'video' ? 'experimentálny 3D odhad z videa' : p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : p.modelKind === 'mock' ? 'ukážkový model' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
         ${p.stlUrl ? `<a class="small" href="${escapeHtml(p.stlUrl)}" download>Stiahnuť skúšobné STL</a>` : ''}
         ${p.modelUrl ? `<button class="link-btn small" type="button" data-model="${p.id}">Zväčšiť 3D náhľad</button>` : ''}
       </span>
@@ -132,8 +132,8 @@ function renderApproval() {
   approval.innerHTML = `
     <h2 class="display-s">Schválenie návrhu</h2>
     <ul class="checklist">${list}</ul>
-    <p class="note">${s.players.some((p) => p.modelKind === 'landmark')
-      ? 'Experimentálny odhad z fotografií. Tvár je upravená podľa odhadnutých bodov; zátylok, uši a telo sú z templatu. Podobnosť ani pripravenosť na tlač zatiaľ nie sú overené.'
+    <p class="note">${s.players.some((p) => p.modelKind === 'landmark' || p.modelKind === 'video')
+      ? 'Experimentálny odhad z fotografií alebo videa. Tvár je upravená podľa odhadnutých bodov; zátylok, uši a telo sú z templatu. Podobnosť ani pripravenosť na tlač zatiaľ nie sú overené.'
       : s.players.some((p) => !p.modelUrl || p.modelKind === 'mock')
         ? 'Ukážkové figúrky slúžia na návrh rozloženia. Nepredstavujú overenú osobnú podobu na tlač.'
         : 'Náhľad zobrazuje uložené 3D modely. Pred tlačou treba overiť geometriu a mierku.'}</p>

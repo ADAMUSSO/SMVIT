@@ -120,6 +120,7 @@ python -m pytest -q
 | POST | `/api/scan/{token}/shot/{front\|left\|right}` | mobil – záber (multipart `image`) → `{ ok, reason }` |
 | POST | `/api/scan/{token}/finish` | mobil – všetky zábery OK → spustí generovanie |
 | POST | `/api/orders` | počítač – testovacia objednávka |
+| GET | `/docs/…` | ktokoľvek – dokumentácia projektu (KNIFE, `cd knife && make build-hravo`; `DOCS_DIR` v `.env`) |
 
 ## Čo ešte chýba (podľa postupu)
 

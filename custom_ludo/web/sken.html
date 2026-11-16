@@ -46,7 +46,61 @@
         <input type="checkbox" id="consent">
         <span id="photo-consent-copy">Súhlasím so spracovaním fotiek na vytvorenie 3D figúrky.</span>
       </label>
+      <button type="button" class="btn btn--primary btn--lg" id="start-video" disabled hidden>Natočiť video (odporúčané)</button>
+      <button type="button" class="btn btn--lg" id="upload-video" disabled hidden>Nahrať video z fotoaparátu</button>
+      <p class="note" id="video-file-note" hidden>Živé natáčanie v prehliadači funguje iba cez HTTPS. Natoč preto krátke video prednou kamerou v aplikácii Fotoaparát: 1 s pozeraj priamo, potom pomaly otoč hlavu na jednu stranu, na druhú a späť (asi 10 s). Potom ho tu nahraj.</p>
+      <input type="file" id="video-file" accept="video/*" capture="user" hidden>
       <button type="button" class="btn btn--primary btn--lg" id="start" disabled>Pokračovať na fotografie</button>
+    </div>
+  </section>
+
+  <!-- 1b · Video sken: živá kontrola a otočenie hlavy -->
+  <section class="screen camera video-scan" id="screen-video" hidden>
+    <div class="yaw-meter" aria-hidden="true">
+      <div class="yaw-meter__track">
+        <span class="yaw-meter__fill" id="yaw-fill"></span>
+        <span class="yaw-meter__target yaw-meter__target--a"></span>
+        <span class="yaw-meter__target yaw-meter__target--b"></span>
+        <span class="yaw-meter__needle" id="yaw-needle"></span>
+      </div>
+      <div class="yaw-meter__labels"><span>jedna strana</span><span>spredu</span><span>druhá strana</span></div>
+    </div>
+    <div class="viewfinder">
+      <video id="video-live" playsinline muted autoplay></video>
+      <div class="oval" id="video-oval"></div>
+      <div class="countdown" id="video-countdown" hidden aria-live="assertive">3</div>
+      <span class="rec" id="rec" hidden>● <span id="rec-time">0:00</span></span>
+    </div>
+    <ul class="live-checks" id="live-checks" aria-label="Kontrola záberu">
+      <li data-check="face">Tvár</li>
+      <li data-check="size">Vzdialenosť</li>
+      <li data-check="light">Svetlo</li>
+      <li data-check="tilt">Hlava rovno</li>
+    </ul>
+    <div class="instruction" aria-live="polite"><span id="video-instruction">Načítavam kontrolu tváre…</span></div>
+    <button type="button" class="btn btn--primary btn--lg video-scan__start" id="video-start" disabled>Spustiť nahrávanie</button>
+    <button type="button" class="btn video-scan__cancel" id="video-cancel" hidden>Zrušiť</button>
+    <div class="note video-scan__note" id="video-camera-note" hidden>
+      <span>Kameru sa nepodarilo spustiť. Živé natáčanie potrebuje HTTPS a povolenú kameru. Natoč video v aplikácii Fotoaparát a nahraj ho.</span>
+      <button type="button" class="btn btn--sm" id="video-upload-instead">Nahrať video z fotoaparátu</button>
+    </div>
+  </section>
+
+  <!-- 2b · Video: kontrola a vyhodnotenie zo servera -->
+  <section class="screen review video-review" id="screen-video-review" hidden>
+    <span class="status" id="video-review-status">Video je natočené</span>
+    <h1 id="video-review-title">Skontroluj video.</h1>
+    <p id="video-review-lead">Ak je na videu celá hlava a otočenie bolo plynulé, odošli ho na vyhodnotenie.</p>
+    <div class="video-review__media">
+      <video id="video-playback" playsinline controls muted hidden></video>
+      <div class="review-grid" id="video-keyframes"></div>
+    </div>
+    <ul class="check-list" id="video-checks"></ul>
+    <p class="note note--warn" id="video-review-error" role="alert" hidden></p>
+    <div class="review__actions">
+      <button type="button" class="btn btn--primary btn--lg" id="video-send">Odoslať na vyhodnotenie</button>
+      <button type="button" class="btn btn--flat" id="video-retake">Natočiť znova</button>
+      <button type="button" class="btn btn--flat" id="video-photos" hidden>Použiť radšej 3 fotografie</button>
     </div>
   </section>
 
