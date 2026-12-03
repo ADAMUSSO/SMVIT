@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -140,5 +140,5 @@ sidebar_label: "04 Maintenance"
 | Layer | Hravo |
 |---|---|
 | **Processes** | E-mail support (photo requirements, order status, complaints). A lost or broken figurine → reprint from the archived STL. A visual change → new approval (FR13). |
-| **Systems** | Order administration, archive of approved designs and STL files. Retention and deletion rules for photos (NFR05) `[to fill in]`. |
+| **Systems** | Order administration, archive of approved designs and STL files. Raw captures stay on the local backend in the demo modes. The scan token expires after 30 minutes by default. Token expiry does not establish a file deletion schedule. Confirm how long captures and approved designs are retained and how they are deleted before production use. |
 | **Technologies** | SQLite + `data/`, 3D printer, slicer. |

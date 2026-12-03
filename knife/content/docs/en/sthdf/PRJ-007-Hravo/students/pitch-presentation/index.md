@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -145,4 +145,4 @@ sidebar_position: 5
 5. **What we have and what not yet (1 min):** working prototype; likeness and printing are being verified.
 6. **Ask (30 s):** feedback – how much would you pay, would you recognise yourself?
 
-**Materials:** slides `[to fill in]` · backup: pre-generated figurines, `?demo` in the configurator.
+**Visuals for the short pitch:** use slides **1, 2, 3, 5, 8 and 10** from `Vystupy/Hravo - obhajoba 15 min.pptx` (cover, product, QR, preview, outputs, price). The pitch timings above apply rather than the defence speaker notes. The PDF in the same folder and the sample configurator with `?demo` are backups. The price is a proposal, not a measured cost.

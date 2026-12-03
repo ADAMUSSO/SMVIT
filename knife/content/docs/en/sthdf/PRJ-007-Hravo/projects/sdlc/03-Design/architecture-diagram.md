@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -143,12 +143,12 @@ flowchart TB
     W[Configurator<br/>players / board / preview / order]
   end
   subgraph M[Phone – browser]
-    S[sken.html<br/>MediaPipe Face Landmarker<br/>+ hair segmentation]
+    S[sken.html<br/>MediaPipe Face Landmarker<br/>photo or video frame selection]
   end
   subgraph N[Laptop – Flask backend]
     API[api.py<br/>REST API, QR tokens]
     CHK[scan_check.py<br/>OpenCV checks]
-    GEN[generator.py – thread<br/>video_head / photo_head / hair_head]
+    GEN[generator.py – thread<br/>landmark fitting or local TripoSR]
     DB[(SQLite)]
     FS[(data/<br/>videos, shots, GLB, STL)]
     DOCS["/docs/ – this KNIFE site"]
@@ -156,7 +156,7 @@ flowchart TB
   HF[(Hugging Face<br/>Hunyuan3D-2mv – optional)]
   W -- "REST, polling every 2 s" --> API
   W -. "QR with token" .-> S
-  S -- "video / shots + landmarks" --> API
+  S -- "confirmed stills + landmarks" --> API
   API --> CHK
   API --> DB
   API --> GEN
@@ -170,5 +170,7 @@ flowchart TB
 | Configurator (`web/`) | players, QR, status, board, 3D preview, approval, order; mock mode without a server |
 | Scan (`sken.html`, `video-scan.js`) | camera, MediaPipe on the phone, live guidance, upload |
 | Backend (`app.py`, `api.py`) | API, tokens, input checks, serving the web and `/docs/`, HTTPS |
-| Generator (`generator.py`) | job queue in a thread; `landmark`, `hunyuan`, `mock` |
+| Generator (`generator.py`) | queued generation; default `landmark`; local `triposr` or `triposr-multiview`; separate sample and external experimental modes |
+
+Diagram: current photo-first defence flow. Older server-side video analysis remains an experimental path and is not the path shown here.
 | Storage | SQLite (metadata), `data/` (files) |

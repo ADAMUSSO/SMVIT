@@ -74,10 +74,10 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -136,15 +136,31 @@ sidebar_label: "Final presentation"
 sidebar_position: 6
 ---
 
-# 🎬 Final presentation (10–12 min)
+# 🎬 Final presentation
 
-1. Product and customer (Q12 → Marketing).
-2. Live demo: configurator → QR scan → 3D preview → order.
-3. How it works inside (SDLC → Design): MediaPipe on the phone, template fitting, hair from silhouettes.
-4. The printed set on the table.
-5. Verification (SDLC → Testing): what we measured, what worked, what did not.
-6. Decisions and lessons (7Ds → D1 Decisions, D7 Lessons learned).
-7. Next steps.
+## Team plan for 7 December 2026
 
-**Materials:** slides `[to fill in]` · video `[to fill in]` ·
-checklist: [K-TASK-HRAVO-004](../../../../knifes/K-TASK-HRAVO-004-run-and-scan-with-phone/index.md)
+The team reserved 14:30–15:00: **15 minutes to present and 15 minutes for discussion**. Confirm the official slot and room separately.
+
+1. Product and customer: personalised Ludo and the four team figurines.
+2. Live demo: configurator, QR, three confirmed views, GLB preview and test order. Use the prepared screenshots or the offline animation if the network or camera fails.
+3. How it works: MediaPipe in the browser, local TripoSR and the geometry that joins the head to the figurine body.
+4. Evidence: four STL files, an earlier sample print and documented slicer checks. Show any new prints that have actually been completed.
+5. How we used AI, what we learned and what still needs testing.
+
+## How we used AI
+
+| Where | How it helped | What the team did |
+|---|---|---|
+| Visuals | AI helped explore visual treatments and prepare a short illustration of the scan-to-figurine process. An October commit also records an early GPT-assisted 3D model. | The team chose the visual direction and the figurine geometry. The animation uses examples from Hravo and illustrates the process rather than recording a physical print. |
+| Website design | AI helped suggest design variants and refine the layout of the configurator. | The team chose the user flow and visual direction, then integrated the design into the working web prototype. |
+| Coding | AI helped with suggestions and debugging while developing the prototype. | The team made the implementation decisions, integrated code and owns the checks and the remaining tests. |
+| Inside the product | TripoSR estimates a 3D head from a portrait. MediaPipe provides facial landmarks. | The team combines those outputs with its own code for alignment, geometry, fit and STL checks. This is separate from using AI as a development assistant. |
+
+Evidence: [semester journal](../../projects/7ds/01.D1-Management/05.WorkActivitiesEvidence/index.md), [GPT-assisted model commit](https://github.com/ADAMUSSO/SMVIT/commit/47a1b55), [December generator](https://github.com/ADAMUSSO/SMVIT/commit/88f2426), [test results](../../projects/sdlc/05-Testing/test-results.md).
+
+## Materials
+
+- Working deck: `Vystupy/Hravo - obhajoba 15 min.pptx`. Offline slides: `Vystupy/Hravo - obhajoba 15 min.pdf` in the same checkout. Use the PowerPoint for speaker notes.
+- Offline backup: the 26-second Hravo process animation. The team copy is listed in `PREHLAD.md`.
+- [Mobile demo checklist (K-TASK-HRAVO-004)](../../../../knifes/K-TASK-HRAVO-004-run-and-scan-with-phone/index.md)

@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -147,3 +147,5 @@ sidebar_label: "Change log"
 | 3 Nov 2026 | Photo-only scan; native iOS dropped | 7Ds R4 |
 | Nov 2026 | Default generator `landmark`, video scan, hair | 7Ds R5, R6 |
 | 15–16 Nov 2026 | Documentation in the KNIFE template, English, served at `/docs/` and linked from the shop | 7Ds R8 |
+| 3 Dec 2026 | Local TripoSR and three-view mode; the browser selects three stills from video | Draft the demo around the selected generator. Landmark fitting remains the default. The video itself stays in the browser in the December three-view flow. |
+| 3 Dec 2026 | Four team figurine STLs and presentation saved | Record digital files separately from physical prints and final hand-in. |

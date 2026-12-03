@@ -75,7 +75,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "in-progress"
@@ -143,8 +143,7 @@ sidebar_position: 1
   <div>
     <p className="hv-kicker">STHDF 2026/2027 · team project PRJ-007</p>
     <p className="hv-lead"><b>Hravo</b> lets a family or a group of friends design their own Ludo set. Every player
-    <b>scans their face with a phone</b>, the face becomes a <b>3D head on a figurine</b>, and the whole set –
-    board and figurines – is <b>3D printed</b>.</p>
+    <b>scans their face with a phone</b>, the face becomes a <b>3D head on a figurine</b>, and the design is prepared for <b>3D printing</b>.</p>
     <div className="hv-colorbar"><span></span><span></span><span></span><span></span></div>
   </div>
   <img src={require('../../img/portraits.webp').default} alt="Four figurines with personal 3D heads" />
@@ -156,15 +155,15 @@ sidebar_position: 1
 | **Project** | PRJ-007 (course roster: `PRJ_007_ST006_ST_008_ST_015_S NIRA HRAVO`) |
 | **Team** | Adam Svitek · Iveta Lešková · Richard Zahoranský · Nikolas Knapík (ST006 · ST008 · ST015) – see [About us](./students/about-me/index.md) |
 | **Repository** | [github.com/ADAMUSSO/SMVIT](https://github.com/ADAMUSSO/SMVIT) – code in `custom_ludo/`, this documentation in `knife/` |
-| **Status** | working prototype of scan and 3D preview; printing a full set is pending |
+| **Status** | working QR/3D prototype and four team STL files; printing and testing a complete set are still open |
 | **Deadline** | December 2026 |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A["💻 Laptop<br/>players, colours"] -- QR code --> B["📱 Phone<br/>consent, video of the face"]
-  B -- "MediaPipe check<br/>on the phone" --> C["🖥️ Backend<br/>3D head from landmarks"]
+  A["💻 Laptop<br/>players, colours"] -- QR code --> B["📱 Phone<br/>consent and confirmed views"]
+  B -- "Photos and MediaPipe landmarks" --> C["🖥️ Backend<br/>3D head fitted to the figurine"]
   C --> D["💻 3D preview<br/>board, home names, approval"]
   D --> E["🧾 Test order"]
   E --> F["🖨️ 3D printed set"]
@@ -178,6 +177,13 @@ flowchart LR
   <a className="hv-card" href="./projects/q12/"><b>📐 Q12</b><span>Product view: marketing, development, sales, maintenance.</span></a>
   <a className="hv-card" href="./students/"><b>👥 Deliverables</b><span>Course outputs: about us, summary, outcomes, presentations, reflection.</span></a>
 </div>
+
+## Development record
+
+- [Semester journal and evidence](./projects/7ds/01.D1-Management/05.WorkActivitiesEvidence/index.md)
+- [Problems, decisions and troubleshooting](./projects/7ds/07.D7-LessonLearned/07.TroubleShooting/index.md)
+- [Verification and remaining checks](./projects/sdlc/05-Testing/test-results.md)
+- [Final presentation and use of AI](./students/final-presentation/index.md)
 
 ## 🔪 KNIFE entries
 

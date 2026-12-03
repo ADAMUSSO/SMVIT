@@ -76,7 +76,7 @@ locale: "en"
 created: "2026-11-15 23:04"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:04"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "in-progress"
@@ -138,8 +138,7 @@ fm_reserved2: ""
 
 # From face landmarks to a 3D figurine head
 
-<p className="hv-lead">Instead of generating a head from scratch, we bend a good one. The result is always
-closed, always the same size and always printable.</p>
+<p className="hv-lead">The default landmark mode starts from a known mesh and deforms its face. Check the exported STL in the slicer before printing.</p>
 
 ![Four figurines with heads fitted from different people (Blender render)](../../img/portraits.webp)
 
@@ -200,6 +199,10 @@ The result shows up in the **Preview** step (`nahlad.html`) via `<model-viewer>`
 
 ## 📜 Detailed article
 
+### December portrait mode
+
+The defence can also use local `triposr` (a front portrait) or `triposr-multiview` (front and two angled shots). TripoSR estimates the head, landmark data refine the visible face in three-view mode, and team code joins it to the body. The back is estimated. See the [backend instructions](https://github.com/ADAMUSSO/SMVIT/blob/3f7372c/custom_ludo/backend/README.md) for setup.
+
 ### After changing the template
 
 The calibration is bound to the exact geometry by SHA-256. If you replace the template, fitting refuses it until you recalibrate:
@@ -230,8 +233,7 @@ face orientation, export units).
 
 ## ✅ Value / Summary
 
-Deforming a template instead of generating from scratch guarantees that the figurine is **always printable**
-and the same size, runs for free and offline. The price is that the likeness only reaches the face and hair.
+Local template fitting preserves the main dimensions and provides a consistent starting point. Check the exported geometry and physical print separately. A plausible face does not by itself establish likeness.
 
 ---
 

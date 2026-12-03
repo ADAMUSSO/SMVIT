@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -147,3 +147,13 @@ sidebar_label: "Troubleshooting"
 | `/docs/` in the shop shows "not built" | documentation not built for the backend | `cd knife && make build-hravo` |
 
 More: [K-TASK-HRAVO-004](../../../../../../knifes/K-TASK-HRAVO-004-run-and-scan-with-phone/index.md)
+
+## Problems we encountered and how we addressed them
+
+| Problem | What we changed | Evidence and remaining limits |
+|---|---|---|
+| The native iOS scanning experiment depended on an external SDK that did not integrate reliably. | We kept native scanning as an experiment and made QR and browser photos the supported flow, with file upload if mobile camera access fails. | [October prototype](https://github.com/ADAMUSSO/SMVIT/commit/f1a94b0), [photo-first release](https://github.com/ADAMUSSO/SMVIT/commit/79e689f), [backend setup](https://github.com/ADAMUSSO/SMVIT/blob/main/custom_ludo/backend/README.md). Live checks on real iPhone and Android devices are still needed. |
+| A head fitted to a fixed template could still look too much like the template. The back of the head was not measured. | We kept landmark fitting as the default option and added locally generated heads with TripoSR. The three-view option uses side views to improve the visible face. | [Photo prototype limits](https://github.com/ADAMUSSO/SMVIT/blob/main/custom_ludo/docs/fotograficky-prototyp.md), [December changes](https://github.com/ADAMUSSO/SMVIT/commit/88f2426). The back remains an estimate. We have no measured improvement in likeness yet. |
+| Video or individual photos could leave us without three useful views. | The browser now scores candidate frames by angle, face position, lighting and sharpness. The user confirms a front and two opposite side views. Taking or selecting the photos individually remains an option. | [Capture changes](https://github.com/ADAMUSSO/SMVIT/commit/88f2426). Only the selected frames and landmarks go to the server in this flow. Device testing is separate. |
+| Early head-to-body joins could bulge under the chin or cut into its outline. | The generator uses an angled cut and matches the head and body cross-sections. In the three-view mode it tapers the neck below the chin and smooths delicate facial features less. It rejects exports that do not form one closed volume. | [Join code and checks](https://github.com/ADAMUSSO/SMVIT/commit/88f2426), before/after profile views in the team presentation. Valid geometry does not establish physical strength or legibility. |
+| A 3D render could look finished even though the file had not been checked for printing. | We separated GLB preview from STL export and added a slicer check for repairs and usable toolpaths. | [Testing record](../../../sdlc/05-Testing/test-results.md). There is an earlier sample print. The new four-piece batch and an assembled board still need physical verification. |

@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -138,31 +138,17 @@ sidebar_position: 4
 
 # 🏁 Project outcomes
 
-Status on 15 November 2026.
+Status on **3 December 2026**.
 
-## Done
-
-| Outcome | Where | Status |
+| Outcome | What we can show | What remains to verify |
 |---|---|---|
-| Web: landing, players, board, preview, order | `custom_ludo/web/` | ✅ works, also in mock mode without a server |
-| Phone scan via QR (photos and video) | `sken.html`, `video-scan.js` | ✅ works; verified with synthetic renders |
-| Shot checks on the phone (MediaPipe) | `web/vendor/mediapipe` | ✅ |
-| 3D head from face landmarks + hair | `backend/video_head.py`, `hair_head.py` | ✅ GLB preview and test STL |
-| Scan evaluation (video, rotation graph, checks) | `vyhodnotenie.html` | ✅ |
-| 3D preview with model-viewer | `nahlad.html` | ✅ |
-| Test order and price list | `objednavka.html`, `/api/orders` | ✅ |
-| Figurine renders for the web | `web/assets/figurky/` | ✅ |
-| Automated backend and web tests | `backend/tests`, `web/tests` | ✅ |
-| KNIFE / 7Ds / SDLC / Q12 documentation, linked from the shop | `knife/`, `/docs/` | ✅ this site |
+| Web configurator | Player names and colours, custom board preview, approval and a test order without payment. A mock demo works without the backend. | First-time use without help. A production-ready custom board export, order administration and e-mails are not part of this demo. |
+| QR capture and 3D preview | A local browser flow with MediaPipe and GLB preview. In the December three-view mode, the browser sends only three confirmed frames and landmarks, not the whole video. | Repeat the QR-to-GLB demo on the actual iPhone/Android and network. Check recognisability with users. |
+| Model files | [Four team STL files](https://github.com/ADAMUSSO/SMVIT/tree/3f7372c/Vystupy/Hravo-STL-2026-12-03) and [December generator changes](https://github.com/ADAMUSSO/SMVIT/commit/88f2426). The deck shows STL renders and a photograph of an earlier sample print. | Physical results for the current batch, assembly of the full board and a playable set. |
+| Testing | [Test evidence](../../projects/sdlc/05-Testing/test-results.md) distinguishes automated checks, slicer results and physical testing. | Measure material and time on a real print before publishing the production cost. |
+| Documentation | KNIFE, 7Ds, SDLC, Q12, a [dated journal](../../projects/7ds/01.D1-Management/05.WorkActivitiesEvidence/index.md#development-journal) and [the defence plan](../final-presentation/index.md). | The personal profiles and reflections must be completed by the team. |
 
-## In progress / missing
+## Media for the defence
 
-- [ ] Likeness verified on real people (real iPhone/Android camera).
-- [ ] Physical print of figurines and board – **at least one complete set**.
-- [ ] Order administration and e-mails (Mailpit).
-- [ ] Board model following the customer's choices (currently one design, `3d/ludo_doska.glb`).
-- [ ] Production cost in the bill of materials.
-
-## Media
-- Demo video: `[to fill in]`
-- Photos of the printed set: `[to fill in]`
+- The PowerPoint and PDF backups are in `Vystupy/`. The 26-second process animation in `PREHLAD.md` illustrates the process using Hravo models. It is not a recording of a live scan or print.
+- Photograph the new physical piece or assembled set after printing and add it here with the printer, material, settings, time and result. Until then use the earlier sample and label the four STL renders as digital.

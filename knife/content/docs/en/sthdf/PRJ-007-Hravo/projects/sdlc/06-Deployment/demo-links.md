@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -143,4 +143,4 @@ sidebar_label: "Demo links"
 | Local shop | `http://localhost:8443/` (after starting the backend) |
 | This documentation from the shop | `http://localhost:8443/docs/` |
 | Sample data without a server | `web/index.html?demo` via `python3 -m http.server` |
-| Demo video | `[to fill in]` |
+| Process animation (illustration) | 26-second offline backup, linked in the team's `PREHLAD.md` |

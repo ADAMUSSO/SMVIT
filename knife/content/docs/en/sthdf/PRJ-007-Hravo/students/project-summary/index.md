@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -147,8 +147,8 @@ busts exist, but as decoration, not as a game. We did not find a **playable set*
 ## Solution
 A web configurator without registration:
 1. add players (4–8), name and colour,
-2. **scan** each player **with a phone via QR** – a video or 3 photos of the face,
-3. the backend computes a **3D head** on the figurine template from face landmarks,
+2. scan each player with a phone via QR. In the defence mode, take three photos or confirm three stills selected from a short video,
+3. the local backend fits a template in the default landmark mode or estimates a portrait head with TripoSR and joins it to the figurine body,
 4. customise the board and home names, check the **3D preview** and approve,
 5. send a **test order** (no payment); the team prints the set.
 

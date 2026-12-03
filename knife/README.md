@@ -18,10 +18,18 @@ Hravo dokumentácia je **po anglicky** a servuje ju backend obchodu na `/docs/`.
 | `content/docs/en/img/` | rendery figúrok a dosky |
 | `publishing/docusaurus/` | Docusaurus stránka (vzhľad Hravo v `src/css/custom.css`) |
 
+Príkazy spúšťaj z priečinka `knife/`. Závislosti nainštaluj pri prvom spustení alebo po zmene `package-lock.json`:
+
 ```bash
-make build-hravo   # build pre obchod (baseUrl /docs/) → http://localhost:8443/docs/
-make dev           # živý náhľad, http://localhost:3000
+npm --prefix publishing/docusaurus ci
+make dev           # lokálny náhľad: http://localhost:3000/
 ```
+
+Upravuj zdroje v `content/docs/`, nie v generovanej kópii `publishing/docusaurus/docs/`.
+Pri štarte `make dev` skopíruje aktuálne zdroje do náhľadu. Ak už server beží,
+po úprave Markdownu ich obnov cez `make SY03-sync-dev-content` alebo reštartuj `make dev`.
+
+Pre dokumentáciu servovanú backendom obchodu spusti `make build-hravo` (cesta `/docs/`).
 
 Úpravy oproti šablóne: jazyk buildu `en` (slovenské stránky šablóny ostávajú pod `/sk/`), oprava
 `sk/7ds` → `sk/7Ds` v `sidebars.ts` (Linux rozlišuje veľkosť písmen), sidebar a navbar Hravo, vzhľad Hravo

@@ -76,7 +76,7 @@ locale: "en"
 created: "2026-11-15 23:04"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:04"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "in-progress"
@@ -162,18 +162,18 @@ served locally from `web/vendor/`, so photos never leave our machines.
 | Mode | When | What is sent |
 |---|---|---|
 | 3 photos | HTTPS or picking files | front, left and right view (45–60°) + landmarks |
-| Video (recommended) | ~10 s of turning the head | video, landmarks per frame, key frames |
+| Video in the December TripoSR three-view flow | record a short turn or choose a saved clip | three confirmed stills and landmarks; full video stays in the browser |
+| Older server-side video experiment | historical implementation | video, landmarks per frame, key frames |
 
-While recording, the phone immediately says what to fix (face in the oval, distance, light, head straight)
-and guides the player with beeps and vibration: front → one side (≥ 38°) → other side → back.
+For the December defence, keep the full head in frame and turn towards both sides. The browser scores candidate frames by angle, face position, lighting and sharpness. A full profile or rear view is not required.
 
 ## 🧪 How to use it
 
 1. In the configurator (`hraci.html`) add a player and click the QR code.
 2. Scan the QR with the phone and confirm consent to photo processing.
-3. Choose **Record video** (or **Upload a video from the camera app** without HTTPS).
-4. After the check, send it. The laptop switches to *Generating* and then *Done*.
-5. Next to the player there is a **Scan evaluation** link: video, key frames, rotation graph and checks.
+3. In the December three-view mode, take three photos or select a short video and check its chosen frames. Retake or replace poor frames.
+4. Confirm and send the three stills. The laptop switches to *Generating* and then *Done*.
+5. Check the figure in the GLB preview. The older server-side video experiment has a separate scan evaluation screen.
 
 ---
 
@@ -187,6 +187,8 @@ and guides the player with beeps and vibration: front → one side (≥ 38°) �
 :::
 
 ## 📜 Detailed article
+
+The server-side video endpoints and full-video checks below refer to the older flow. They are not required for the December three-view defence demo.
 
 ### Shot checks
 

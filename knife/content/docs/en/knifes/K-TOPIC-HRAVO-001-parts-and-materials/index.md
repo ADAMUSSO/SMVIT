@@ -76,7 +76,7 @@ locale: "en"
 created: "2026-11-15 23:04"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:04"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "in-progress"
@@ -184,16 +184,16 @@ We do not invent prices we have not checked.
 
 ### 1. The printed set
 
-| REF | Part | Qty | Size / material | Why |
-|---|---|---|---|---|
-| F1–F16 | Figurine with the player's head | 4 per player | ~17 × 21 × 32 mm (*measured*, `3d/figurka_portret2.stl`) | The player's head on a base; one colour = one player |
-| F17–F32 | Extra figurines | 4 per player above 4 | same | Sets for 5–8 players (+€1.25 per player) |
-| B1 | Board – base | 1 | 15 × 15 squares, 0.4 square thick (`3d/ludo.py`) | Carries the board |
-| B2 | Board – frame | 1 | 16 × 16 squares | Edge that holds the sections together |
-| B3 | Board – squares, homes, centre, stars | 1 set | coloured layers | Player colours and safe squares |
-| B4 | Home names | 4–8 | text on the board | Personalisation |
-| D1 | Die | 1 | `[to fill in: printed / bought]` | No die, no Ludo |
-| P1 | Packaging | 1 | `[to fill in]` | The set ships as one parcel |
+| REF     | Part                                  | Qty                  | Size / material                                          | Why                                                  |
+| ------- | ------------------------------------- | -------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| F1–F16  | Figurine with the player's head       | 4 per player         | ~17 × 21 × 32 mm (*measured*, `3d/figurka_portret2.stl`) | The player's head on a base; one colour = one player |
+| F17–F32 | Extra figurines                       | 4 per player above 4 | same                                                     | Sets for 5–8 players (+€1.25 per player)             |
+| B1      | Board – base                          | 1                    | 15 × 15 squares, 0.4 square thick (`3d/ludo.py`)         | Carries the board                                    |
+| B2      | Board – frame                         | 1                    | 16 × 16 squares                                          | Edge that holds the sections together                |
+| B3      | Board – squares, homes, centre, stars | 1 set                | coloured layers                                          | Player colours and safe squares                      |
+| B4      | Home names                            | 4–8                  | text on the board                                        | Personalisation                                      |
+| D1      | Die                                   | 1                    | `[to fill in: printed / bought]`                         | No die, no Ludo                                      |
+| P1      | Packaging                             | 1                    | `[to fill in]`                                           | The set ships as one parcel                          |
 
 :::note Board vs. printer
 A figurine base is about 18 mm wide, so a square needs at least ~20–22 mm. A 15-square board then comes
@@ -202,6 +202,8 @@ board **in sections** (e.g. four quadrants) and join them.
 :::
 
 ### 2. Material for the figurines (*measured from the models*)
+
+**December variant:** the four team STLs shown in the defence are around 50.5 mm tall. The dimensions and weights below are for earlier template models. Do not extrapolate their material cost to the December batch without slicing or weighing it.
 
 | Model | Volume | Size (w × d × h) |
 |---|---|---|

@@ -76,7 +76,7 @@ locale: "en"
 created: "2026-11-15 23:04"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:04"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "in-progress"
@@ -186,25 +186,25 @@ The shop footer then links to `/docs/` – the same server, no extra hosting.
 
 ## ⚡ Quick view
 
-| Problem | Fix |
-|---|---|
-| Phone cannot reach the server | same Wi-Fi; allow port 8443 in the firewall (`sudo ufw allow 8443`) |
-| School Wi-Fi isolates devices | **phone hotspot** or your own router |
-| Browser refuses the camera | `HTTPS=true` in `.env`, or upload a video from the camera app |
-| Certificate warning | Chrome: *Advanced → Proceed*; Safari: *Show details → visit the website* |
-| Nothing works | `cloudflared tunnel --url https://localhost:8443 --no-tls-verify` and put the URL in `PUBLIC_BASE_URL` |
-| iPhone video does not play | install ffmpeg, or on the iPhone *Camera → Formats → Most Compatible* |
+| Problem                       | Fix                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Phone cannot reach the server | same Wi-Fi; allow port 8443 in the firewall (`sudo ufw allow 8443`)                                    |
+| School Wi-Fi isolates devices | **phone hotspot** or your own router                                                                   |
+| Browser refuses the camera    | `HTTPS=true` in `.env`, or upload a video from the camera app                                          |
+| Certificate warning           | Chrome: *Advanced → Proceed*; Safari: *Show details → visit the website*                               |
+| Local network still fails     | use the prepared screenshots, GLB or animation instead of sending face data outside the demo network |
+| iPhone video does not play    | install ffmpeg, or on the iPhone *Camera → Formats → Most Compatible*                                  |
 
 ## 📜 Detailed article
 
 ### Checklist before a presentation
 
-- [ ] Laptop and phone on the same network (hotspot), port 8443 allowed.
-- [ ] `HTTPS=true`, certificate accepted once on the phone.
-- [ ] Pre-generated figurines ready in case the live scan fails.
-- [ ] `?demo` in the configurator fills sample data (one done, one generating, one error, one waiting).
-- [ ] At least one complete printed set on the table.
-- [ ] `make build-hravo` done, `/docs/` opens from the shop footer.
+- [ ] On the defence machine, connect the laptop and phone to the same network and confirm the demo port.
+- [ ] Test HTTPS, camera permissions and QR-to-GLB on the actual device.
+- [ ] Open a pre-generated figure and the short offline animation. Test the fallback before relying on it.
+- [ ] Try `?demo` for sample configurator data.
+- [ ] Bring the documented sample and any new models actually printed. Distinguish both from the STL previews.
+- [ ] Run `make build-hravo` and open `/docs/` through the shop footer on the defence machine, or use the separate KNIFE preview.
 
 ### Tests
 

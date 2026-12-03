@@ -227,7 +227,13 @@ SY02-sync-assets: ## Sync assets (HTML5, obrázky…) → publishing/docusaurus/
 	rsync -av --delete --checksum "$(CONTENT_ASSETS_DIR)/" "$(PUB_STATIC_DIR)/assets/"
 	@echo "✅ Synced assets: $(CONTENT_ASSETS_DIR) → $(PUB_STATIC_DIR)/assets"
 
-dev: ## Spustí lokálny dev server Docusaurusu
+# Dev číta kópiu zdrojov. Pri štarte ju obnov bez prepisovania KNIFE prehľadov.
+.PHONY: SY03-sync-dev-content
+SY03-sync-dev-content:
+	@mkdir -p "$(PUB_DOCS_DIR)"
+	rsync -a --delete --exclude 'assets/' "$(CONTENT_DOCS_DIR)/" "$(PUB_DOCS_DIR)/"
+
+dev: SY03-sync-dev-content SY02-sync-assets ## Spustí lokálny dev server Docusaurusu
 	cd "$(PUB_DOCUS_DIR)" && \
 	SITE_URL="$${SITE_URL:-http://localhost:3000}" \
 	BASE_URL="$${BASE_URL:-/}" \

@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -145,7 +145,7 @@ A working demonstration of the whole chain **from a phone scan to a printed figu
 | # | Goal | Success criterion | Status |
 |---|---|---|---|
 | G1 | Scan without an app | a player scans their face with a phone via QR, no install, no account | ✅ |
-| G2 | 3D head from the scan | an accepted scan yields a GLB preview and an STL within 2 min | ✅ |
+| G2 | 3D head from the scan | a scan yields a GLB preview and STL; target within 2 min | Outputs verified; repeat timing on the defence machine |
 | G3 | Configurator | 4–8 players, board, home names, preview, approval | ✅ |
 | G4 | Test order | order without payment, with an order number | ✅ |
 | G5 | Physical set | at least 1 complete, playable set printed | ⏳ |

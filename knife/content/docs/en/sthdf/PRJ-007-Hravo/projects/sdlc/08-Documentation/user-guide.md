@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -139,8 +139,8 @@ sidebar_label: "User guide"
 
 1. On the landing page choose the number of players and click **Create a set**.
 2. **Players:** give each a name and colour, click the QR code and scan it with a phone.
-3. **Phone:** confirm consent, record a video (slowly turn your head left and right) or take 3 photos. Follow the on-screen guidance.
-4. Wait for **Done** (about a minute). Meanwhile you can scan the others.
+3. **Phone:** confirm consent. In the three-view defence mode, take a front photo and two opposite angled photos, or confirm the three frames selected from a short video. In single-portrait mode use one front photo.
+4. Wait for **Done**. Generation time depends on the selected mode and the demo machine. Use a pre-generated GLB if it is still processing when you need to move on.
 5. **Board:** choose the colour, square shape and home names.
 6. **Preview:** turn the set around, check the faces and **approve** the design.
 7. **Order:** enter contact and delivery details and send. You get an order number (test order, no payment).

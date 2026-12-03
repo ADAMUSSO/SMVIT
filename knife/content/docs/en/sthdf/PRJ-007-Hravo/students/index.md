@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -150,15 +150,22 @@ once per team; **About us** and **Reflection** are filled in by every member.
 - 🪞 [Reflection](./reflexia/index.md)
 
 ## Checklist
-- [ ] About us – every member filled in their row
-- [x] Knowledge contribution – 5 KNIFE entries
-- [x] Project summary – from the business plan
-- [ ] Project outcomes – add video and photos of the printed set
-- [ ] Pitch (5–7 min)
-- [ ] Final presentation (10–12 min)
-- [ ] Reflection – every member
+- [ ] **About us:** team roles recorded. Each member still needs to confirm their student ID and complete their personal profile.
+- [x] **Knowledge contribution:** five team KNIFE entries.
+- [x] **Project summary:** problem, customers, prototype scope and proposed price.
+- [ ] **Project outcomes:** four digital STLs and evidence of an earlier sample print. Add evidence and results for the current batch or assembled set once available.
+- [x] **Pitch:** a 5–7 minute outline and a slide selection from the defence deck. No separate delivered pitch is claimed.
+- [x] **Final presentation:** 15-minute deck with a PDF backup and demonstration notes. The team plans 15 minutes of discussion after it. Official room and submission instructions still need to be confirmed.
+- [ ] **Reflection:** each team member contributes their own text.
+
+## What to open during the defence
+
+1. [Final presentation](./final-presentation/index.md) and the PowerPoint in `Vystupy/`.
+2. [Project outcomes](./project-outcomes/index.md), including four STL files and the distinction between digital and physical results.
+3. [Semester journal](../projects/7ds/01.D1-Management/05.WorkActivitiesEvidence/index.md#development-journal) and [problems and fixes](../projects/7ds/07.D7-LessonLearned/07.TroubleShooting/index.md#problems-we-encountered-and-how-we-addressed-them).
+4. [Test results](../projects/sdlc/05-Testing/test-results.md) if asked what was physically verified.
 
 ## How to edit
 1. Edit the source in `knife/content/docs/en/sthdf/PRJ-007-Hravo/…` (single source of truth).
 2. Preview: `cd knife && make dev`, or build for the shop with `make build-hravo`.
-3. Commit and push.
+3. Review the final changes with the team and agree what to submit and where before publishing.

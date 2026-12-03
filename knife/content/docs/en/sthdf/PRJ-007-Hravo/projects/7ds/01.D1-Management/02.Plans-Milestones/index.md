@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -176,3 +176,7 @@ weeks 9–12 are the plan to the final presentation.
 | 10 | 23–29 Nov | board printed in sections; likeness test with people outside the team; order administration and e-mails | Iveta; Nikolas; Richard | ⏳ |
 | 11 | 30 Nov – 6 Dec | complete set printed and assembled; usability test; production cost in the [bill of materials](../../../../../../knifes/K-TOPIC-HRAVO-001-parts-and-materials/index.md); pitch | all; Richard, Adam; Iveta; all | ⏳ |
 | 12 | 7–13 Dec | final presentation, reflections, documentation finished | all | ⏳ |
+
+## Status update: 3 December 2026
+
+The tables above preserve the original semester plan. The [development journal](../05.WorkActivitiesEvidence/index.md#development-journal) records dated outputs. Four team STL files are available. The next step is a physical test of the new figures and then an assembled set. For the planned 7 December slot, see [Final presentation](../../../../students/final-presentation/index.md).

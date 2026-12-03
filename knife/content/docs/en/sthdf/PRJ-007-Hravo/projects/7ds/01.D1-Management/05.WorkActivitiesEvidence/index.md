@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -163,3 +163,18 @@ What each member delivered, week by week. The code and documentation history is 
 | 8 | Richard Zahoranský | database tables for video scans and uploads | `video_scans`, `scan_uploads` |
 | 8 | Adam Svitek | KNIFE documentation, served by the shop at `/docs/` | `knife/` |
 | 9 | Adam Svitek | parts page in the shop linking to KNIFE | `web/diely.html` |
+
+## Development journal
+
+Reconstructed on **3 December 2026** from repository commits and existing team records. Dates identify when the cited work appears in those sources. The journal was compiled at the end of the semester.
+
+| Date | What we built or decided | Evidence |
+|---|---|---|
+| 21–29 Sep, weeks 1–2 | Set up the repository and recorded the first concept: personalised Ludo. | [Repository setup](https://github.com/ADAMUSSO/SMVIT/commit/884bc37), [concept draft](https://github.com/ADAMUSSO/SMVIT/commit/e394d5e) |
+| 12–24 Oct, weeks 4–5 | Prototyped the frontend, tried the web-to-phone handoff, recorded the business plan and added a figurine template. An early commit explicitly records GPT-assisted 3D modelling. | [Frontend](https://github.com/ADAMUSSO/SMVIT/commit/fe9b68c), [phone test](https://github.com/ADAMUSSO/SMVIT/commit/5304459), [GPT model](https://github.com/ADAMUSSO/SMVIT/commit/47a1b55), [template](https://github.com/ADAMUSSO/SMVIT/commit/45d5d89) |
+| 26 Oct, week 6 | Added browser photo capture and explored native 3D scanning. Documented the supported photo flow separately from local experiments. | [Prototype](https://github.com/ADAMUSSO/SMVIT/commit/f1a94b0), [supported flow](https://github.com/ADAMUSSO/SMVIT/commit/db09871) |
+| 2–3 Nov, week 7 | Renamed the project Hravo. Shipped the photo-first flow with pricing and browser smoke tests. Replaced web placeholders with renders of 3D figurines. | [Brand](https://github.com/ADAMUSSO/SMVIT/commit/fca8304), [photo flow and tests](https://github.com/ADAMUSSO/SMVIT/commit/79e689f), [renders](https://github.com/ADAMUSSO/SMVIT/commit/a451e3c) |
+| 15–16 Nov, end of week 8 / start of week 9 | Structured the project write-up in KNIFE and connected it to the shop via `/docs/`. Recorded the automated checks and separated them from physical testing. | [KNIFE integration PR](https://github.com/ADAMUSSO/SMVIT/pull/2), [test results](../../../sdlc/05-Testing/test-results.md) |
+| 3 Dec, week 11 | Added local TripoSR modes and improved how the head joins the body. Updated browser video capture to select three still frames for the photo pipeline. Saved four team STL files and the project presentation. | [Generator and scanning](https://github.com/ADAMUSSO/SMVIT/commit/88f2426), [STL files and slides](https://github.com/ADAMUSSO/SMVIT/commit/3f7372c) |
+
+For the decisions behind these changes, see [Problems and troubleshooting](../../07.D7-LessonLearned/07.TroubleShooting/index.md). For an account of AI assistance, see [Final presentation](../../../../students/final-presentation/index.md#how-we-used-ai).

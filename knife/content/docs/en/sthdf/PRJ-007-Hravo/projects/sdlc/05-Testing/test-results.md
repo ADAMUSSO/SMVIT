@@ -74,7 +74,7 @@ locale: "en"
 created: "2026-11-15 23:02"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-11-15 23:02"
+modified: "2026-12-03"
 
 # Stav dokumentu – default "backlog"
 status: "backlog"
@@ -144,3 +144,14 @@ sidebar_label: "Results"
 | Nov 2026 | Method noise – two recordings of the same template | max. displacement ~0.26 mm |
 | Nov 2026 | Browser with synthetic renders and a denied camera | ✅ |
 | – | TC10–TC14 (real camera, users, print) | ⏳ pending |
+
+## December verification
+
+- **3 December, Mac:** 50 backend tests and 15 subtests passed. The clean test environment needed NetworkX in addition to the packages in `requirements-triposr.txt` for the mesh cross-section tests. These tests do not run full portrait inference on a real phone.
+- The Chrome smoke suite passed 16 of 17 on the first run. The older scan evaluation page reported a transient network error and passed when tested again alone. Do not rely on that page for the primary demo.
+- KNIFE built successfully for the `/docs/` path after the documentation audit.
+
+- The November counts above are a historical baseline, not a result for the December generator.
+- The team's presentation records a 2 December digital check: two sample models generated toolpaths in PrusaSlicer without a mesh repair. The samples and an earlier test print are separate from the four team STLs saved on 3 December.
+- The December verification script checks whether a chosen slicer profile can create toolpaths without repair. Before judging print quality, record filament, layer height, supports, print time and the outcome for the specific physical piece.
+- Still open: run the current QR, camera and GLB flow on iPhone and Android. Evaluate likeness, legibility, neck strength and stability on the new prints, then try the assembled set.
