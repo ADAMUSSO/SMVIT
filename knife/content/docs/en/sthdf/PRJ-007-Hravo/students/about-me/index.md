@@ -142,52 +142,50 @@ Hravo is built by a team of four students of FIIT STU. Each member owns one area
 the team agreed on this division together.
 
 <div className="hv-team">
-  <div><b>Adam Svitek</b><span>Web shop and configurator, phone ↔ laptop QR flow, pricing, design proposal, project documentation</span></div>
-  <div><b>Iveta Lešková</b><span>Business plan, experiments with generative 3D models, figurine and head template, filament selection</span></div>
-  <div><b>Richard Zahoranský</b><span>Database (SQLite data model), web tests (Playwright), order flow</span></div>
-  <div><b>Nikolas Knapík</b><span>Concept, 3D scan prototype, 3D head computation in the backend, Hravo brand and redesign</span></div>
+  <div><b>Adam Svitek</b><span>Web shop and configurator, QR flow, pricing, 3D printing, KNIFE documentation</span></div>
+  <div><b>Iveta Lešková</b><span>Business plan, figurine design, support with AI experiments, project diagrams</span></div>
+  <div><b>Richard Zahoranský</b><span>Original idea, SQLite data model, game packaging</span></div>
+  <div><b>Nikolas Knapík</b><span>AI experiments, phone scanning, 3D head generation, brand and redesign, KNIFE documentation</span></div>
 </div>
 
 ## Responsibilities
 
-| Member | ST | Owns | Main outputs |
-|---|---|---|---|
-| Adam Svitek | `[to fill in]` | front end, integration, documentation | web shop and configurator (`web/`), QR pairing with the phone, price list, parts page, KNIFE / 7Ds / SDLC / Q12 documentation |
-| Iveta Lešková | `[to fill in]` | business, 3D models, materials | business plan, comparison of generative 3D models ([K-TOPIC-HRAVO-005](../../../../knifes/K-TOPIC-HRAVO-005-free-ai-3d-generation/index.md)), figurine and head template, figurine renders, filament selection |
-| Richard Zahoranský | `[to fill in]` | data and quality | SQLite data model (designs, players, scan tokens, shots, video scans, orders – [data model](../../projects/sdlc/03-Design/data-model.md)), Playwright web tests, test orders |
-| Nikolas Knapík | `[to fill in]` | scan and 3D pipeline, brand | first concept, photo / native 3D scan prototype, 3D head from face landmarks, Hravo brand and redesign |
+| Member | Student ID | Contribution to Hravo |
+|---|---|---|
+| Adam Svitek | `ST015` | Built the web shop and configurator, integrated QR pairing between the phone and computer, worked on pricing and the parts page, handled 3D printing and filament selection, and prepared the KNIFE documentation with Nikolas. |
+| Iveta Lešková | `ST008` | Wrote the business plan and researched the market. Worked on the figurine design and head template, helped Nikolas try a few [AI tools for generating 3D heads](../../../../knifes/K-TOPIC-HRAVO-005-free-ai-3d-generation/index.md), prepared project diagrams, and made a few additions to the KNIFE documentation. |
+| Richard Zahoranský | `ST052` | Came up with the original idea for personalised Ludo. Worked on the [SQLite data model](../../projects/sdlc/03-Design/data-model.md) for designs, players, scans, and test orders, and researched and worked on the packaging for the game. |
+| Nikolas Knapík | `ST006` | Led the AI experiments, prototyped phone-based 3D scanning, worked on the backend pipeline for generating the 3D head, and helped redesign Hravo’s brand and website. Prepared the KNIFE documentation with Adam. |
 
-Shared by the whole team: design proposal and redesign reviews, test prints, user tests, pitch and final presentation.
+The team reviewed the product design together, contributed to prototype testing, and prepared the pitch and final defence.
 The week-by-week plan with owners is in [Plan and milestones](../../projects/7ds/01.D1-Management/02.Plans-Milestones/index.md).
-
-The course roster lists the team as `PRJ_007_ST006_ST_008_ST_015_S NIRA HRAVO` (ST006, ST008, ST015).
 
 ## Members
 
 ### Adam Svitek
-- **Role in the project:** front end, integration and documentation
-- **Professional interests:** `[to fill in]`
-- **Hobbies:** `[to fill in]`
-- **What I expect from the course:** `[to fill in]`
-- **What I can offer:** `[to fill in]`
+- **Role in the project:** front end, QR integration, 3D printing and KNIFE documentation
+- **Professional interests:** Backend development and hardware.
+- **Hobbies:** Drones, Marvel films, and Barbie dolls.
+- **What I expect from the course:** I want to learn how to take a prototype from a web interface to a physical product.
+- **What I can offer:** I can build the configurator, connect it to the phone workflow, and prepare the figurines for printing.
 
 ### Iveta Lešková
-- **Role in the project:** business plan, generative 3D models, figurines and materials
-- **Professional interests:** `[to fill in]`
-- **Hobbies:** `[to fill in]`
-- **What I expect from the course:** `[to fill in]`
-- **What I can offer:** `[to fill in]`
+- **Role in the project:** business plan, figurine design, support with AI experiments and project diagrams
+- **Professional interests:** Data analysis, AI, and the business side of technology.
+- **Hobbies:** Building apps and listening to thought-provoking podcasts.
+- **What I expect from the course:** I want to learn how to connect customer needs with a design the team can build and test.
+- **What I can offer:** I can research the market, shape the business plan, and explain the design and workflow through diagrams.
 
 ### Richard Zahoranský
-- **Role in the project:** database and web tests
-- **Professional interests:** `[to fill in]`
-- **Hobbies:** `[to fill in]`
-- **What I expect from the course:** `[to fill in]`
-- **What I can offer:** `[to fill in]`
+- **Role in the project:** database and game packaging
+- **Professional interests:** Databases and frontend development.
+- **Hobbies:** Professional sports, baking, and playing the violin.
+- **What I expect from the course:** I want to see how an idea for a game becomes a prototype that someone could use or give as a gift.
+- **What I can offer:** I can turn a product idea into a concrete concept, model its data, and look for packaging that fits the finished set.
 
 ### Nikolas Knapík
-- **Role in the project:** scan and 3D pipeline, brand
-- **Professional interests:** `[to fill in]`
-- **Hobbies:** `[to fill in]`
-- **What I expect from the course:** `[to fill in]`
-- **What I can offer:** `[to fill in]`
+- **Role in the project:** AI experiments, scan and 3D generation pipeline, brand and KNIFE documentation
+- **Professional interests:** Data analysis, frontend development, and AI.
+- **Hobbies:** Dancing, entrepreneurship, and philosophy.
+- **What I expect from the course:** I want to learn how to choose and test a 3D generation approach that works for an actual product.
+- **What I can offer:** I can prototype phone capture, compare AI tools, and integrate the 3D generation workflow into the backend.
