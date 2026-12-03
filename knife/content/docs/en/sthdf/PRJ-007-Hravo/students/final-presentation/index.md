@@ -162,5 +162,5 @@ Evidence: [semester journal](../../projects/7ds/01.D1-Management/05.WorkActiviti
 ## Materials
 
 - Working deck: `Vystupy/Hravo - obhajoba 15 min.pptx`. Offline slides: `Vystupy/Hravo - obhajoba 15 min.pdf` in the same checkout. Use the PowerPoint for speaker notes.
-- Offline backup: the 26-second Hravo process animation. The team copy is listed in `PREHLAD.md`.
+- Offline backup: the 26-second Hravo process animation. The MP4 is alongside the deck in `Vystupy/`.
 - [Mobile demo checklist (K-TASK-HRAVO-004)](../../../../knifes/K-TASK-HRAVO-004-run-and-scan-with-phone/index.md)

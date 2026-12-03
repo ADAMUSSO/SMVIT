@@ -150,5 +150,5 @@ Status on **3 December 2026**.
 
 ## Media for the defence
 
-- The PowerPoint and PDF backups are in `Vystupy/`. The 26-second process animation in `PREHLAD.md` illustrates the process using Hravo models. It is not a recording of a live scan or print.
+- The PowerPoint and PDF backups are in `Vystupy/`. The 26-second process animation in `Vystupy/` illustrates the process using Hravo models. It is not a recording of a live scan or print.
 - Photograph the new physical piece or assembled set after printing and add it here with the printer, material, settings, time and result. Until then use the earlier sample and label the four STL renders as digital.

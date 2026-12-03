@@ -82,7 +82,7 @@ function renderMinis() {
       <span class="mini-player__thumb" style="--tint:${tint(p.color, 0.72)}">${figure(p, '', 52)}</span>
       <span class="mini-player__text">
         <strong>${escapeHtml(displayName(p, i))}</strong>
-        <span class="small muted">${p.status === 'done' ? p.modelKind === 'video' ? 'experimentálny 3D odhad z videa' : p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : p.modelKind === 'mock' ? 'ukážkový model' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
+        <span class="small muted">${p.status === 'done' ? !p.modelUrl || p.modelKind === 'mock' ? 'ukážková figúrka' : p.modelKind === 'video' ? 'experimentálny 3D odhad z videa' : p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
         ${p.stlUrl ? `<a class="small" href="${escapeHtml(p.stlUrl)}" download>${['triposr', 'triposr-multiview'].includes(p.modelKind) ? 'Stiahnuť STL figúrky' : 'Stiahnuť skúšobné STL'}</a>` : ''}
         ${p.modelUrl ? `<button class="link-btn small" type="button" data-model="${p.id}">Zväčšiť 3D náhľad</button>` : ''}
       </span>
@@ -95,9 +95,11 @@ function renderApproval() {
   const s = getState();
   const names = boardNames(s);
   const done = allDone(s);
+  const hasSample = s.players.some((p) => p.status === 'done' && (!p.modelUrl || p.modelKind === 'mock'));
+  const figureLabel = hasSample ? 'figúrok v náhľade' : 'figúrok s 3D hlavami';
   const boardDesc = `${{ '#FFFFFF': 'biela', '#2A2A33': 'antracit', '#EADFC8': 'piesková', '#CFEBDD': 'mätová' }[s.board.base] || 'vlastná'}, ${s.board.round ? 'okrúhle' : 'štvorcové'} polia`;
   const items = [
-    { ok: done, title: `${doneCount(s)} z ${s.players.length} figúrok s 3D hlavami`, sub: s.players.map((p, i) => displayName(p, i)).join(', '), c: '#CF3420' },
+    { ok: done, title: `${doneCount(s)} z ${s.players.length} ${figureLabel}`, sub: s.players.map((p, i) => displayName(p, i)).join(', '), c: '#CF3420' },
     { ok: true, title: `Doska: ${boardDesc}`, sub: 'Farby domčekov podľa hráčov', c: '#2B56E0' },
     { ok: true, title: 'Mená štartovacích polí', sub: names.join(' · '), c: '#F5B700' }
   ];

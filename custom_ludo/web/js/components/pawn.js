@@ -1,5 +1,4 @@
-// Figúrka hráča – render skutočného 3D modelu (3D-model-gpt/clovece_komplet.blend) v 8 farbách.
-// Obrázky generujú scripts/render_figurines.py a scripts/pack_figurines.py.
+// Generické ukážkové figúrky v ôsmich farbách pre statický náhľad.
 // Použitie v HTML: <span data-pawn data-color="#CF3420" data-variant="1"></span>
 // a potom mountPawns(). Alebo priamo pawnHTML({ color, variant }).
 
