@@ -11,7 +11,7 @@ const LOST_MS = 2500;
 const MAX_MS = 30000;
 const MAX_FRAMES = 220;         // server prijme najviac 240
 const KEY_SIDE = 45;            // kľúčová snímka z boku čo najbližšie k 45°
-const KEY_MAX_SIDE = 960;
+const KEY_MAX_SIDE = 1280;
 
 const deg = (r) => r * 180 / Math.PI;
 const round = (v) => Math.round(v * 1e5) / 1e5;
@@ -94,11 +94,12 @@ function pickMimeType() {
 }
 
 export class VideoScan {
-  constructor(video, stream, { onUpdate, onPhase, onDone }) {
-    Object.assign(this, { video, stream, onUpdate, onPhase, onDone });
+  constructor(video, stream, { onUpdate, onPhase, onDone, photosOnly = false }) {
+    Object.assign(this, { video, stream, onUpdate, onPhase, onDone, photosOnly });
     this.phase = 'preview';
     this.light = null;
     this.lightCanvas = Object.assign(document.createElement('canvas'), { width: 24, height: 24 });
+    this.sharpnessCanvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
     this.tick = 0;
     this.lastVideoTime = -1;
   }
@@ -106,7 +107,9 @@ export class VideoScan {
   async prepare() {
     this.detector = await loadVideoDetector();
     // bez segmenterov sken funguje ďalej, iba hlava zostane bez vlasov
-    loadHairSegmenters().then((s) => { this.segmenters = s; }).catch((e) => console.warn('Segmentácia vlasov nie je dostupná', e));
+    if (!this.photosOnly) {
+      loadHairSegmenters().then((s) => { this.segmenters = s; }).catch((e) => console.warn('Segmentácia vlasov nie je dostupná', e));
+    }
     this.hairCanvas = document.createElement('canvas');
     this.running = true;
     this.loop();
@@ -144,7 +147,8 @@ export class VideoScan {
     // náklon sa meria voči pohľadu spredu – mobil držaný nižšie nie je chyba
     const base = this.baseline;
     const tilt = base ? Math.max(Math.abs(a.pitch - base.pitch), Math.abs(a.roll - base.roll)) : 0;
-    const state = { face: true, points, matrix, ...a, size, tilt, light: this.light };
+    const state = { face: true, points, matrix, ...a, size, tilt, light: this.light,
+      bounds: [minX, minY, maxX, maxY] };
     const fail = (message) => ({ ...state, ok: false, message });
     if (minX < .02 || maxX > .98 || minY < .02 || maxY > .98) return fail('Celá hlava musí byť v zábere');
     if (size < .26) return fail('Priblíž mobil k tvári');
@@ -233,7 +237,7 @@ export class VideoScan {
         this.coverage.max = Math.max(this.coverage.max, yaw);
       }
     }
-    if (state.ok) this.keyframe(yaw);
+    if (state.ok) this.keyframe(state);
 
     switch (this.phase) {
       case 'front':
@@ -259,9 +263,33 @@ export class VideoScan {
     }
   }
 
-  keyframe(yaw) {
-    const name = Math.abs(yaw) < 15 ? 'front' : yaw < 0 ? 'left' : 'right';
-    const score = name === 'front' ? Math.abs(yaw) : Math.abs(Math.abs(yaw) - KEY_SIDE);
+  faceSharpness([minX, minY, maxX, maxY]) {
+    const { video } = this;
+    const width = video.videoWidth, height = video.videoHeight;
+    const ctx = this.sharpnessCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(video, minX * width, minY * height,
+      (maxX - minX) * width, (maxY - minY) * height, 0, 0, 64, 64);
+    const { data } = ctx.getImageData(0, 0, 64, 64);
+    const gray = (i) => .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2];
+    let energy = 0;
+    for (let y = 8; y < 56; y += 1) {
+      for (let x = 8; x < 56; x += 1) {
+        const i = (64 * y + x) * 4;
+        const laplacian = gray(i - 4) + gray(i + 4) + gray(i - 256) + gray(i + 256) - 4 * gray(i);
+        energy += laplacian ** 2;
+      }
+    }
+    return energy / (48 * 48);
+  }
+
+  keyframe({ yaw, bounds, points, matrix }) {
+    const absYaw = Math.abs(yaw);
+    const name = absYaw < 15 ? 'front' : yaw < 0 ? 'left' : 'right';
+    const angularError = name === 'front' ? absYaw : Math.abs(absYaw - KEY_SIDE);
+    if (this.photosOnly && ((name !== 'front' && (absYaw < 30 || absYaw > 65))
+        || bounds[3] - bounds[1] < .3 || bounds[2] - bounds[0] < .12)) return;
+    if (this.keys[name] && this.keys[name].score <= angularError) return;
+    const score = this.photosOnly ? angularError + 12 / (1 + this.faceSharpness(bounds) / 80) : angularError;
     if (this.keys[name] && this.keys[name].score <= score) return;
     const { video } = this;
     const scale = Math.min(1, KEY_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
@@ -269,7 +297,23 @@ export class VideoScan {
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    this.keys[name] = { canvas, score, yaw };
+    this.keys[name] = { canvas, score, yaw, face: {
+      schema: 1, width: canvas.width, height: canvas.height,
+      points: points.slice(0, 468).map(({ x, y, z }) => [round(x), round(y), round(z)]),
+      matrix: Array.from(matrix, round),
+    } };
+  }
+
+  async selectedFrames() {
+    const keyframes = {}, keyFaces = {};
+    for (const [name, key] of Object.entries(this.keys)) {
+      const blob = await new Promise((resolve) => key.canvas.toBlob(resolve, 'image/jpeg', .92));
+      if (blob) {
+        keyframes[name] = blob;
+        keyFaces[name] = key.face;
+      }
+    }
+    return { keyframes, keyFaces };
   }
 
   async finish(complete, reason = '') {
@@ -281,12 +325,8 @@ export class VideoScan {
       recorder.onstop = () => resolve(this.chunks.length ? new Blob(this.chunks, { type: recorder.mimeType || this.chunks[0].type }) : null);
       recorder.stop();
     });
-    const keyframes = {};
-    for (const [name, key] of Object.entries(this.keys)) {
-      keyframes[name] = await new Promise((resolve) => key.canvas.toBlob(resolve, 'image/jpeg', .88));
-    }
     this.onDone?.({
-      complete, reason, video: videoBlob, keyframes,
+      complete, reason, video: videoBlob, ...await this.selectedFrames(),
       coverage: { ...this.coverage }, durationMs: Math.round(performance.now() - this.startedAt),
       capture: { schema: 1, kind: 'video', width: this.width, height: this.height,
         durationMs: Math.round(performance.now() - this.startedAt), frames: this.frames },
@@ -348,7 +388,7 @@ async function openVideo(blob) {
 
 /** Rovnaký výsledok ako živý VideoScan (onDone), iba z hotového súboru.
  *  Ak prehliadač video nevie prehrať (HEVC z iPhonu), prevedie ho server cez convert(file). */
-export async function analyzeVideoFile(file, { maxBytes = Infinity, onProgress, convert } = {}) {
+export async function analyzeVideoFile(file, { maxBytes = Infinity, onProgress, convert, photosOnly = false } = {}) {
   const detector = await loadVideoDetector();
   if (file.size > maxBytes) {
     throw new Error(`Video má ${Math.round(file.size / 1048576)} MB, najviac sa dá ${Math.round(maxBytes / 1048576)} MB. Natoč kratšie video alebo v rozlíšení 1080p.`);
@@ -370,9 +410,9 @@ export async function analyzeVideoFile(file, { maxBytes = Infinity, onProgress, 
     if (!Number.isFinite(duration) || duration < 2) throw new Error('Video je príliš krátke. Natoč aspoň 5 sekúnd.');
     if (duration > FILE_MAX_SECONDS) throw new Error(`Video je príliš dlhé (najviac ${FILE_MAX_SECONDS} s). Natoč iba otočenie hlavy.`);
 
-    const scan = new VideoScan(video, null, {});
+    const scan = new VideoScan(video, null, { photosOnly });
     scan.keys = {};
-    const segmenters = await loadHairSegmenters().catch(() => null);
+    const segmenters = photosOnly ? null : await loadHairSegmenters().catch(() => null);
     const hairCanvas = document.createElement('canvas');
     const width = video.videoWidth, height = video.videoHeight;
     const step = Math.max(1 / FILE_FPS, duration / MAX_FRAMES);
@@ -400,14 +440,10 @@ export async function analyzeVideoFile(file, { maxBytes = Infinity, onProgress, 
       frames.push(frame);
       coverage.min = Math.min(coverage.min, state.yaw);
       coverage.max = Math.max(coverage.max, state.yaw);
-      if (state.ok) scan.keyframe(state.yaw);
+      if (state.ok) scan.keyframe(state);
     }
     onProgress?.(1, 'analyze');
 
-    const keyframes = {};
-    for (const [name, key] of Object.entries(scan.keys)) {
-      keyframes[name] = await new Promise((resolve) => key.canvas.toBlob(resolve, 'image/jpeg', .88));
-    }
     const turned = -coverage.min >= SIDE_YAW - 3 && coverage.max >= SIDE_YAW - 3;
     const reason = frames.length < 20
       ? 'Vo videu je málo snímok s dobre viditeľnou tvárou. Drž tvár celú v zábere a v dobrom svetle.'
@@ -416,7 +452,7 @@ export async function analyzeVideoFile(file, { maxBytes = Infinity, onProgress, 
       complete: !reason, reason, source: source === file ? 'file' : 'file-converted',
       // prevedené video je menšie a prehrá ho aj počítač
       video: source, videoSkipped: false,
-      keyframes, coverage, durationMs: Math.round(duration * 1000),
+      ...await scan.selectedFrames(), coverage, durationMs: Math.round(duration * 1000),
       capture: { schema: 1, kind: 'video', width, height, durationMs: Math.round(duration * 1000), frames },
     };
   } finally {

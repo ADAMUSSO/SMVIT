@@ -18,6 +18,7 @@ const app = $('#app');
 const screens = {
   consent: $('#screen-consent'),
   camera: $('#screen-camera'),
+  photoCrop: $('#screen-photo-crop'),
   review: $('#screen-review'),
   video: $('#screen-video'),
   videoReview: $('#screen-video-review'),
@@ -38,6 +39,24 @@ let poseIndex = 0;
 let expiresAt = Infinity;
 let reconstruction = 'mock';
 const shots = {}; // pose → { blob, url }
+
+const previewButtons = document.querySelectorAll('.viewfinder__mirror');
+let mirrorPreview = false;
+try { mirrorPreview = localStorage.getItem('hravo-mirror-preview') === 'true'; } catch { /* storage unavailable */ }
+
+function updatePreviewOrientation() {
+  previewButtons.forEach((button) => {
+    button.parentElement.toggleAttribute('data-mirrored', mirrorPreview);
+    button.setAttribute('aria-pressed', String(mirrorPreview));
+  });
+}
+
+previewButtons.forEach((button) => button.addEventListener('click', () => {
+  mirrorPreview = !mirrorPreview;
+  try { localStorage.setItem('hravo-mirror-preview', String(mirrorPreview)); } catch { /* storage unavailable */ }
+  updatePreviewOrientation();
+}));
+updatePreviewOrientation();
 
 function show(name) {
   Object.entries(screens).forEach(([key, el]) => { el.hidden = key !== name; });
@@ -135,6 +154,7 @@ async function startCamera() {
     });
     video.srcObject = stream;
     await video.play();
+    video.parentElement.querySelector('.viewfinder__mirror').hidden = false;
     $('#fallback').hidden = true;
     shutter.disabled = false;
     return true;
@@ -149,9 +169,10 @@ async function startCamera() {
 function stopCamera() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
+  previewButtons.forEach((button) => { button.hidden = true; });
 }
 
-/** Záber zmenšený na max. 1280 px, JPEG. Neprevracia sa – zrkadlenie rieši server. */
+/** Záber JPEG zo snímača, max. 1280 px. Orientácia náhľadu sa do záberu neprenáša. */
 function capture() {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -214,7 +235,7 @@ async function submitShot(blob) {
 
   let res;
   let face = null;
-  if (reconstruction === 'landmark') {
+  if (reconstruction === 'landmark' || reconstruction === 'triposr-multiview') {
     try { face = await faceFromBlob(blob); }
     catch (err) { res = { ok: false, reason: err.message || 'Tvár sa nepodarilo načítať. Skús to znova.' }; }
   }
@@ -233,7 +254,7 @@ async function submitShot(blob) {
     alertCard.hidden = false;
     $('#oval').style.setProperty('--oval', 'var(--red)');
     feedback('error');
-    return;
+    return false;
   }
 
   $('#oval').style.removeProperty('--oval');
@@ -246,6 +267,7 @@ async function submitShot(blob) {
     stopCamera();
     showReview();
   }
+  return true;
 }
 
 function showReview() {
@@ -310,13 +332,17 @@ async function startVideoScan() {
     });
     live.srcObject = stream;
     await live.play();
+    live.parentElement.querySelector('.viewfinder__mirror').hidden = false;
   } catch {
     $('#video-camera-note').hidden = false;
     videoInstruction('Kamera nie je dostupná');
     return;
   }
   videoInstruction('Načítavam kontrolu tváre…');
-  videoScan = new VideoScan(live, stream, { onUpdate: renderLive, onPhase: onVideoPhase, onDone: onVideoDone });
+  videoScan = new VideoScan(live, stream, {
+    onUpdate: renderLive, onPhase: onVideoPhase, onDone: onVideoDone,
+    photosOnly: reconstruction === 'triposr-multiview'
+  });
   try {
     await videoScan.prepare();
   } catch {
@@ -440,6 +466,18 @@ function showVideoReview(result) {
   $('#video-retake').textContent = videoMode === 'file' ? 'Vybrať iné video' : 'Natočiť znova';
   $('#video-retake').classList.toggle('btn--primary', !result.complete);
   $('#video-photos').hidden = true;
+  if (reconstruction === 'triposr-multiview') {
+    const ready = POSES.every(({ id }) => result.keyframes[id] && result.keyFaces[id]);
+    setVideoReview(ready ? 'Snímky vybraté' : 'Chýba vhodný záber',
+      ready ? 'Skontroluj tri snímky.' : 'Skús otočenie znova.',
+      ready ? 'Na vytvorenie figúrky odošleme iba tieto tri snímky.'
+        : 'Potrebujeme ostrý čelný záber a záber z oboch strán. Otáčaj hlavu pomaly a drž ju celú v zábere.',
+      ready ? 'status--done' : 'status--error');
+    $('#video-checks').innerHTML = '';
+    $('#video-send').disabled = !ready;
+    $('#video-send').textContent = 'Vytvoriť figúrku';
+    $('#video-photos').hidden = ready;
+  }
   show('videoReview');
 }
 
@@ -461,6 +499,7 @@ async function analyzeFile(file) {
   try {
     const result = await analyzeVideoFile(file, {
       maxBytes: videoMaxBytes,
+      photosOnly: reconstruction === 'triposr-multiview',
       convert: videoConvert ? (f) => api.convertVideo(token, f) : null,
       onProgress: (f, stage) => {
         $('#video-review-lead').textContent = stage === 'convert'
@@ -495,12 +534,24 @@ async function sendVideo() {
   $('#video-review-error').hidden = true;
   let res;
   try {
+    if (reconstruction === 'triposr-multiview') {
+      for (const { id, label } of POSES) {
+        const shot = await api.uploadShot(token, id, videoResult.keyframes[id], videoResult.keyFaces[id]);
+        if (!shot.ok) throw new Error(`${label}: ${shot.reason}`);
+      }
+      await api.finishScan(token);
+      feedback('success');
+      $('#screen-sent .lead').textContent = 'Pripravujeme náhľad figúrky a STL z troch snímok videa.';
+      show('sent');
+      return;
+    }
     res = await api.uploadVideo(token, videoResult);
   } catch (err) {
     btn.disabled = false;
-    btn.textContent = 'Odoslať na vyhodnotenie';
+    btn.textContent = reconstruction === 'triposr-multiview' ? 'Vytvoriť figúrku' : 'Odoslať na vyhodnotenie';
     $('#video-review-error').hidden = false;
-    $('#video-review-error').textContent = err.status ? err.message : 'Video sa nepodarilo odoslať. Skontroluj pripojenie a skús to znova.';
+    $('#video-review-error').textContent = err.status || reconstruction === 'triposr-multiview'
+      ? err.message : 'Video sa nepodarilo odoslať. Skontroluj pripojenie a skús to znova.';
     return;
   }
   const evaluation = res.evaluation;
@@ -555,6 +606,88 @@ $('#retake').addEventListener('click', () => {
 });
 $('#rescan').addEventListener('click', restart);
 $('#upload-shot').addEventListener('click', () => { if (validToken()) $('#photo-file').click(); });
+
+const cropCanvas = $('#crop-preview');
+const cropContext = cropCanvas.getContext('2d');
+const cropZoom = $('#crop-zoom');
+const cropError = $('#crop-error');
+const cropConfirm = $('#crop-confirm');
+let cropImage = null;
+let cropX = 0;
+let cropY = 0;
+let cropDrag = null;
+
+function drawCrop() {
+  const { width, height } = cropCanvas;
+  const scale = Math.min(width / cropImage.naturalWidth, height / cropImage.naturalHeight) * Number(cropZoom.value);
+  const imageWidth = cropImage.naturalWidth * scale;
+  const imageHeight = cropImage.naturalHeight * scale;
+  cropContext.fillStyle = '#e2e2e2';
+  cropContext.fillRect(0, 0, width, height);
+  cropContext.drawImage(cropImage, width / 2 + (cropX - .5) * imageWidth,
+    height / 2 + (cropY - .5) * imageHeight, imageWidth, imageHeight);
+  return { imageWidth, imageHeight };
+}
+
+function moveCrop(dx, dy) {
+  const { imageWidth, imageHeight } = drawCrop();
+  cropX = Math.max(-.5, Math.min(.5, cropX + dx / imageWidth));
+  cropY = Math.max(-.5, Math.min(.5, cropY + dy / imageHeight));
+  drawCrop();
+}
+
+cropZoom.addEventListener('input', drawCrop);
+cropCanvas.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  cropDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  cropCanvas.setPointerCapture(event.pointerId);
+});
+cropCanvas.addEventListener('pointermove', (event) => {
+  if (cropDrag?.id !== event.pointerId) return;
+  const scale = cropCanvas.width / cropCanvas.clientWidth;
+  moveCrop((event.clientX - cropDrag.x) * scale, (event.clientY - cropDrag.y) * scale);
+  cropDrag.x = event.clientX;
+  cropDrag.y = event.clientY;
+});
+cropCanvas.addEventListener('lostpointercapture', () => { cropDrag = null; });
+cropCanvas.addEventListener('keydown', (event) => {
+  const delta = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  moveCrop(...delta);
+});
+$('#crop-cancel').addEventListener('click', () => {
+  cropImage = null;
+  alertCard.hidden = true;
+  show('camera');
+});
+cropConfirm.addEventListener('click', async () => {
+  if (!validToken()) return;
+  cropConfirm.disabled = true;
+  cropError.hidden = true;
+  try {
+    const blob = await new Promise((resolve) => cropCanvas.toBlob(resolve, 'image/jpeg', .92));
+    if (!blob) throw new Error('Výrez sa nepodarilo pripraviť. Skús to znova.');
+    if (!validToken()) return;
+    show('camera');
+    alertCard.hidden = true;
+    if (await submitShot(blob)) {
+      cropImage = null;
+    } else {
+      cropError.textContent = $('#alert-reason').textContent;
+      cropError.hidden = false;
+      show('photoCrop');
+      cropError.scrollIntoView({ block: 'nearest' });
+    }
+  } catch (error) {
+    cropError.textContent = error.message;
+    cropError.hidden = false;
+    show('photoCrop');
+  } finally {
+    cropConfirm.disabled = false;
+  }
+});
+
 $('#photo-file').addEventListener('change', async (event) => {
   const file = event.target.files[0];
   if (!file || !validToken()) return;
@@ -565,14 +698,14 @@ $('#photo-file').addEventListener('change', async (event) => {
     const image = new Image();
     image.src = url;
     await image.decode();
-    const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(image.naturalWidth * scale);
-    canvas.height = Math.round(image.naturalHeight * scale);
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', .9));
-    if (!blob) throw new Error('Nepodarilo sa načítať fotografiu.');
-    if (validToken()) await submitShot(blob);
+    if (!validToken()) return;
+    cropImage = image;
+    cropX = 0;
+    cropY = 0;
+    cropZoom.value = '1';
+    cropError.hidden = true;
+    drawCrop();
+    show('photoCrop');
   } catch {
     $('#alert-reason').textContent = 'Fotografiu sa nepodarilo načítať. Vyber obrázok vo formáte JPEG alebo PNG.';
     alertCard.hidden = false;
@@ -614,14 +747,37 @@ $('#send').addEventListener('click', async (e) => {
     const info = await api.getScanInfo(token);
     expiresAt = info.expiresAt;
     reconstruction = info.reconstruction || 'mock';
-    if (reconstruction === 'landmark') {
-      $('#screen-consent .lead').textContent = 'Z troch záberov odhadneme tvar tváre a upravíme predlohu hlavy. Odfotíš sa priamo vo webe alebo vyberieš pripravené zábery.';
+    if (reconstruction === 'triposr') {
+      POSES.splice(1);
+      $('#screen-consent .scan-body > .eyebrow').textContent = 'jedna fotografia';
+      $('#screen-consent .scan-title').textContent = 'Fotografia spredu';
+      $('#screen-consent .lead').textContent = 'Odfotíš sa alebo nahráš portrét s celou hlavou. Z fotografie pripravíme 3D figúrku.';
+      $('#screen-consent .tips + .note').textContent = 'Tvar bokov a zadnej časti hlavy model odhadne.';
+      $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním fotografie na vytvorenie 3D figúrky. Fotku neposielame externej AI službe.';
+      $('#screen-review .status').textContent = 'Záber prijatý';
+      $('#screen-review h1').textContent = 'Skontroluj fotografiu';
+      $('#screen-review h1 + p').textContent = 'Skontroluj, či je viditeľná celá hlava vrátane vlasov a brady.';
+      $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru. Pripravujeme náhľad figúrky a STL na tlač.';
+    } else if (reconstruction === 'landmark' || reconstruction === 'triposr-multiview') {
+      $('#screen-consent .lead').textContent = reconstruction === 'triposr-multiview'
+        ? 'Nahraj čelný portrét a dva zábery s hlavou otočenou asi o 45–60° na opačné strany. Na všetkých fotkách zachovaj rovnaký výraz a vzdialenosť.'
+        : 'Z troch záberov odhadneme tvar tváre a upravíme predlohu hlavy. Odfotíš sa priamo vo webe alebo vyberieš pripravené zábery.';
+      if (reconstruction === 'triposr-multiview') {
+        $('#screen-consent .tips + .note').textContent = 'Bočné zábery spresnia hĺbku tváre. Zátylok model odhadne.';
+      }
       POSES[1].instruction = 'Otoč hlavu na jednu stranu asi o 45–60°';
       POSES[2].instruction = 'Otoč hlavu na opačnú stranu asi o 45–60°';
       $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním fotiek a bodov tváre naším serverom na experimentálny 3D odhad hlavy. Fotky neposielame externej AI službe.';
       $('#screen-sent .lead').textContent = 'Vráť sa ku konfigurátoru na počítači. Pripravujeme experimentálny 3D odhad tvojej hlavy.';
       loadFaceDetector().catch(() => { /* Pri fotení zobrazíme chybu s možnosťou skúsiť znova. */ });
-      if (info.video) {
+      if (info.video && reconstruction === 'triposr-multiview') {
+        $('#screen-consent .scan-title').textContent = 'Video alebo tri fotografie';
+        $('#screen-consent .lead').textContent = 'Pozri sa spredu, pomaly otoč hlavu na jednu stranu, na druhú a späť. Z krátkeho videa vyberieme tri snímky na figúrku.';
+        $('#photo-consent-copy').textContent = 'Súhlasím so spracovaním troch snímok a bodov tváre na vytvorenie figúrky. Celé video zostáva v prehliadači.';
+        $('#upload-video').hidden = false;
+        if (liveCamera) $('#start-video').hidden = false;
+        startBtn.textContent = 'Použiť tri fotografie';
+      } else if (info.video) {
         $('#screen-consent .eyebrow + .scan-title').textContent = 'Krátke video otočenia hlavy.';
         $('#screen-consent .scan-body > .eyebrow').textContent = 'video sken';
         $('#screen-consent .lead').textContent = 'Pozrieš sa do kamery a pomaly otočíš hlavu na jednu a druhú stranu. Telefón ťa navedie pípnutím, server z videa vypočíta tvar tváre. Môžeš použiť aj 3 fotografie.';

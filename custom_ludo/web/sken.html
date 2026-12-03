@@ -67,6 +67,7 @@
     </div>
     <div class="viewfinder">
       <video id="video-live" playsinline muted autoplay></video>
+      <button type="button" class="viewfinder__mirror" aria-pressed="false" hidden>Prevrátiť náhľad</button>
       <div class="oval" id="video-oval"></div>
       <div class="countdown" id="video-countdown" hidden aria-live="assertive">3</div>
       <span class="rec" id="rec" hidden>● <span id="rec-time">0:00</span></span>
@@ -109,6 +110,7 @@
     <div class="shot-progress" id="shot-progress"></div>
     <div class="viewfinder">
       <video id="video" playsinline muted autoplay></video>
+      <button type="button" class="viewfinder__mirror" aria-pressed="false" hidden>Prevrátiť náhľad</button>
       <div class="viewfinder__fallback" id="fallback" hidden>
         <svg viewBox="0 0 390 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M195 108 C252 108 274 160 274 222 C274 292 240 352 195 352 C150 352 116 292 116 222 C116 160 138 108 195 108 Z M70 560 C76 448 128 404 170 392 L170 350 L220 350 L220 392 C262 404 314 448 320 560 Z"/></svg>
       </div>
@@ -135,6 +137,24 @@
   </section>
 
   <!-- 2 · Kontrola záberov -->
+  <section class="screen review photo-crop" id="screen-photo-crop" aria-labelledby="crop-title" hidden>
+    <h1 id="crop-title">Zarovnaj hlavu do oválu</h1>
+    <p>Potiahni fotku a podľa potreby ju priblíž. Nechaj v ovále celú hlavu vrátane vlasov a brady.</p>
+    <div class="photo-crop__frame">
+      <canvas id="crop-preview" width="800" height="1000" tabindex="0"
+        aria-label="Náhľad výrezu. Na posun fotky môžeš použiť aj šípky."></canvas>
+      <div class="oval" aria-hidden="true"></div>
+    </div>
+    <label class="photo-crop__zoom">Priblíženie
+      <input id="crop-zoom" type="range" min="0.65" max="6" step="0.05" value="1">
+    </label>
+    <p id="crop-error" class="note note--warn" role="alert" hidden></p>
+    <div class="btn-pair">
+      <button type="button" class="btn btn--primary" id="crop-confirm">Použiť výrez</button>
+      <button type="button" class="btn" id="crop-cancel">Späť</button>
+    </div>
+  </section>
+
   <section class="screen review" id="screen-review" hidden>
     <span class="status status--done">3 z 3 záberov prijaté</span>
     <h1>Máme všetky tri zábery.</h1>

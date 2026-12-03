@@ -1,0 +1,4 @@
+-r requirements.txt
+trimesh>=4.12.2,<5
+scipy>=1.10
+shapely>=2,<3

@@ -16,7 +16,7 @@ import numpy as np
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 
-def validate_face(face: dict, pose: str, image_size: tuple[int, int]) -> dict:
+def validate_face(face: dict, pose: str, image_size: tuple[int, int], *, min_profile_yaw: float = 30) -> dict:
     if not isinstance(face, dict) or face.get("schema") != 1:
         raise ValueError("Chýbajú body tváre. Obnov stránku a skús záber znova.")
     if (face.get("width"), face.get("height")) != image_size:
@@ -36,7 +36,7 @@ def validate_face(face: dict, pose: str, image_size: tuple[int, int]) -> dict:
     yaw = math.degrees(math.atan2(matrix[8], matrix[10]))
     if pose == "front" and abs(yaw) > 18:
         raise ValueError("Pozri sa priamo do kamery; hlavu zatiaľ neotáčaj.")
-    if pose != "front" and not 30 <= abs(yaw) <= 75:
+    if pose != "front" and not min_profile_yaw <= abs(yaw) <= 75:
         raise ValueError("Otoč hlavu približne o 45–60°, nie úplne bokom.")
     normalized_face(face)  # also rejects degenerate geometry
     return {"schema": 1, "width": image_size[0], "height": image_size[1],
@@ -70,7 +70,8 @@ def vertex_normals(vertices, faces):
     return result
 
 
-def write_glb(path: Path, vertices, faces, color: str = "#C4C4C4"):
+def write_glb(path: Path, vertices, faces, color: str = "#C4C4C4",
+              *, generator: str = "Hravo experimental landmark-template-v1"):
     # Blender Z-up/-Y-front -> glTF Y-up/+Z-front, both right-handed, metres.
     positions = np.asarray(vertices[:, [0, 2, 1]] * [1, 1, -1], dtype="<f4")
     normals = np.asarray(vertex_normals(positions, faces), dtype="<f4")
@@ -82,7 +83,7 @@ def write_glb(path: Path, vertices, faces, color: str = "#C4C4C4"):
         views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(data), "target": target})
         offset += len(data)
     document = {
-        "asset": {"version": "2.0", "generator": "Hravo experimental landmark-template-v1"},
+        "asset": {"version": "2.0", "generator": generator},
         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
         "buffers": [{"byteLength": offset}], "bufferViews": views,
         "accessors": [

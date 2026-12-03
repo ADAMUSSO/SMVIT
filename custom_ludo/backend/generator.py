@@ -1,6 +1,7 @@
 """Generovanie 3D hlavy (fáza 4) – worker vo vlákne na pozadí, berie úlohy po jednej.
 
 Režimy:
+  triposr / triposr-multiview – lokálny model z jedného alebo troch portrétov,
   landmark – lokálny experiment: body z troch pohľadov deformujú tvár existujúceho templatu,
   hunyuan – Hugging Face Space tencent/Hunyuan3D-2mv cez gradio_client (potrebuje HF_TOKEN),
   mock    – bez internetu: chvíľu počká a vráti označený ukážkový template.
@@ -16,13 +17,14 @@ import time
 from pathlib import Path
 
 from db import connect, now
+from scan_check import POSES
 
 log = logging.getLogger("generator")
 
 
 def generator_mode(cfg) -> str:
     mode = cfg["GENERATOR"]
-    if mode in ("landmark", "hunyuan", "mock"):
+    if mode in ("landmark", "triposr", "triposr-multiview", "hunyuan", "mock"):
         return mode
     if cfg["HF_TOKEN"]:
         try:
@@ -31,6 +33,14 @@ def generator_mode(cfg) -> str:
         except ImportError:
             log.warning("HF_TOKEN je nastavený, ale chýba balík gradio_client – používam mock.")
     return "mock"
+
+
+def required_poses(mode: str) -> tuple[str, ...]:
+    return ("front",) if mode == "triposr" else POSES
+
+
+def uses_landmarks(mode: str) -> bool:
+    return mode in ("landmark", "triposr-multiview")
 
 
 def expected_seconds(cfg) -> float:
@@ -137,8 +147,9 @@ class Worker(threading.Thread):
             conn.execute("UPDATE players SET gen_started_at = ?, error = NULL WHERE id = ?", (now(), row["id"]))
             conn.commit()
 
+            kind = generator_mode(cfg)
             shots = {}
-            for pose in ("front", "left", "right"):
+            for pose in required_poses(kind):
                 s = conn.execute(
                     "SELECT prepared_path FROM shots WHERE player_id = ? AND token = ? AND pose = ? AND ok = 1 "
                     "ORDER BY id DESC LIMIT 1", (row["id"], row["input_token"], pose)).fetchone()
@@ -149,10 +160,17 @@ class Worker(threading.Thread):
 
             out = Path(cfg["DATA_DIR"]) / "models" / f"player_{row['id']}_v{row['scan_version']}.glb"
             try:
-                kind = generator_mode(cfg)
                 if kind == "landmark":
                     from photo_head import generate_photo_head
                     model = generate_photo_head(shots, out, row["color"])
+                elif kind in ("triposr", "triposr-multiview"):
+                    from triposr_figurine import MESH_RESOLUTION, MESH_RESOLUTIONS, generate_figurine
+                    resolution = int(cfg["TRIPOSR_RESOLUTION"] or MESH_RESOLUTION)
+                    if resolution not in MESH_RESOLUTIONS:
+                        raise ValueError("TRIPOSR_RESOLUTION musí byť 384, 448, 512 alebo 576.")
+                    model = generate_figurine(shots["front"], out, cfg["TRIPOSR_HOME"], row["color"],
+                                              views=shots if kind == "triposr-multiview" else None,
+                                              resolution=resolution)
                 elif kind == "hunyuan":
                     model = generate_hunyuan(cfg, shots, out)
                 else:

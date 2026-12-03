@@ -31,7 +31,7 @@ Vypíše adresy:
 1. Na počítači otvor `https://localhost:8443/hraci.html` a potvrď upozornenie na certifikát.
 2. Mobil musí byť v **rovnakej Wi-Fi**. Naskenuj QR kód v konfigurátore a v mobile tiež potvrď certifikát
    (Chrome: *Rozšírené → Pokračovať*, Safari: *Zobraziť podrobnosti → navštíviť webovú stránku*).
-3. Po troch záberoch a „Odoslať“ sa na počítači stav sám zmení na *Generuje sa* a potom *Hotová*.
+3. Po odoslaní záberov sa na počítači stav sám zmení na *Generuje sa* a potom *Hotová*.
 
 Ak mobil server nenájde:
 
@@ -45,7 +45,9 @@ Skopíruj `.env.example` → `.env`. Najdôležitejšie:
 
 | Premenná | Význam |
 |---|---|
-| `GENERATOR` | `landmark` (predvolené lokálne fitovanie), `auto` (Hunyuan s tokenom, inak mock), `hunyuan`, `mock` |
+| `GENERATOR` | `landmark` (predvolené lokálne fitovanie), `triposr` (jeden portrét), `triposr-multiview` (tri portréty), `auto` (Hunyuan s tokenom, inak mock), `hunyuan`, `mock` |
+| `TRIPOSR_HOME` | priečinok s lokálnym TripoSR, štandardne `.local-3d` v koreňovom priečinku repozitára |
+| `TRIPOSR_RESOLUTION` | počet vzoriek mriežky na os: `384`, `448` (predvolené), `512` alebo `576`. Vyššie nastavenia spotrebujú viac pamäte. |
 | `HF_TOKEN` | token z huggingface.co/settings/tokens (denná kvóta GPU je na účet) |
 | `MOCK_SECONDS` | ako dlho trvá testové „generovanie“ |
 | `SCAN_CHECKS` | `full` = aj detekcia tváre a natočenia (OpenCV), `basic` = iba jas a ostrosť |
@@ -54,9 +56,46 @@ Skopíruj `.env.example` → `.env`. Najdôležitejšie:
 | `PUBLIC_BASE_URL` | adresa v QR kóde, ak automatická IP nesedí (Docker, tunel) |
 | `APP_CLIP_INVOCATION_URL` | registrovaný HTTPS odkaz App Clipu; prázdne = skener je nedostupný a zostávajú fotografie |
 
+## Lokálna figúrka z portrétu
+
+Režim `GENERATOR=triposr-multiview` používa čelný portrét a dva zábery s hlavou otočenou približne o 45–60° do opačných strán. TripoSR z čelného záberu vytvorí základ hlavy. MediaPipe v prehliadači odmeria body tváre na všetkých troch fotkách a backend pomocou ich polôh upraví hĺbku viditeľnej tváre. Zátylok zostáva odhad z TripoSR. Na všetkých záberoch zachovaj rovnaký neutrálny výraz, vzdialenosť a výšku kamery. Fotografie zostávajú v Hravo.
+
+V rovnakom režime možno natočiť krátke video v Hravo alebo vybrať uložené video. Prehliadač vyberá čelnú a dve bočné snímky podľa uhla, polohy, svetla a ostrosti tváre. Po potvrdení odošle len tri snímky a ich body tváre cez rovnaké rozhranie ako pri fotkách.
+
+S `GENERATOR=triposr` vyžaduje QR sken jeden čelný portrét. Po odoslaní TripoSR odhadne hlavu. Backend zmeria prierez tela, šikmý prierez pod sánkou a sklon oboch povrchov pri spojení. Z týchto meraní vypočíta plynulý krk a jeho okraje pripojí priamo k sieti hlavy a tela. V kroku **Náhľad** sa zobrazí celá figúrka a odkaz na STL. Výška je 50,5 mm a základňa leží na Z = 0. Export prejde len vtedy, keď figúrka tvorí jeden uzavretý objem.
+
+Spoločné nastavenia sú v `triposr_figurine.py`. `BODY_CUT` určuje začiatok prechodu nad podstavcom, `HEAD_CUT` a `HEAD_CUT_SLOPE` polohu prierezu pod sánkou, `NECK_SEGMENTS` a `NECK_SAMPLES` hustotu novej siete. Pri jednotlivých fotkách sa prierezy a prechod počítajú automaticky.
+
+Pri troch záberoch generátor odvodí výšku brady z čelných bodov tváre. Prednú časť krku zužuje postupne až pod touto hranicou, aby zmenšil vydutie bez zmeny obrysu brady.
+
+TripoSR extrahuje sieť na mriežke `448³`. Pred exportom sa povrch hlavy vyhladí podľa sklonu susedných plôch. Pri troch fotkách sa v okolí viečok, pier a nozdier vyhladzuje menej. Generátor kontroluje, či výsledné STL po zaokrúhlení súradníc tvorí jeden uzavretý diel a či má spodná časť krku platné prierezy v krokoch po 0,2 mm. Ak prvý spoj kontrolou neprejde, skúsi ďalšie prierezy.
+
+Na pripravenom počítači spusti z koreňa repozitára v PowerShelli:
+
+```powershell
+$env:GENERATOR = "triposr"
+& .\.local-3d\venv\Scripts\python.exe -X utf8 custom_ludo/backend/app.py
+```
+
+Samostatné spracovanie bez webu:
+
+```powershell
+& .\.local-3d\venv\Scripts\python.exe custom_ludo/backend/triposr_figurine.py fotka.jpg vystup.glb
+```
+
+Príkaz vytvorí aj `vystup.stl`. Na ďalšom počítači nainštaluj backendové závislosti z `requirements-triposr.txt` a priprav lokálne [TripoSR](https://github.com/VAST-AI-Research/TripoSR) podľa jeho pokynov. V `TRIPOSR_HOME` skript očakáva zdroj v `TripoSR/`, virtuálne prostredie s PyTorch v `venv/`, [`config.yaml` a `model.ckpt`](https://huggingface.co/stabilityai/TripoSR/tree/main) vo `weights/`, cache konfigurácie DINO v `hf/` a model odstraňovania pozadia v `rembg/u2net.onnx`. Prvý beh TripoSR s premennými `HF_HOME` a `U2NET_HOME` smerujúcimi na tieto podpriečinky doplní cache. Použi fotku s celou hlavou a voľným priestorom okolo nej. Boky a zátylok sú odhad a previsy pod bradou môžu v sliceri potrebovať podpery.
+
+Digitálna kontrola v PrusaSlicer z koreňa repozitára:
+
+```powershell
+& .\.local-3d\venv\Scripts\python.exe custom_ludo/scripts/verify_figurine_print.py --slicer "C:\cesta\prusa-slicer-console.exe" vystup.stl
+```
+
+Príkaz overí, že slicer neopravil sieť a vytvoril tlačové dráhy. Predvolený test používa FDM trysku 0,4 mm, vrstvu 0,12 mm a podpery. Cez `--profile` možno overiť model aj s konkrétnym profilom tlačiarne.
+
 ## QR a App Clip
 
-QR otvára `sken.html?token=…`. Podporená cesta je fotografická: kamera alebo výber troch súborov. Funguje bez natívnej iOS aplikácie aj bez StandardCyborg SDK.
+QR otvára `sken.html?token=…`. Fotografie možno odfotiť alebo vybrať zo súboru. Fotografický tok funguje bez natívnej iOS aplikácie aj bez StandardCyborg SDK.
 
 Po sprístupnení a napojení App Clipu nastav `APP_CLIP_INVOCATION_URL` na jeho registrovaný invocation odkaz podporujúci parametre, napr. default App Clip link z App Store Connect. Demo link bez podpory parametrov nie je vhodný. Backend zachová existujúce parametre odkazu a pridá `token`, `apiBaseUrl` a `returnUrl`. App Clip musí prevziať token hráča a používať dôveryhodný backend; návrat na `returnUrl` sám osebe nepotvrdzuje úspešný sken.
 

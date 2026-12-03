@@ -83,7 +83,7 @@ function renderMinis() {
       <span class="mini-player__text">
         <strong>${escapeHtml(displayName(p, i))}</strong>
         <span class="small muted">${p.status === 'done' ? p.modelKind === 'video' ? 'experimentálny 3D odhad z videa' : p.modelKind === 'landmark' ? 'experimentálny 3D odhad' : p.modelKind === 'mock' ? 'ukážkový model' : '3D hlava hotová' : 'ešte nie je hotová'}</span>
-        ${p.stlUrl ? `<a class="small" href="${escapeHtml(p.stlUrl)}" download>Stiahnuť skúšobné STL</a>` : ''}
+        ${p.stlUrl ? `<a class="small" href="${escapeHtml(p.stlUrl)}" download>${['triposr', 'triposr-multiview'].includes(p.modelKind) ? 'Stiahnuť STL figúrky' : 'Stiahnuť skúšobné STL'}</a>` : ''}
         ${p.modelUrl ? `<button class="link-btn small" type="button" data-model="${p.id}">Zväčšiť 3D náhľad</button>` : ''}
       </span>
       <a class="small" href="hraci.html" style="font-weight:700;min-height:44px;display:flex;align-items:center">Nový sken</a>

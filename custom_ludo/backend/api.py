@@ -15,9 +15,9 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify, request, send_file
 
 from db import get_db, now
-from generator import generator_mode, progress_of
+from generator import generator_mode, progress_of, required_poses, uses_landmarks
 from netutil import lan_ip
-from scan_check import POSES, Settings, capabilities, check_shot, prepare_shot
+from scan_check import Settings, capabilities, check_shot, prepare_shot
 from scanner import scanner_handoff, validate_pointcloud
 from photo_head import validate_face
 
@@ -219,7 +219,8 @@ def player_stl(design_id: str, local_id: int):
     path = Path(p["model_path"]).with_suffix(".stl") if p and p["model_path"] else None
     if not path or not path.is_file():
         return error("STL ešte nie je pripravené.", 404)
-    return send_file(path, mimetype="model/stl", as_attachment=True, download_name="hravo-experimental.stl")
+    filename = "hravo-figurka.stl" if p["model_kind"] in ("triposr", "triposr-multiview") else "hravo-experimental.stl"
+    return send_file(path, mimetype="model/stl", as_attachment=True, download_name=filename)
 
 
 # --------------------------------------------------------------------------- sken (mobil)
@@ -231,6 +232,7 @@ def scan_info(token: str):
         return err
     done = [r["pose"] for r in get_db().execute(
         "SELECT DISTINCT pose FROM shots WHERE token = ? AND ok = 1", (token,))]
+    mode = generator_mode(current_app.config)
     return jsonify({
         "playerId": row["local_id"],
         "name": row["name"] or f"Hráč {row['local_id']}",
@@ -238,8 +240,9 @@ def scan_info(token: str):
         "expiresAt": int(row["expires_at"] * 1000),
         "posesDone": done,
         "submitted": row["finished_at"] is not None,
-        "reconstruction": generator_mode(current_app.config),
+        "reconstruction": mode,
         "scanner": scanner_handoff(current_app.config["APP_CLIP_INVOCATION_URL"], token, public_base_url()),
+        **({"video": True} if mode == "triposr-multiview" else {}),
     })
 
 
@@ -306,13 +309,14 @@ def upload_shot(token: str, pose: str):
         return err
     if row["finished_at"]:
         return error("Tento sken je už odoslaný. Na počítači vygeneruj nový QR kód.", 409)
-    if pose not in POSES:
+    cfg = current_app.config
+    mode = generator_mode(cfg)
+    if pose not in required_poses(mode):
         return error("Neznámy typ záberu.", 400)
     file = request.files.get("image")
     if file is None:
         return error("Chýba obrázok.", 400)
 
-    cfg = current_app.config
     folder = Path(cfg["DATA_DIR"]) / "scans" / f"player_{row['id']}" / token
     folder.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%H%M%S%f")
@@ -320,13 +324,14 @@ def upload_shot(token: str, pose: str):
     file.save(raw)
 
     face = None
-    if generator_mode(cfg) == "landmark":
+    if uses_landmarks(mode):
         try:
             from scan_check import load_image
             face_text = request.form.get("face", "")
             if len(face_text) > 100_000:
                 raise ValueError("Príliš veľké údaje tváre.")
-            face = validate_face(json.loads(face_text), pose, load_image(raw).size)
+            face = validate_face(json.loads(face_text), pose, load_image(raw).size,
+                                 min_profile_yaw=25 if mode == "triposr-multiview" else 30)
         except (ValueError, TypeError, OSError) as exc:
             raw.unlink(missing_ok=True)
             return error(str(exc) if not isinstance(exc, json.JSONDecodeError) else "Chýbajú body tváre. Obnov stránku.", 400)
@@ -338,8 +343,11 @@ def upload_shot(token: str, pose: str):
     prepared = None
     if result.ok:
         try:
-            prepared = prepare_shot(raw, folder / f"{pose}.png", result.face_box,
-                                    cfg["REMOVE_BACKGROUND"] and not face)
+            if mode in ("triposr", "triposr-multiview"):
+                prepared = raw  # The local generator crops and removes the background itself.
+            else:
+                prepared = prepare_shot(raw, folder / f"{pose}.png", result.face_box,
+                                        cfg["REMOVE_BACKGROUND"] and not face)
             if face:
                 prepared.with_suffix(".face.json").write_text(json.dumps(face))
                 result.metrics["yaw"] = face["yaw"]
@@ -371,11 +379,12 @@ def finish_scan(token: str):
         return err
     if row["finished_at"] is not None or row["status"] == "generating":
         return error("Sken je už odoslaný alebo sa práve generuje. Vytvor nový QR kód.", 409)
-    missing = [POSE_LABEL[p] for p in POSES if not db.execute(
+    mode = generator_mode(current_app.config)
+    missing = [POSE_LABEL[p] for p in required_poses(mode) if not db.execute(
         "SELECT 1 FROM shots WHERE token = ? AND pose = ? AND ok = 1", (token, p)).fetchone()]
     if missing:
         return error(f"Chýbajú zábery: {', '.join(missing)}.", 400)
-    if generator_mode(current_app.config) == "landmark":
+    if uses_landmarks(mode):
         profiles = []
         for pose in ("left", "right"):
             shot = db.execute("SELECT prepared_path FROM shots WHERE token = ? AND pose = ? AND ok = 1 ORDER BY id DESC LIMIT 1", (token, pose)).fetchone()

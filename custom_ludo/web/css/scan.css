@@ -69,10 +69,39 @@ body.scan {
 .viewfinder video {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* bez zrkadlenia: náhľad aj video sú tak, ako ich vidí kamera */
+  object-fit: cover;
+  transform: none;
 }
+.viewfinder[data-mirrored] video { transform: scaleX(-1); }
+.viewfinder__mirror {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--r);
+  color: var(--paper);
+  background: #23232c;
+  font: inherit;
+}
+.viewfinder__mirror[aria-pressed="true"] { color: var(--ink); background: var(--paper); }
 .viewfinder__fallback { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; fill: #3A3A47; }
 .viewfinder__fallback svg { width: 100%; height: 100%; }
+.photo-crop__frame {
+  position: relative;
+  width: min(100%, 38svh, 320px);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.photo-crop__frame canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
+.photo-crop__frame canvas:active { cursor: grabbing; }
+.photo-crop__frame canvas:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.photo-crop__frame .oval { top: 50%; width: 68%; box-shadow: 0 0 0 100vmax #0006; }
+.photo-crop__zoom { display: flex; flex-direction: column; gap: 8px; }
+.photo-crop__zoom input { width: 100%; }
 .oval {
   position: absolute;
   left: 50%; top: 46%;

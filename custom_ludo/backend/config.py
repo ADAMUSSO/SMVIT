@@ -60,7 +60,9 @@ class Config:
     # Generovanie 3D hlavy
     HF_TOKEN = os.environ.get("HF_TOKEN", "")
     HF_SPACE = os.environ.get("HF_SPACE", "tencent/Hunyuan3D-2mv")
-    GENERATOR = os.environ.get("GENERATOR", "landmark")    # landmark | auto | hunyuan | mock
+    GENERATOR = os.environ.get("GENERATOR", "landmark")    # landmark | triposr | triposr-multiview | auto | hunyuan | mock
+    TRIPOSR_HOME = Path(os.environ.get("TRIPOSR_HOME", PROJECT_DIR.parent / ".local-3d")).resolve()
+    TRIPOSR_RESOLUTION = os.environ.get("TRIPOSR_RESOLUTION")
     MOCK_SECONDS = float(os.environ.get("MOCK_SECONDS", "15"))
     EXPECTED_SECONDS = float(os.environ.get("EXPECTED_SECONDS", "60"))
     START_WORKER = _bool("START_WORKER", True)
