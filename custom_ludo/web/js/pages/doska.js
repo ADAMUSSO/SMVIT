@@ -51,7 +51,7 @@ function renderNames() {
     return `
     <label class="field">
       <span class="field__row">
-        <span style="display:flex;align-items:center;gap:8px"><span class="dot" style="--c:${c}"></span>${colorLabel(c).replace(/á$/, 'ý')} domček · ${WHERE[i]}</span>
+        <span style="display:flex;align-items:center;gap:8px"><span class="dot" style="--c:${c}"></span>${colorLabel(c).replace(/á$/, 'ý')} domček · ${colors.length === 4 ? WHERE[i] : `hráč ${i + 1}`}</span>
         <span class="field__hint" data-count="${i}">${names[i].length}/${MAX_NAME}</span>
       </span>
       <input class="input name-input" style="--c:${c}" type="text" data-index="${i}" maxlength="${MAX_NAME}"
@@ -85,11 +85,19 @@ namesWrap.addEventListener('input', (e) => {
 });
 
 $('#from-players').addEventListener('click', () => {
-  updateDesign((s) => { s.board.names = [null, null, null, null]; });
+  updateDesign((s) => { s.board.names = s.players.map(() => null); });
   renderNames();
 });
 
-subscribe(() => { renderBoardPreview(); renderOptions(); });
+const playersSignature = (s) => JSON.stringify(s.players.map(({ id, color, name }) => [id, color, name]));
+let lastPlayers = playersSignature(getState());
+subscribe((s) => {
+  renderBoardPreview();
+  renderOptions();
+  const next = playersSignature(s);
+  if (next !== lastPlayers || !namesWrap.contains(document.activeElement)) renderNames();
+  lastPlayers = next;
+});
 
 renderBoardPreview();
 renderOptions();

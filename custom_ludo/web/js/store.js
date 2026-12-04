@@ -5,6 +5,7 @@
 // Keď pobeží backend, stav sa bude načítavať/ukladať cez API (FastAPI + SQLite)
 // a localStorage ostane len ako cache.
 
+import { catalogVariant } from './catalog.js';
 import { PALETTE, MIN_PLAYERS } from './utils.js';
 
 const KEY = 'hlavicky:design:v1';
@@ -32,6 +33,7 @@ function demoPlayers() {
 
 function fresh(demo = false) {
   return {
+    figureMode: demo ? 'scan' : null,
     players: demo ? demoPlayers() : emptyPlayers(),
     board: { base: '#FFFFFF', round: false, names: [null, null, null, null] },
     approval: { approved: false, version: 1, approvedAt: null, invalidated: false },
@@ -43,7 +45,16 @@ function fresh(demo = false) {
 function read() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) {
+      const saved = { ...fresh(), figureMode: 'scan', ...JSON.parse(raw) };
+      if (saved.players.length > MIN_PLAYERS && saved.board.layout !== 'radial') {
+        saved.board.layout = 'radial';
+        if (saved.approval.approved) {
+          saved.approval = { approved: false, version: saved.approval.version + 1, approvedAt: null, invalidated: true };
+        }
+      }
+      return saved;
+    }
   } catch { /* súkromné okno / zablokované úložisko */ }
   return null;
 }
@@ -77,7 +88,10 @@ function commit(next) {
 /** Podpis viditeľného návrhu – ak sa zmení, schválenie prestáva platiť (FR08). */
 function designSignature(s) {
   return JSON.stringify({
-    p: s.players.map((p) => [p.id, p.color, p.variant, p.status === 'done', p.genStartedAt]),
+    mode: s.figureMode,
+    p: s.players.map((p) => [p.id, p.color, s.figureMode === 'catalog'
+      ? p.catalogId
+      : [p.variant, p.status === 'done', p.genStartedAt]]),
     b: s.board,
     n: boardNames(s)
   });
@@ -87,6 +101,8 @@ function designSignature(s) {
 export function updateDesign(mutator) {
   const draft = structuredClone(state);
   mutator(draft);
+  if (draft.players.length > MIN_PLAYERS) draft.board.layout = 'radial';
+  else delete draft.board.layout;
   if (state.approval.approved && designSignature(draft) !== designSignature(state)) {
     draft.approval = {
       approved: false,
@@ -118,22 +134,26 @@ window.addEventListener('storage', (e) => {
 
 export const displayName = (p, i) => (p.name && p.name.trim()) || `Hráč ${i + 1}`;
 
-/** Farby štyroch domčekov: vľavo hore, vpravo hore, vpravo dole, vľavo dole. */
+/** Farby domčekov v poradí hráčov. */
 export function boardColors(s = state) {
-  return [0, 1, 2, 3].map((i) => s.players[i]?.color ?? PALETTE[i].hex);
+  return s.players.map((player) => player.color);
 }
 
 /** Mená domčekov – vlastné, alebo podľa mena hráča. */
 export function boardNames(s = state) {
-  return [0, 1, 2, 3].map((i) => {
+  return s.players.map((player, i) => {
     const custom = s.board.names?.[i];
     if (custom !== null && custom !== undefined) return custom;
-    return s.players[i] ? displayName(s.players[i], i) : '';
+    return displayName(player, i);
   });
 }
 
-export const doneCount = (s = state) => s.players.filter((p) => p.status === 'done').length;
-export const allDone = (s = state) => s.players.every((p) => p.status === 'done');
+export function figureReady(p, s = state) {
+  return s.figureMode === 'catalog' ? Boolean(catalogVariant(p.catalogId)) : s.figureMode === 'scan' && p.status === 'done';
+}
+
+export const doneCount = (s = state) => s.players.filter((p) => figureReady(p, s)).length;
+export const allDone = (s = state) => s.players.every((p) => figureReady(p, s));
 
 export function playersWord(n) {
   if (n === 1) return 'hráč';

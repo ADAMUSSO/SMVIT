@@ -416,6 +416,52 @@ def create_order():
         if not str(delivery.get(field) or "").strip():
             return error("Vyplň celú adresu doručenia.", 400)
 
+    design = body.get("design")
+    players = design.get("players") if isinstance(design, dict) else None
+    uses_catalog = isinstance(design, dict) and design.get("figureMode") == "catalog"
+    count = len(players) if isinstance(players, list) else 4
+    if not 4 <= count <= 8 or (uses_catalog and not isinstance(players, list)):
+        return error("Vyber figúrky pre 4 až 8 hráčov.", 400)
+
+    assets = Path(current_app.config["WEB_DIR"]) / "assets"
+    if uses_catalog:
+        catalog_dir = assets / "catalog"
+        try:
+            catalog = json.loads((catalog_dir / "catalog.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return error("Katalóg figúrok je momentálne nedostupný.", 503)
+        available = {
+            entry["id"]
+            for character in catalog
+            for entry in character["variants"]
+            if all((catalog_dir / f"{entry['id']}.{ext}").is_file() for ext in ("glb", "stl"))
+        }
+        for player in players:
+            variant_id = player.get("catalogId") if isinstance(player, dict) else None
+            if not isinstance(variant_id, str) or variant_id not in available:
+                return error("Vyber dostupnú figúrku pre každého hráča.", 400)
+            color = player.get("color")
+            if not isinstance(color, str) or not HEX_COLOR.fullmatch(color):
+                return error("Vyber platnú farbu figúrky pre každého hráča.", 400)
+
+    try:
+        pricing = json.loads((assets / "pricing.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return error("Cenník je momentálne nedostupný.", 503)
+    shipping = pricing["shipping"].get(str(delivery.get("method") or "courier"))
+    if shipping is None:
+        return error("Vyber spôsob doručenia.", 400)
+    modeling_cents = 0 if uses_catalog else pricing["customModelingCents"]
+    set_cents = pricing["catalogSetCents"] + modeling_cents + (count - 4) * pricing["extraPlayerCents"]
+    shipping_cents = shipping["cents"]
+    body["pricing"] = {
+        "currency": pricing["currency"],
+        "modelingCents": modeling_cents,
+        "setCents": set_cents,
+        "shippingCents": shipping_cents,
+        "totalCents": set_cents + shipping_cents,
+    }
+
     db = get_db()
     year = datetime.now().year
     for _ in range(20):
@@ -429,7 +475,7 @@ def create_order():
     db.commit()
     # TODO (fáza 6): poslať potvrdenie cez Mailpit (SMTP). Zatiaľ iba log.
     log.info("Nová testovacia objednávka %s pre %s", order_id, email)
-    return jsonify({"orderId": order_id}), 201
+    return jsonify({"orderId": order_id, "pricing": body["pricing"]}), 201
 
 
 @bp.app_errorhandler(413)

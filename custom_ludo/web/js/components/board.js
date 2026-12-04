@@ -1,6 +1,7 @@
 // Hracia doska Ludo 15 × 15 polí.
 // renderBoard(el, { colors: [vľavo hore, vpravo hore, vpravo dole, vľavo dole], names, base, round, tokens })
 
+import { radialBoard } from './radial-board.js';
 import { textOn, luminance, escapeHtml } from '../utils.js';
 
 const HOMES = [
@@ -35,6 +36,14 @@ export function renderBoard(el, { colors, names = [], base = '#FFFFFF', round = 
   el.style.setProperty('--board-line', line);
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', label || `Hracia doska Ludo, štartovacie polia: ${names.filter(Boolean).join(', ')}`);
+
+  const radial = colors.length > 4;
+  el.classList.toggle('board--radial', radial);
+  if (radial) {
+    el.setAttribute('aria-label', label || `Hracia doska Ludo pre ${colors.length} hráčov, štartovacie polia: ${names.filter(Boolean).join(', ')}`);
+    el.innerHTML = radialBoard({ colors, names, base, line, round });
+    return el;
+  }
 
   const homes = HOMES.map((h, i) => {
     const color = colors[i];

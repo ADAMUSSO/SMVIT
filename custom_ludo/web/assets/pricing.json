@@ -1,0 +1,10 @@
+{
+  "currency": "EUR",
+  "catalogSetCents": 4495,
+  "customModelingCents": 500,
+  "extraPlayerCents": 125,
+  "shipping": {
+    "courier": { "cents": 490, "days": "1–2 pracovné dni" },
+    "pickup": { "cents": 290, "days": "2–3 pracovné dni" }
+  }
+}

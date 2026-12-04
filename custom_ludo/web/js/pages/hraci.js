@@ -1,15 +1,19 @@
 // Krok 1 – hráči: mená, farby, sken cez QR, stav generovania 3D hlavy.
 
 import { pawnHTML, silhouetteSVG } from '../components/pawn.js';
+import { catalog, catalogVariant, figureFor } from '../catalog.js';
+import { modelPreview, wireModelErrors } from '../components/model-preview.js';
 import { renderQR } from '../components/qr.js';
 import {
-  getState, subscribe, updateDesign, displayName, doneCount, playersWord
+  getState, subscribe, updateDesign, displayName, doneCount, figureReady, playersWord
 } from '../store.js';
 import * as api from '../api.js';
 import {
-  $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, PRICE_EXTRA_PLAYER, tint, textOn, escapeHtml, icon, setPrice, formatPrice
+  $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, tint, textOn, escapeHtml, icon, formatPrice
 } from '../utils.js';
+import { EXTRA_PLAYER_PRICE, MODELING_PRICE, setPrice } from '../pricing.js';
 
+const figureMode = $('#figure-mode');
 const grid = $('#players');
 const panel = $('#scan-panel');
 const summaryList = $('#summary-list');
@@ -114,8 +118,39 @@ function stateHTML(p, name) {
   }
 }
 
+function catalogFields(player) {
+  if (!catalog.length) return '<p class="note note--warn">Katalóg sa nepodarilo načítať. Obnov stránku.</p>';
+  const variant = catalogVariant(player.catalogId);
+  const character = catalog.find((item) => item.id === variant?.character);
+  const option = (value, label, selected) =>
+    `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+  return `<div class="catalog-fields">
+    <label class="field">Postava
+      <select class="input" data-action="character">
+        ${option('', 'Vyber postavu', !character)}
+        ${catalog.map((item) => option(item.id, item.name, item === character)).join('')}
+      </select>
+    </label>
+    ${character ? `<label class="field">Účes
+      <select class="input" data-action="hair">
+        ${character.variants.filter((item) => !item.glasses).map((item) => option(item.hair, item.hair, item.hair === variant.hair)).join('')}
+      </select>
+    </label>
+    <label class="check">
+      <input type="checkbox" data-action="glasses"${variant.glasses ? ' checked' : ''}> Okuliare
+    </label>` : ''}
+  </div>`;
+}
+
 function cardHTML(p, i, s) {
   const name = displayName(p, i);
+  const fromCatalog = s.figureMode === 'catalog';
+  const figure = figureFor(p, s.figureMode);
+  const image = fromCatalog && figure.modelUrl
+    ? `<div class="catalog-preview">${modelPreview(figure, figure.figureName, 112, 16)}</div>`
+    : figure.status === 'done'
+      ? pawnHTML({ color: p.color, variant: p.variant, label: `3D figúrka – ${name}` })
+      : silhouetteSVG(p.color);
   const canRemove = s.players.length > MIN_PLAYERS;
   const swatches = PALETTE.map((c) => {
     const mine = c.hex === p.color;
@@ -130,7 +165,7 @@ function cardHTML(p, i, s) {
     <div class="player-card__top">
       <span class="player-card__badge">Hráč ${i + 1}</span>
       ${canRemove ? `<button type="button" class="icon-btn player-card__remove" data-action="remove" aria-label="Odstrániť hráča ${escapeHtml(name)}">${icon('i-x', 'icon--sm')}</button>` : ''}
-      ${p.status === 'done' ? pawnHTML({ color: p.color, variant: p.variant, label: `3D figúrka – ${name}` }) : silhouetteSVG(p.color)}
+      ${image}
     </div>
     <div class="player-card__body">
       <label class="field">Meno hráča
@@ -141,8 +176,8 @@ function cardHTML(p, i, s) {
         <span>Farba</span>
         <div class="swatches" role="group" aria-label="Farba hráča ${escapeHtml(name)}">${swatches}</div>
       </div>
-      ${makeStepsHTML(p.status)}
-      <div class="player-card__state">${stateHTML(p, name)}</div>
+      ${fromCatalog ? catalogFields(p) : `${makeStepsHTML(p.status)}
+      <div class="player-card__state">${stateHTML(p, name)}</div>`}
     </div>
   </article>`;
 }
@@ -158,14 +193,17 @@ function renderCards() {
   const focusColor = active?.dataset?.color;
   const caret = active?.selectionStart;
 
+  grid.hidden = !s.figureMode;
+  if (grid.hidden) return;
   grid.innerHTML = s.players.map((p, i) => cardHTML(p, i, s)).join('') +
     (s.players.length < MAX_PLAYERS ? `
     <button type="button" class="add-card" data-action="add">
       <span class="add-card__plus">${icon('i-plus', 'icon--lg')}</span>
       <strong>Pridať hráča</strong>
-      <span class="small">ďalšie 4 figúrky · +${formatPrice(PRICE_EXTRA_PLAYER)}</span>
+      <span class="small">ďalšie 4 figúrky · +${formatPrice(EXTRA_PLAYER_PRICE)}</span>
     </button>` : '');
 
+  wireModelErrors(grid);
   if (focusCard && focusAction) {
     const sel = `.player-card[data-id="${focusCard}"] [data-action="${focusAction}"]${focusColor ? `[data-color="${focusColor}"]` : ''}`;
     const el = grid.querySelector(sel);
@@ -178,9 +216,15 @@ function renderCards() {
 
 function renderOverall() {
   const s = getState();
-  overallText.textContent = `${doneCount(s)} z ${s.players.length} modelov pripravených na tlač`;
+  const fromCatalog = s.figureMode === 'catalog';
+  figureMode.querySelectorAll('input').forEach((input) => { input.checked = input.value === s.figureMode; });
+  $('#scan-intro').hidden = s.figureMode !== 'scan';
+  $('#scan-tip').hidden = s.figureMode !== 'scan';
+  $('.overall').hidden = !s.figureMode;
+  $('#continue-board').hidden = !s.figureMode;
+  overallText.textContent = `${doneCount(s)} z ${s.players.length} ${fromCatalog ? 'figúrok vybraných' : 'modelov pripravených na tlač'}`;
   segments.innerHTML = s.players
-    .map((p) => `<span style="--seg:${p.status === 'done' ? p.color : 'var(--paper)'}"></span>`)
+    .map((p) => `<span style="--seg:${figureReady(p, s) ? p.color : 'var(--paper)'}"></span>`)
     .join('');
 }
 
@@ -190,14 +234,25 @@ function renderSummary() {
   summaryList.innerHTML = s.players.map((p, i) => `
     <li>
       <span class="summary__who"><span class="dot" style="--c:${p.color}"></span><span>${escapeHtml(displayName(p, i))}</span></span>
-      <span class="small muted">${short[p.status]}</span>
+      <span class="small muted">${s.figureMode === 'catalog' ? (catalogVariant(p.catalogId)?.name ?? 'vyber figúrku') : (s.figureMode === 'scan' ? short[p.status] : '')}</span>
     </li>`).join('');
   summaryCount.textContent = `${s.players.length} ${playersWord(s.players.length)}`;
-  $('#summary-price').textContent = formatPrice(setPrice(s.players.length));
+  const scanPrice = formatPrice(setPrice(s.players.length, 'scan'));
+  const catalogPrice = formatPrice(setPrice(s.players.length, 'catalog'));
+  $('#mode-scan-price').textContent = scanPrice;
+  $('#mode-catalog-price').textContent = catalogPrice;
+  $('#summary-price-label').textContent = s.figureMode ? 'Cena sady' : 'Cena sady od';
+  $('#summary-price').textContent = s.figureMode === 'scan' ? scanPrice : catalogPrice;
+  const modeling = $('#summary-modeling');
+  modeling.hidden = s.figureMode !== 'scan';
+  modeling.textContent = `V cene je aj príprava 3D modelov z tvojich skenov (${formatPrice(MODELING_PRICE)}).`;
 }
 
 async function renderPanel() {
   const s = getState();
+  clearInterval(countdownTimer);
+  panel.hidden = s.figureMode !== 'scan';
+  if (panel.hidden) return;
   if (!s.players.some((p) => p.id === selectedId)) {
     selectedId = (s.players.find((p) => p.status === 'waiting') || s.players[0]).id;
   }
@@ -210,8 +265,6 @@ async function renderPanel() {
   $('#panel-name', panel).textContent = name;
 
   const body = $('#panel-body', panel);
-  clearInterval(countdownTimer);
-
   if (p.status !== 'waiting') {
     const messages = {
       scan_received: '3D sken je bezpečne uložený pri tomto hráčovi. Na hotovú figúrku ešte treba doplniť a napasovať geometriu hlavy.',
@@ -232,6 +285,7 @@ async function renderPanel() {
     try {
       t = await api.createScanToken(p.id);
     } catch (err) {
+      if (panel.hidden || selectedId !== p.id) return;
       body.innerHTML = `<p class="note note--warn">QR kód sa nepodarilo vytvoriť: ${escapeHtml(err.message)}</p>
         <button type="button" class="btn btn--sm" data-action="new-code">Skúsiť znova</button>`;
       return;
@@ -239,6 +293,7 @@ async function renderPanel() {
     tokens.set(p.id, t);
   }
 
+  if (panel.hidden || selectedId !== p.id) return;
   const qrInner = '<span class="qr" id="qr"></span>';
   body.innerHTML = `
     ${api.USE_MOCK
@@ -336,11 +391,39 @@ grid.addEventListener('click', async (e) => {
       renderPanel();
       break;
     case 'remove':
-      updateDesign((s) => { s.players = s.players.filter((p) => p.id !== id); });
+      updateDesign((s) => {
+        const index = s.players.findIndex((p) => p.id === id);
+        s.players.splice(index, 1);
+        s.board.names?.splice(index, 1);
+      });
       break;
     default:
       break;
   }
+});
+
+figureMode.addEventListener('change', (event) => {
+  updateDesign((s) => { s.figureMode = event.target.value; });
+});
+
+grid.addEventListener('change', (event) => {
+  const input = event.target;
+  const action = input.dataset.action;
+  if (!['character', 'hair', 'glasses'].includes(action)) return;
+  const id = Number(input.closest('.player-card').dataset.id);
+  updateDesign((s) => {
+    const player = s.players.find((item) => item.id === id);
+    const current = catalogVariant(player.catalogId);
+    if (action === 'character') {
+      player.catalogId = catalog.find((item) => item.id === input.value)?.variants[0].id ?? null;
+      return;
+    }
+    const character = catalog.find((item) => item.id === current?.character);
+    if (!character) return;
+    const hair = action === 'hair' ? input.value : current.hair;
+    const glasses = action === 'glasses' ? input.checked : current.glasses;
+    player.catalogId = character.variants.find((item) => item.hair === hair && item.glasses === glasses)?.id ?? null;
+  });
 });
 
 grid.addEventListener('input', (e) => {
@@ -370,9 +453,11 @@ panel.addEventListener('click', async (e) => {
 
 /* --- Pravidelné zisťovanie stavu (každé 2 s) -------------------------- */
 async function poll() {
+  if (getState().figureMode !== 'scan') return;
   // S backendom sa pýtame aj na hráčov, ktorí čakajú na sken – sken príde z mobilu.
   const watched = getState().players.filter((p) => (api.USE_MOCK ? p.status === 'generating' : p.status !== 'done'));
   for (const p of watched) {
+    if (getState().figureMode !== 'scan') return;
     const res = await api.getPlayerStatus(p);
     progress.set(p.id, res.progress ?? 0);
     const bar = grid.querySelector(`.player-card[data-id="${p.id}"] .progress`);
@@ -386,10 +471,13 @@ setInterval(poll, 2000);
 poll();
 
 /* --- Štart ------------------------------------------------------------ */
-let lastSignature = '';
+const cardSignature = (s) => JSON.stringify([s.figureMode, s.players.map((p) => [
+  p.id, p.color, s.figureMode === 'catalog' ? p.catalogId : [p.status, p.modelKind, p.evaluation?.id]
+])]);
+let lastSignature = cardSignature(getState());
 subscribe((s) => {
   // prekresliť karty len pri zmene, ktorá nie je písanie mena (to rieši 'input')
-  const sig = JSON.stringify(s.players.map((p) => [p.id, p.color, p.status, p.modelKind, p.evaluation?.id]));
+  const sig = cardSignature(s);
   if (sig !== lastSignature) { lastSignature = sig; renderCards(); renderPanel(); }
   renderOverall();
   renderSummary();
@@ -397,5 +485,4 @@ subscribe((s) => {
   if (sel >= 0) $('#panel-name', panel).textContent = displayName(s.players[sel], sel);
 });
 
-lastSignature = JSON.stringify(getState().players.map((p) => [p.id, p.color, p.status]));
 renderAll();

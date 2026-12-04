@@ -1,0 +1,158 @@
+[
+  {
+    "id": "boy",
+    "name": "Chlapec",
+    "variants": [
+      {
+        "id": "boy-1-0",
+        "hair": "Krátke",
+        "glasses": false
+      },
+      {
+        "id": "boy-1-1",
+        "hair": "Krátke",
+        "glasses": true
+      },
+      {
+        "id": "boy-2-0",
+        "hair": "Ofina",
+        "glasses": false
+      },
+      {
+        "id": "boy-2-1",
+        "hair": "Ofina",
+        "glasses": true
+      }
+    ]
+  },
+  {
+    "id": "girl",
+    "name": "Dievča",
+    "variants": [
+      {
+        "id": "girl-1-0",
+        "hair": "Mikádo",
+        "glasses": false
+      },
+      {
+        "id": "girl-1-1",
+        "hair": "Mikádo",
+        "glasses": true
+      },
+      {
+        "id": "girl-2-0",
+        "hair": "Dva drdoly",
+        "glasses": false
+      },
+      {
+        "id": "girl-2-1",
+        "hair": "Dva drdoly",
+        "glasses": true
+      }
+    ]
+  },
+  {
+    "id": "mother",
+    "name": "Mama",
+    "variants": [
+      {
+        "id": "mother-1-0",
+        "hair": "Dlhé",
+        "glasses": false
+      },
+      {
+        "id": "mother-1-1",
+        "hair": "Dlhé",
+        "glasses": true
+      },
+      {
+        "id": "mother-2-0",
+        "hair": "Drdol",
+        "glasses": false
+      },
+      {
+        "id": "mother-2-1",
+        "hair": "Drdol",
+        "glasses": true
+      }
+    ]
+  },
+  {
+    "id": "father",
+    "name": "Oco",
+    "variants": [
+      {
+        "id": "father-1-0",
+        "hair": "Na bok",
+        "glasses": false
+      },
+      {
+        "id": "father-1-1",
+        "hair": "Na bok",
+        "glasses": true
+      },
+      {
+        "id": "father-2-0",
+        "hair": "Krátke",
+        "glasses": false
+      },
+      {
+        "id": "father-2-1",
+        "hair": "Krátke",
+        "glasses": true
+      }
+    ]
+  },
+  {
+    "id": "grandfather",
+    "name": "Dedo",
+    "variants": [
+      {
+        "id": "grandfather-1-0",
+        "hair": "Kúty",
+        "glasses": false
+      },
+      {
+        "id": "grandfather-1-1",
+        "hair": "Kúty",
+        "glasses": true
+      },
+      {
+        "id": "grandfather-2-0",
+        "hair": "Plešina",
+        "glasses": false
+      },
+      {
+        "id": "grandfather-2-1",
+        "hair": "Plešina",
+        "glasses": true
+      }
+    ]
+  },
+  {
+    "id": "grandmother",
+    "name": "Babka",
+    "variants": [
+      {
+        "id": "grandmother-1-0",
+        "hair": "Vlny",
+        "glasses": false
+      },
+      {
+        "id": "grandmother-1-1",
+        "hair": "Vlny",
+        "glasses": true
+      },
+      {
+        "id": "grandmother-2-0",
+        "hair": "Drdol",
+        "glasses": false
+      },
+      {
+        "id": "grandmother-2-1",
+        "hair": "Drdol",
+        "glasses": true
+      }
+    ]
+  }
+]

@@ -1,7 +1,9 @@
-// Čo je v sade – ceny berieme z jedného miesta (utils.js), aby sa nerozišli s konfigurátorom.
-import { $, PRICE_SET, PRICE_EXTRA_PLAYER, SHIPPING, formatPrice } from '../utils.js';
+// Zobrazenie aktuálneho cenníka dielov a dopravy.
+import { $, MIN_PLAYERS, formatPrice } from '../utils.js';
+import { EXTRA_PLAYER_PRICE, SHIPPING, setPrice } from '../pricing.js';
 
-$('#p-set').textContent = formatPrice(PRICE_SET);
-$('#p-extra').textContent = `+${formatPrice(PRICE_EXTRA_PLAYER)}`;
-$('#p-courier').textContent = formatPrice(SHIPPING.courier.price);
-$('#p-pickup').textContent = formatPrice(SHIPPING.pickup.price);
+$('#p-set').textContent = formatPrice(setPrice(MIN_PLAYERS, 'scan'));
+$('#p-catalog').textContent = formatPrice(setPrice(MIN_PLAYERS, 'catalog'));
+$('#p-extra').textContent = `+${formatPrice(EXTRA_PLAYER_PRICE)}`;
+$('#p-courier').textContent = formatPrice(SHIPPING.courier.cents / 100);
+$('#p-pickup').textContent = formatPrice(SHIPPING.pickup.cents / 100);

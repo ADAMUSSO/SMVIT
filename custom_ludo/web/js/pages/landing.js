@@ -2,7 +2,8 @@
 
 import { mountPawns, pawnHTML } from '../components/pawn.js';
 import { renderBoard } from '../components/board.js';
-import { $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, PRICE_EXTRA_PLAYER, setPrice, formatPrice } from '../utils.js';
+import { $, PALETTE, MIN_PLAYERS, MAX_PLAYERS, formatPrice } from '../utils.js';
+import { EXTRA_PLAYER_PRICE, setPrice } from '../pricing.js';
 
 mountPawns();
 
@@ -27,7 +28,8 @@ function renderCount() {
     pawnHTML({ color: PALETTE[i % PALETTE.length].hex, variant: i % 4, label: `Figúrka ${i + 1}` })
   ).join('');
   value.textContent = count;
-  $('#price-set').textContent = formatPrice(setPrice(count));
+  $('#price-set').textContent = formatPrice(setPrice(count, 'scan'));
+  $('#price-catalog').textContent = formatPrice(setPrice(count, 'catalog'));
   label.textContent = `${count} ${count < 5 ? 'figúrky' : 'figúrok'} · 3D model`;
   dec.disabled = count <= MIN_PLAYERS;
   inc.disabled = count >= MAX_PLAYERS;
@@ -36,7 +38,7 @@ function renderCount() {
 
 dec.addEventListener('click', () => { count = Math.max(MIN_PLAYERS, count - 1); renderCount(); });
 inc.addEventListener('click', () => { count = Math.min(MAX_PLAYERS, count + 1); renderCount(); });
-$('#price-extra').textContent = formatPrice(PRICE_EXTRA_PLAYER);
+$('#price-extra').textContent = formatPrice(EXTRA_PLAYER_PRICE);
 renderCount();
 
 /* --- Rok v pätičke ---------------------------------------------------- */

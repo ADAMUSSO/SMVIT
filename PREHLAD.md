@@ -1,12 +1,12 @@
 # SMVIT · Systémové myslenie v IT a digitálna fabrikácia
 
-Zimný semester 2026/2027 · PRJ-007 Hravo · aktualizované 3. 12. 2026
+Zimný semester 2026/2027 · PRJ-007 Hravo · aktualizované 4. 12. 2026
 
 ## Termíny a hodnotenie
 
 | Povinnosť                               | Termín                                            | Stav a zdroj                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Priebežný test                          | 6. týždeň semestra                                | Podľa informačného listu 10 %. Riaďte sa evidenciou predmetu.                                                                                                                                                                                                                                                                                                                                                                          |
+| Priebežný test                          | 6. týždeň semestra                                | Podľa informačného listu 10 %. Dátum a výsledok doplniť podľa evidencie predmetu.                                                                                                                                                                                                                                                                                                                                                                          |
 | Semestrálny projekt Hravo               | Termín a miesto odovzdania treba potvrdiť         | Projekt tvorí 70 % a jeho odovzdanie je podmienkou účasti na obhajobe. Stav odovzdania treba potvrdiť.                                                                                                                                                                                                                                                                                                                                                     |
 | Záverečná obhajoba Hravo                | **Pondelok 7. 12. 2026, 14:30–15:00 (blok tímu)** | Blok nahlásil Nikolas; treba potvrdiť, či ide o oficiálny slot obhajoby, a kde bude. 20 %. Cieľ podľa tímu: **15 min prezentácia + 15 min diskusia**. [Aktuálna osnova KNIFE](knife/content/docs/en/sthdf/PRJ-007-Hravo/students/final-presentation/index.md) uvádza 15 + 15 minút ako plán tímu. |
 | Skúškový termín v rozvrhu FIIT, riadny  | **21. 1. 2027, 10:30–13:15**                      | 2. beh, U120 (−1.58). Samostatný termín uvedený vo fakultnom rozvrhu, nie potvrdenie obhajoby Hravo. Overiť, či po pondelkovej obhajobe bude pre tím ešte relevantný. [Rozvrh FIIT, stav 25. 11. 2026](https://www.fiit.stuba.sk/dokumenty/docs/organizacia_studia/Rozvrh_skusok_ZS_2026_2027_predmety.pdf)                                                                                                                                                |
@@ -50,6 +50,25 @@ Zdroj hodnotenia je [informačný list predmetu](Systémové%20myslenie%20v%20IT
 
 ## Denník zmien
 
+- **4. 12. 2026** · [Skúšobný cenník Hravo](custom_ludo/web/README.md#skúšobný-cenník) rozlišuje sadu s hotovými figúrkami za 44,95 € a sadu z vlastných skenov za 49,95 € pre štyroch. Rozdiel 5 € je príprava 3D modelov za celú sadu. Cenu podľa zvoleného režimu počíta konfigurátor aj backend testovacej objednávky.
+
+- **4. 12. 2026** · [Konfigurátor HRAVO](custom_ludo/web/README.md#dosky-pre-4-až-8-hráčov) mení farbu celej katalógovej figúrky. Pre 5 až 8 hráčov zobrazuje radiálnu dosku s vlastným domčekom, štartom a cieľovou dráhou pre každého. Doska pre štyroch zostáva 15 × 15. Náhľad sady a testovacia objednávka používajú počet hráčov a ich názvy domčekov. Rozšírené dosky sú webové návrhy, fyzická výroba sa neoverovala.
+
+- **4. 12. 2026** · [Konfigurátor HRAVO](custom_ludo/web/hraci.html) ponúka pre celú sadu skenovanie hláv alebo výber hotových figúrok. K dispozícii je šesť postáv a 24 kombinácií účesov a okuliarov s GLB náhľadmi a STL. V Chrome prešli skúšobné objednávky pre 4 aj 8 hráčov vrátane kontroly uloženia výberu, prepnutia režimu a oprávnenia na objednanie po schválení. PrusaSlicer vytvoril tlačové dráhy pre všetkých 24 figúrok bez opráv. Otvorená zostáva skúšobná fyzická tlač variantu `mother-1-1.stl` s dlhými vlasmi a okuliarmi. [Postup obnovy a kontroly modelov](custom_ludo/web/README.md#hotové-figúrky).
+
+- **4. 12. 2026** · Pre test skenera z mobilu spustená samostatná sieťová inštancia HRAVO na súkromnej adrese Macu v aktuálnej lokálnej sieti. QR smeruje na HTTPS adresu Macu, nie na localhost. Dáta tejto inštancie sú oddelené, pôvodný localhost ostal bežať. Server, cieľ QR a sken overené z Macu; prístup a kamera na skutočnom iPhone ostávajú na skúšku.
+
+- **4. 12. 2026** · Na Macu spustený [lokálny konfigurátor HRAVO](http://localhost:8443/) a [KNIFE](http://localhost:8443/docs/en/sthdf/PRJ-007-Hravo/). Konfigurácia `triposr-multiview` (384³, 2 CPU vlákna), oddelené testovacie dáta, prístup iba z Macu. Z Chrome overený QR odkaz na lokálnu stránku skenu; reálna kamera ani sken z iPhonu sa týmto testom neoverovali.
+
+- **3. 12. 2026** · TripoSR na MacBooku Pro M2 Pro overený aj na dvoch sadách po troch tímových záberoch z 25. 10. pri 384³ a dvoch CPU vláknach. Behy 58,8 s a 61,9 s, oba GLB aj STL; STL v oboch prípadoch jeden uzavretý diel, výška 50,50 mm. Bez zaznamenaného teplotného varovania. Výstupy v lokálnom priečinku `Downloads/HRAVO-test-MacBook-2026-12-03/timove-modely`, bez zmeny GitHubu. Webový tok a fyzická tlač týmto testom overené nie sú.
+
+- **3. 12. 2026** · Druhý lokálny test TripoSR na MacBooku Pro M2 Pro (16 GB) úspešný: verejný čelný portrét, CPU s dvoma vláknami, mriežka 384³, 64,6 s. Hotový GLB a STL: jeden uzavretý diel, výška 50,50 mm. Bez zaznamenaného teplotného varovania. Súbory a log v `Downloads/HRAVO-test-MacBook-2026-12-03`. Test mimo webu pre jeden portrét; 448³, tri zábery ani fyzická tlač naďalej neoverené týmto testom.
+
+- **3. 12. 2026** · Jeden lokálny test TripoSR na MacBooku Pro M2 Pro (16 GB), CPU s dvoma vláknami, mriežka 192³, verejný testovací portrét. Beh za 22,7 s vytvoril GLB hlavy, no HRAVO zamietlo neuzavretú sieť a nevyexportovalo finálnu figúrku ani STL. Výstup a log sú na Macu v `Downloads/HRAVO-test-MacBook-2026-12-03`. Produkčné rozlíšenie 448³ ani tri zábery na Macu overené nie sú; na živé demo zatiaľ použiť overený PC.
+
+- **3. 12. 2026** · Zmeny HRAVO zlúčené do [main](https://github.com/ADAMUSSO/SMVIT/commit/4c7fd7a10145a4717efd035276c55f2ba98c8d38). [Vystupy](https://github.com/ADAMUSSO/SMVIT/tree/main/Vystupy) sú dostupné z hlavnej vetvy. Nedotklo sa to odovzdania do školy.
+
+- **3. 12. 2026** · Na [tímovom GitHube](https://github.com/ADAMUSSO/SMVIT/tree/docs/hravo-obhajoba) je verejná vetva s KNIFE, zmenami webu a [prezentáciou, PDF a animáciou](https://github.com/ADAMUSSO/SMVIT/tree/docs/hravo-obhajoba/Vystupy). Hlavná vetva ani stav odovzdania sa nezmenili. Osobné odkazy ostali iba v lokálnom prehľade.
 
 - **3. 12. 2026** · Audit všetkých sekcií KNIFE. Zladené výstupy a checklist s decembrovým demom, odstránené neoverené tvrdenia o hotovej tlači, opravené odkazy na podklady k prezentácii.
 
@@ -70,6 +89,6 @@ Zdroj hodnotenia je [informačný list predmetu](Systémové%20myslenie%20v%20IT
 - **3. 12. 2026** · Podľa plánu tímu doplnené štyri modely, víkendový prototyp a formát 15 + 15. [Výsledky testov](knife/content/docs/en/sthdf/PRJ-007-Hravo/projects/sdlc/05-Testing/test-results.md) a [fotografický postup](custom_ludo/docs/fotograficky-prototyp.md).
 
 - **3. 12. 2026** · Podľa informácie od Nikolasa tím plánuje obhajobu Hravo na 7. 12.; čas a miesto zatiaľ nepotvrdené.
-- **3. 12. 2026** · Doplnený riadny a opravný termín podľa [rozvrhu FIIT z 25. 11. 2026](https://www.fiit.stuba.sk/dokumenty/docs/organizacia_studia/Rozvrh_skusok_ZS_2026_2027_predmety.pdf).
+- **3. 12. 2026** · Doplnený riadny a opravný termín podľa [rozvrhu FIIT z 25. 11. 2026](https://www.fiit.stuba.sk/dokumenty/docs/organizacia_studia/Rozvrh_skusok_ZS_2026_2027_predmety.pdf); osobný zápis v AIS nie je overený.
 - **3. 12. 2026** · Založený prehľad predmetu.
 - **16. 11. 2026** · Do vetvy `main` pribudla integrácia KNIFE s dokumentáciou dostupnou z aplikácie. [PR #2](https://github.com/ADAMUSSO/SMVIT/pull/2)

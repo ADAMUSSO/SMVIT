@@ -59,9 +59,11 @@ def test_landing_price_follows_player_count(watch, base_url):
     page = watch.page
     page.goto(f"{base_url}/index.html")
     expect(page.locator("#price-set")).to_have_text("49,95 €")
+    expect(page.locator("#price-catalog")).to_have_text("44,95 €")
     expect(page.locator("#price-extra")).to_have_text("1,25 €")
     page.click("#qty-inc")
     expect(page.locator("#price-set")).to_have_text("51,20 €")
+    expect(page.locator("#price-catalog")).to_have_text("46,20 €")
     page.click("#qty-dec")
     expect(page.locator("#price-set")).to_have_text("49,95 €")
 
@@ -69,27 +71,35 @@ def test_landing_price_follows_player_count(watch, base_url):
 def test_player_summary_price_updates(watch, base_url):
     page = watch.page
     page.goto(f"{base_url}/hraci.html?reset")
-    expect(page.locator("#summary-price")).to_have_text("49,95 €")
+    expect(page.locator("#summary-price")).to_have_text("44,95 €")
+    page.get_by_label("Vybrať hotové figúrky").check()
     page.click('[data-action="add"]')
+    expect(page.locator("#summary-price")).to_have_text("46,20 €")
+    page.get_by_label("Naskenovať vlastné hlavy").check()
     expect(page.locator("#summary-price")).to_have_text("51,20 €")
+    expect(page.locator("#summary-modeling")).to_contain_text("5 €")
 
 
-def test_order_total_includes_players_and_shipping(watch, base_url):
+@pytest.mark.parametrize(
+    "mode,set_price,courier_total,pickup_total",
+    [("scan", "51,20 €", "56,10 €", "54,10 €"), ("catalog", "46,20 €", "51,10 €", "49,10 €")],
+)
+def test_order_total_includes_players_and_shipping(watch, base_url, mode, set_price, courier_total, pickup_total):
     page = watch.page
     page.goto(f"{base_url}/index.html")
-    players = [{"id": i, "name": f"Hráč {i}", "color": c, "variant": i % 4, "status": "done"}
+    players = [{"id": i, "name": f"Hráč {i}", "color": c, "variant": i % 4, "status": "done", "catalogId": "boy-1-0"}
                for i, c in enumerate(["#CF3420", "#2B56E0", "#F5B700", "#117F48", "#7B3FD0"], start=1)]
-    page.evaluate("""players => localStorage.setItem('hlavicky:design:v1', JSON.stringify({
-        players, board: { base: '#FFFFFF', round: false, names: [null, null, null, null] },
+    page.evaluate("""([players, figureMode]) => localStorage.setItem('hlavicky:design:v1', JSON.stringify({
+        players, figureMode, board: { layout: 'radial', base: '#FFFFFF', round: false, names: [null, null, null, null] },
         approval: { approved: true, version: 1, approvedAt: Date.now(), invalidated: false }, order: null }))""",
-                  players)
+                  [players, mode])
     page.goto(f"{base_url}/objednavka.html")
-    expect(page.locator("#sum-set-price")).to_have_text("51,20 €")
+    expect(page.locator("#sum-set-price")).to_have_text(set_price)
     expect(page.locator("#sum-ship-price")).to_have_text("4,90 €")
-    expect(page.locator("#sum-total")).to_have_text("56,10 €")
+    expect(page.locator("#sum-total")).to_have_text(courier_total)
     page.check('input[name="shipping"][value="pickup"]')
     expect(page.locator("#sum-ship-price")).to_have_text("2,90 €")
-    expect(page.locator("#sum-total")).to_have_text("54,10 €")
+    expect(page.locator("#sum-total")).to_have_text(pickup_total)
     assert watch.errors == []
 
 
@@ -139,6 +149,7 @@ def test_parts_page_prices_match_configurator(watch, base_url):
     page = watch.page
     page.goto(f"{base_url}/diely.html")
     expect(page.locator("#p-set")).to_have_text("49,95 €")
+    expect(page.locator("#p-catalog")).to_have_text("44,95 €")
     expect(page.locator("#p-extra")).to_have_text("+1,25 €")
     expect(page.locator("#p-courier")).to_have_text("4,90 €")
     assert watch.errors == []

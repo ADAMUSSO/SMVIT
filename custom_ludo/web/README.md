@@ -32,7 +32,7 @@ Kamera na `sken.html` funguje iba cez **HTTPS** alebo na `localhost`.
 ```
 web/
 ├── index.html          úvodná stránka / e-shop
-├── hraci.html          krok 1 – hráči, farby, QR sken, stav generovania
+├── hraci.html          krok 1 – hráči, farby a výber katalógu alebo QR skenu
 ├── doska.html          krok 2 – farba dosky, tvar polí, mená domčekov
 ├── nahlad.html         krok 3 – 3D náhľad a schválenie návrhu
 ├── objednavka.html     krok 4 – testovacia objednávka + potvrdenie
@@ -58,6 +58,26 @@ web/
     │   └── qr.js       QR kód (qrcode-generator, inak zástupný vzor)
     └── pages/          jeden skript na stránku
 ```
+
+## Hotové figúrky
+
+V kroku **Hráči** zvoľ pre celú sadu **Vybrať hotové figúrky**. Každému hráčovi vyber postavu, účes a prípadne okuliare. Farba hráča sa prejaví na celej figúrke v 3D náhľade. Výber pokračuje na dosku, schválenie a testovaciu objednávku.
+
+V `assets/catalog/catalog.json` sú stabilné ID variantov. Každému ID patrí rovnomenný GLB na náhľad a STL na tlač. Testovacia objednávka ukladá ID a farbu figúrky samostatne. STL obsahuje geometriu.
+
+Ak upravíš modely, z koreňa `custom_ludo` obnov výstupy príkazom `blender -b -t 2 --python-exit-code 1 --python scripts/build_catalog.py`. Na export nadviaž kontrolou `python3 scripts/verify_figurine_print.py --slicer /cesta/k/PrusaSlicer web/assets/catalog/*.stl`.
+
+## Dosky pre 4 až 8 hráčov
+
+Štyria hráči používajú pôvodnú dosku 15 × 15. Pri piatich až ôsmich hráčoch konfigurátor vytvorí mnohouholníkovú dosku s jedným domčekom, štartom a farebnou cieľovou dráhou na hráča. Vonkajší okruh spája všetky sektory. Rozloženie a mená domčekov sa ukladajú aj do testovacej objednávky. Dosky pre viac ako štyroch sú zatiaľ návrhy v konfigurátore.
+
+Radiálne rozloženie vychádza z príkladov [päťuholníkovej dosky Sylphbox](https://sylphbox.itch.io/ludo-3d-game/devlog/820079/5-players-mode-on-pentagon-ludo-board), [šesťuholníkovej dosky small foot](https://b2b.small-foot.de/media/articles/pdf/1800_Ludo_fuer_6_Spieler_Spielanleitung.pdf) a [osemuholníkovej dosky Bartl](https://bartlshop.de/en/ludo-octangonal-p2973/).
+
+## Skúšobný cenník
+
+Základná sada s hotovými figúrkami pre štyroch stojí 44,95 €. Sada z vlastných skenov zahŕňa 5 € za prípravu 3D modelov, spolu 49,95 €. Ďalší hráč stojí 1,25 € v oboch režimoch. Doprava sa pripočíta v objednávke.
+
+Ceny sa upravujú v [spoločnom cenníku](assets/pricing.json) v centoch. Flask pri odoslaní objednávky vypočíta a uloží cenu sady, prípravy modelov a dopravy podľa toho istého cenníka. Pri skúšobnej objednávke sa platba nevyberá.
 
 ## Napojenie na backend
 

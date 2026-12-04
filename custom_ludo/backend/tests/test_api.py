@@ -4,6 +4,7 @@ Spustenie:  cd backend && python -m pytest -q
 """
 
 import io
+import json
 import sys
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import create_app  # noqa: E402
+from db import get_db  # noqa: E402
 
 
 def jpeg(brightness=128, noise=60, seed=0):
@@ -167,6 +169,54 @@ def test_order(client):
         "design": {"version": 1}, "test": True,
     })
     assert ok.status_code == 201 and ok.get_json()["orderId"].startswith("HL-")
+    assert ok.get_json()["pricing"] == {
+        "currency": "EUR", "modelingCents": 500, "setCents": 4995,
+        "shippingCents": 490, "totalCents": 5485,
+    }
+
+
+@pytest.mark.parametrize("count", [4, 8])
+def test_catalog_order_without_scanning(client, count):
+    assets = "/assets/catalog/"
+    catalog = client.get(assets + "catalog.json").get_json()
+    variant = catalog[0]["variants"][1]["id"]
+    for extension in ("glb", "stl"):
+        assert client.get(f"{assets}{variant}.{extension}").status_code == 200
+    players = [
+        {"id": index + 1, "name": f"Hráč {index + 1}", "color": "#2B56E0", "catalogId": variant}
+        for index in range(count)
+    ]
+    design = client.post("/api/designs").get_json()["designId"]
+    payload = {
+        "designId": design,
+        "contact": {"email": "jana@example.sk"},
+        "delivery": {"name": "Jana", "street": "Hlavná 1", "city": "Bratislava", "zip": "81101", "method": "pickup"},
+        "design": {"version": 1, "figureMode": "catalog", "players": players},
+        "pricing": {"totalCents": 1},
+        "test": True,
+    }
+
+    for bad_id in (None, "unknown", ["boy-1-1"]):
+        players[0]["catalogId"] = bad_id
+        assert client.post("/api/orders", json=payload).status_code == 400
+    players[0]["catalogId"] = variant
+
+    response = client.post("/api/orders", json=payload)
+    assert response.status_code == 201
+    expected_price = {
+        "currency": "EUR", "modelingCents": 0, "setCents": 4495 + (count - 4) * 125,
+        "shippingCents": 290, "totalCents": 4785 + (count - 4) * 125,
+    }
+    assert response.get_json()["pricing"] == expected_price
+    with client.application.app_context():
+        db = get_db()
+        stored = db.execute(
+            "SELECT payload FROM orders WHERE id = ?", (response.get_json()["orderId"],)
+        ).fetchone()
+        saved = json.loads(stored["payload"])
+        assert saved["design"] == payload["design"]
+        assert saved["pricing"] == expected_price
+        assert db.execute("SELECT COUNT(*) FROM scan_tokens").fetchone()[0] == 0
 
 
 def test_expired_and_unknown_token(client):

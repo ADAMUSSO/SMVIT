@@ -441,3 +441,19 @@
 }
 .check-list__item.is-warn .check-list__icon { background: var(--warn-bg); color: var(--ink); }
 .check-list__item.is-fail .check-list__icon { background: var(--err-bg); color: var(--err-fg); }
+
+.board.board--radial {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+.radial-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 0 #16161d);
+}
